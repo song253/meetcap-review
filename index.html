@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: blob:; connect-src https://ivuimfetodgzbqbudctn.supabase.co; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>미트캡 리뷰</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f4f2;color:#161616;font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:480px;min-height:100vh;margin:auto;background:#fff;padding:20px 20px 130px}
+.brand{font-weight:800;letter-spacing:.08em;margin:0 0 16px}
+.prod{display:flex;gap:14px;align-items:center;padding-bottom:20px;border-bottom:1px solid #eee}
+.prod img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#eee}
+.prod b{display:block}.muted{color:#6b6b6b;font-size:14px}
+fieldset{border:0;padding:0;margin:26px 0 0;min-width:0}legend,label.h{font-weight:700;margin-bottom:10px;padding:0;display:block}
+.stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:40px;line-height:1;color:#ddd;padding:4px;min-width:48px;min-height:48px}.stars button.on{color:#f5a400}
+.fit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fit button{min-height:48px;border:1px solid #ccc;background:#fff;border-radius:10px;font:inherit;color:inherit}.fit button.on{background:#161616;color:#fff;border-color:#161616}
+textarea{width:100%;min-height:120px;border:1px solid #ccc;border-radius:10px;padding:12px;font:inherit;resize:vertical}
+.photos{display:flex;gap:8px;flex-wrap:wrap}.photos>*{width:92px;height:92px;border-radius:10px;position:relative}
+.add{border:1.5px dashed #999;display:grid;place-items:center;text-align:center;font-size:14px;cursor:pointer}.add input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.add:focus-within,button:focus-visible{outline:3px solid #6aa5ff;outline-offset:2px}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:10px}.ph button{position:absolute;right:-4px;top:-4px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#161616;color:#fff}
+.rw{margin-top:12px;background:#fff7e2;border-radius:10px;padding:12px 14px;font-size:14px}
+.agree{border:1px solid #e3e3e3;border-radius:12px;padding:6px 14px}.agree label{display:flex;gap:10px;align-items:flex-start;padding:11px 0;font-size:14px}.agree label.all{font-weight:700;font-size:16px;border-bottom:1px solid #eee}.agree input{width:20px;height:20px;flex:none;margin:1px 0}
+details{font-size:13px;color:#555;padding:6px 0 10px}summary{cursor:pointer}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:10px 20px calc(12px + env(safe-area-inset-bottom))}.bar>div{max-width:440px;margin:auto}
+.go{width:100%;min-height:54px;border:0;border-radius:12px;background:#161616;color:#fff;font:700 17px/1 inherit;font-family:inherit}.go:disabled{background:#8a8a8a}
+#err{color:#c02020;font-size:14px;min-height:21px;margin:0 0 4px}
+.msg{text-align:center;padding:90px 0}.msg h1{font-size:24px;margin:0 0 8px}
+</style></head><body><main>
+<p class="brand">MEETCAP</p>
+<div id="msg" class="msg" role="status"><p>불러오는 중이에요…</p></div>
+<form id="f" hidden novalidate>
+ <div class="prod"><img id="img" alt="" hidden><div><b id="pn"></b><span id="po" class="muted"></span></div></div>
+ <fieldset><legend>상품은 어떠셨나요?</legend><div class="stars" id="stars"></div></fieldset>
+ <fieldset><legend>사이즈는 어떠세요?</legend><div class="fit" id="fit"></div></fieldset>
+ <fieldset><label class="h" for="body">입어 보니 어떠세요?</label><textarea id="body" maxlength="1000" placeholder="편하게 남겨 주세요. 쓰신 그대로 올라가요."></textarea></fieldset>
+ <fieldset><legend>사진 <span class="muted">선택 · 최대 3장</span></legend><div class="photos" id="photos"></div><p class="rw" id="rw" aria-live="polite"></p></fieldset>
+ <fieldset><legend>동의</legend><div class="agree">
+  <label class="all"><input type="checkbox" id="all"> 전체 동의 (선택 항목 포함)</label>
+  <label><input type="checkbox" class="c" id="c1"> (필수) 후기와 사진을 미트캡 쇼핑몰에 올리기</label>
+  <label><input type="checkbox" class="c" id="c2"> (필수) 개인정보 수집·이용</label>
+  <details><summary>개인정보 안내 보기</summary>이용 목적: 후기 게시, 적립금 지급<br>항목: 주문 정보, 별점, 후기 글, 사진<br>보관: 접수 서버에서는 처리 후 삭제하고, 게시된 후기는 삭제를 요청하실 때까지 보관해요.<br>동의하지 않으실 수 있으며, 그 경우 후기를 등록할 수 없어요.</details>
+  <label><input type="checkbox" class="c" id="c3"> (선택) 카카오톡·문자 광고성 정보 수신 동의</label>
+  <details><summary>광고 수신 안내 보기</summary>미트캡의 신상품·할인·이벤트 광고를 카카오톡과 문자로 보내 드려요. 동의하지 않아도 후기와 적립금은 똑같아요. 언제든 거부할 수 있어요.</details>
+ </div><p class="muted" id="nm"></p></fieldset>
+ <div class="bar"><div><p id="err" role="alert"></p><button class="go" id="go">등록하기</button></div></div>
+</form></main>
+<script>
+const API='https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review';
+const $=id=>document.getElementById(id);const token=location.hash.slice(1);
+let star=0,fit='',photos=[],inv=null,busy=false;
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+function msg(h,p){$('f').hidden=true;$('msg').hidden=false;$('msg').replaceChildren(Object.assign(document.createElement('h1'),{textContent:h}),Object.assign(document.createElement('p'),{className:'muted',textContent:p||''}))}
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+'점');b.onclick=()=>{star=i;[...$('stars').children].forEach((x,k)=>{x.classList.toggle('on',k<i);x.setAttribute('aria-pressed',k+1===i)})};$('stars').append(b)}
+for(const[k,t]of[['small','작아요'],['fit','딱 맞아요'],['big','커요']]){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{fit=k;[...$('fit').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})};$('fit').append(b)}
+function drawPhotos(){const w=$('photos');w.replaceChildren();photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);photos.splice(i,1);drawPhotos()};d.append(im,x);w.append(d)});
+ if(photos.length<3){const l=document.createElement('label');l.className='add';l.append('📷 사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}
+ const r=inv.reward;$('rw').textContent=photos.length?`상품 사진은 ${won(r.photo)}, 입은 사진(착샷)은 ${won(r.wear)}을 적립해 드려요.`:`글만 쓰면 ${won(r.text)} · 상품 사진 ${won(r.photo)} · 입은 사진(착샷) ${won(r.wear)} 적립`}
+// 사진을 줄여서 올린다(위치 정보도 함께 지워진다)
+async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b||b.size>3e6)throw 0;return b}finally{URL.revokeObjectURL(url)}}
+async function add(files){$('err').textContent='';for(const f of files.slice(0,3-photos.length)){try{const blob=await shrink(f);photos.push({blob,url:URL.createObjectURL(blob)})}catch{$('err').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'}}photos=photos.slice(0,3);drawPhotos()}
+const cs=[...document.querySelectorAll('.c')];$('all').onchange=e=>cs.forEach(c=>c.checked=e.target.checked);cs.forEach(c=>c.onchange=()=>$('all').checked=cs.every(x=>x.checked));
+$('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const body=$('body').value.trim();
+ const bad=!star?'별점을 골라 주세요.':!fit?'사이즈가 어떤지 골라 주세요.':body.length<5?'후기를 5자 이상 써 주세요.':!$('c1').checked||!$('c2').checked?'필수 동의 두 가지를 체크해 주세요.':'';
+ $('err').textContent=bad;if(bad)return;busy=true;$('go').disabled=true;$('go').textContent='올리는 중…';
+ try{const d=new FormData();d.set('token',token);d.set('star',star);d.set('fit',fit);d.set('body',body);d.set('post','1');d.set('privacy','1');d.set('ad',$('c3').checked?'1':'0');photos.forEach((p,i)=>d.append('photo',p.blob,i+'.jpg'));
+  const r=await fetch(API,{method:'POST',body:d});const j=await r.json().catch(()=>({}));
+  if(r.ok||j.code==='done')return msg('감사해요!','후기를 잘 받았어요. 확인 후 1~2일 안에 적립금을 넣어 드릴게요.');
+  $('err').textContent=j.message||'잠시 후 다시 눌러 주세요.'}catch{$('err').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.'}
+ busy=false;$('go').disabled=false;$('go').textContent='등록하기'};
+(async()=>{if(!/^[\w-]{32}$/.test(token))return msg('링크를 확인해 주세요','카톡의 버튼을 다시 눌러 주세요.');
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'open',token})});const j=await r.json();
+  if(j.code==='done')return msg('이미 후기를 남겨 주셨어요','감사해요!');if(j.code==='expired')return msg('기간이 지난 링크예요','후기는 링크를 받은 뒤 30일 동안 쓸 수 있어요.');if(!r.ok)return msg('링크를 확인해 주세요','카톡의 버튼을 다시 눌러 주세요.');
+  inv=j;$('pn').textContent=j.product;$('po').textContent=j.option;if(/^https:\/\//.test(j.image)){$('img').src=j.image;$('img').hidden=false}$('nm').textContent=`후기는 ${j.name} 이름으로, 적립금을 받고 작성했다는 표시와 함께 올라가요.`;drawPhotos();$('msg').hidden=true;$('f').hidden=false}
+ catch{msg('연결이 안 돼요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
+</script></body></html>
