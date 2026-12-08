@@ -69,6 +69,6 @@ $('f').onsubmit=async e=>{e.preventDefault();if(busy)return;const body=$('body')
 (async()=>{if(!/^[\w-]{32}$/.test(token))return msg('링크를 확인해 주세요','카톡의 버튼을 다시 눌러 주세요.');
  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'open',token})});const j=await r.json();
   if(j.code==='done')return msg('이미 후기를 남겨 주셨어요','감사해요!');if(j.code==='expired')return msg('기간이 지난 링크예요','후기는 링크를 받은 뒤 30일 동안 쓸 수 있어요.');if(!r.ok)return msg('링크를 확인해 주세요','카톡의 버튼을 다시 눌러 주세요.');
-  inv=j;$('pn').textContent=j.product;$('po').textContent=j.option;if(/^https:\/\//.test(j.image)){$('img').src=j.image;$('img').hidden=false}$('nm').textContent=`후기는 ${j.name} 이름으로, 적립금을 받고 작성했다는 표시와 함께 올라가요.`;drawPhotos();$('msg').hidden=true;$('f').hidden=false}
+  inv=j;$('pn').textContent=j.product;$('po').textContent=j.option;if(/^https:\/\//.test(j.image)){$('img').src=j.image;$('img').hidden=false}$('nm').textContent=`후기는 ${j.name} 이름으로 올라가요.`;drawPhotos();$('msg').hidden=true;$('f').hidden=false}
  catch{msg('연결이 안 돼요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
 </script></body></html>
