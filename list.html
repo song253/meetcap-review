@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://ivuimfetodgzbqbudctn.supabase.co; connect-src https://ivuimfetodgzbqbudctn.supabase.co; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>미트캡 후기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:transparent;color:#111;font:14px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{padding:24px 0}header{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid #111;padding-bottom:12px}h2{font-size:16px;margin:0}.avg{font-weight:700}
+article{padding:18px 0;border-bottom:1px solid #e5e5e5}.star{letter-spacing:2px}.star i{color:#d0d0d0;font-style:normal}.meta{color:#666;font-size:13px}.body{white-space:pre-wrap;margin:6px 0 0}
+.ph{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ph button{border:0;padding:0;background:#eee;width:96px;height:120px;cursor:pointer}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button.big{width:100%;height:auto;max-width:480px;background:none}.ph button.big img{height:auto}
+.more{display:block;width:100%;min-height:48px;margin-top:16px;border:1px solid #111;background:none;color:#111;font:inherit;cursor:pointer}.empty{padding:28px 0;color:#666;text-align:center}button:focus-visible{outline:2px solid #111;outline-offset:2px}
+</style></head><body><main id="m"></main>
+<script>
+(function(){
+  var no=(location.search.match(/[?&]product_no=(\d{1,7})(?:&|$)/)||[])[1],m=document.getElementById('m'),page=0,list;
+  var FIT={small:'작아요',fit:'딱 맞아요',big:'커요'};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function tell(){parent.postMessage({meetcapReview:Math.ceil(m.getBoundingClientRect().height)},'*')}
+  if(window.ResizeObserver)new ResizeObserver(tell).observe(m);
+  function card(r){
+    var a=el('article'),s=el('div','star','★'.repeat(r.star));s.setAttribute('role','img');s.setAttribute('aria-label','별점 '+r.star+'점');
+    if(r.star<5)s.appendChild(el('i','','★'.repeat(5-r.star)));a.appendChild(s);
+    a.appendChild(el('div','meta',[r.name,r.date.replace(/-/g,'.'),FIT[r.fit]?'사이즈 '+FIT[r.fit]:''].filter(Boolean).join(' · ')));
+    a.appendChild(el('p','body',r.body));
+    if(r.photos.length){var p=el('div','ph');r.photos.forEach(function(u,i){var b=el('button');b.type='button';b.setAttribute('aria-label','후기 사진 '+(i+1)+' 크게 보기');var g=el('img');g.alt='';g.loading='lazy';g.src=u;g.onload=tell;b.appendChild(g);b.onclick=function(){b.classList.toggle('big');tell()};p.appendChild(b)});a.appendChild(p)}
+    return a;
+  }
+  function load(btn){
+    if(btn)btn.disabled=true;
+    fetch('https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review-list?product_no='+no+'&page='+page).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      if(btn)btn.remove();
+      if(!list){var h=el('header');h.appendChild(el('h2','','REVIEW ('+d.count+')'));if(d.avg)h.appendChild(el('span','avg','★ '+d.avg.toFixed(1)));m.appendChild(h);list=el('div');m.appendChild(list)}
+      d.items.forEach(function(r){list.appendChild(card(r))});
+      if(!d.count)list.appendChild(el('div','empty','아직 후기가 없어요'));
+      page++;if(d.more){var b=el('button','more','후기 더 보기');b.type='button';b.onclick=function(){load(b)};m.appendChild(b)}
+      tell();
+    }).catch(function(){if(btn)btn.disabled=false;tell()});
+  }
+  if(no)load();
+})();
+</script></body></html>
