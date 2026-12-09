@@ -19,6 +19,11 @@ header{position:sticky;top:0;z-index:5;background:#fff;padding:calc(10px + env(s
 .stage{flex:1;position:relative}
 .scr{position:absolute;inset:0;padding:28px 20px 140px;overflow-y:auto;opacity:0;transform:translateX(28px);pointer-events:none;transition:opacity .32s var(--ease),transform .38s var(--ease)}
 .scr.on{opacity:1;transform:none;pointer-events:auto}.scr.left{transform:translateX(-28px)}
+.scr.on>*{animation:rise .5s var(--ease) both}.scr.on>*:nth-child(2){animation-delay:.05s}.scr.on>*:nth-child(3){animation-delay:.1s}.scr.on>*:nth-child(4){animation-delay:.15s}.scr.on>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.opts .opt{animation:rise .45s var(--ease) both}.opts .opt:nth-child(2){animation-delay:.06s}.opts .opt:nth-child(3){animation-delay:.12s}
+.chip.in{animation:in .4s var(--ease) both}.chip.in:nth-child(2){animation-delay:.08s}.chip.in:nth-child(3){animation-delay:.16s}
+.tag{animation:rise .4s var(--ease) both}
 h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .lead{color:var(--sub);margin:0 0 28px}
 .card{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--soft);margin:0 0 22px}
@@ -31,7 +36,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .chip em{font-style:normal;color:#b26a00}
 .stars{display:flex;justify-content:center;gap:6px;margin:34px 0 14px}
 .stars button{border:0;background:none;padding:6px;font-size:46px;line-height:1;color:#e1e2e4;transition:transform .25s var(--ease),color .2s}
-.stars button.on{color:var(--gold)}.stars button.pop{animation:pop .42s var(--ease)}
+.stars button.on{color:var(--gold)}.stars button:active{transform:scale(.88)}.stars button.pop{animation:pop .42s var(--ease)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.32) rotate(-8deg)}100%{transform:scale(1)}}
 .say{text-align:center;font-weight:700;font-size:18px;min-height:28px;transition:opacity .2s}
 .opts{display:grid;gap:10px}
@@ -156,7 +161,7 @@ for(const t of['핏이 예뻐요','두께감이 적당해요','색감이 사진�
 $('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');m.textContent=n>=5?(n>=30?'좋아요! 자세할수록 큰 도움이 돼요':'좋아요, 조금 더 써 주셔도 좋아요'):`${5-n}자만 더 써 주세요`;m.className=n>=5?'ok':'';paint()};
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.photo:r.text}
-function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');a.textContent=won(reward());if(bump){a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}
+function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
  $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on?'on':'',textContent:`${t} ${won(v)}`})))}
 function drawPhotos(){const w=$('photos');w.replaceChildren();S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);drawPhotos();drawMeter(true);paint()};d.append(im,x);w.append(d)});
  if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';l.append(sp,S.photos.length?'더 올리기':'사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
@@ -188,7 +193,7 @@ show(0);paint();drawPhotos();
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
-  $('chips').replaceChildren(...[['글만 써도',rw.text],['상품 사진',rw.photo],['착용 사진',rw.wear]].map(([t,v])=>{const s=document.createElement('span');s.className='chip';const e=document.createElement('em');e.textContent=won(v);s.append(t+' ',e);return s}));
+  $('chips').replaceChildren(...[['글만 써도',rw.text],['상품 사진',rw.photo],['착용 사진',rw.wear]].map(([t,v])=>{const s=document.createElement('span');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t+' ',e);return s}));
   $('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
  catch{msg('연결이 잠시 끊겼어요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
 </script></body></html>
