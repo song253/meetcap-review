@@ -75,6 +75,7 @@ textarea.nudge{animation:nudgeX .45s var(--ease);border-color:var(--cta)}@keyfra
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .lv div{text-align:center;font-size:12px;color:var(--sub);padding-top:8px;border-top:3px solid #dfe0e2;transition:border-color .3s,color .3s}
 .lv div.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+/* 착용 사진: 사진이 있으면 '받을 수도 있는 금액'으로 반쯤 차고 은은하게 깜빡인다(검토 후 정해짐) */.lv div.maybe{border-top-color:transparent;background:linear-gradient(90deg,var(--cta) 50%,#dfe0e2 50%) top/100% 3px no-repeat;color:var(--cta-d);font-weight:700;animation:maybe 1.8s ease-in-out infinite}@keyframes maybe{50%{opacity:.55}}
 .rule{margin:6px 2px 0;font-size:13px;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .photos>*{aspect-ratio:1;border-radius:14px;position:relative}
@@ -165,7 +166,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead tell">자세히 남겨 주실수록 사이즈 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span></p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">예쁜 후기는 저를 춤추게 해요</span></div></section>
- <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진이면 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
+ <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
   <div class="meter"><div class="row"><span id="amtL">예상 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
   <div class="photos" id="photos"></div><p class="note">최대 3장</p>
   <div class="rule" id="rule"></div></section>
@@ -205,7 +206,7 @@ function show(n,back){const cur=document.querySelector('.scr.on');const nx=docum
  $('sn').textContent=inFlow?`${n} / ${TOTAL}`:'';$('back').classList.toggle('off',!(n>=2&&n<=TOTAL));
  $('bar').hidden=n===7||n===9||n===1||n===3;$('skip').hidden=n!==5;if(n===3)fitText();paint()}
 // 게이지: 페이지를 넘길 때만 오른다. 처음 몇 단계에서 쭉쭉 차고 끝으로 갈수록 조금씩(덜 귀찮게, 2026-12-11)
-const P=[0,25,50,68,81,90,96,100];
+const P=[0,40,66,81,90,95,98,100];
 function bar(){const n=S.step;barTo(n>=7?100:n<1?0:P[n])}
 // 게이지는 CSS가 아니라 직접 그린다: 폰의 '애니메이션 줄이기'가 켜져 있어도, 지이잉 하고 천천히 차오르게(2026-12-09)
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
@@ -253,7 +254,7 @@ function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.pho
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
  if(S.photos.length){const fin=()=>{a.textContent=`${won(r.photo).replace('원','')}~${won(r.wear)}`};if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(fin,520);else fin()}
  $('amtL').textContent=S.photos.length?'검토 후':'예상 적립금';
- $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on?'on':'',textContent:`${t} ${won(v)}`})))}
+ $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,S.photos.length>0?'maybe':false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on===true?'on':on||'',textContent:`${t} ${won(v)}`})))}
 function drawPhotos(){const w=$('photos');w.replaceChildren();S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);drawPhotos();drawMeter(true);paint()};d.append(im,x);w.append(d)});
  if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';l.append(sp,S.photos.length?'더 올리기':'사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
 // 사진을 줄여서 올린다(위치 정보도 함께 지워진다)
