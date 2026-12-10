@@ -140,8 +140,8 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
  </section>
  <section class="scr" data-s="1"><h1>상품은 어떠셨나요?</h1><p class="lead">별을 눌러 주세요.</p><div class="stars" id="stars" role="radiogroup" aria-label="별점"></div><p class="say" id="say" aria-live="polite"></p></section>
  <section class="scr" data-s="2"><h1>키와 몸무게를 알려 주세요</h1><p class="lead">비슷한 체형의 분들이 사이즈 고를 때 가장 많이 보는 정보예요. 대략 맞춰 주셔도 괜찮아요.</p>
-  <div class="sl" id="slh"><div class="slh"><span class="gl">키</span><b class="v hint" id="hv">밀어서 맞춰 주세요</b></div><input type="range" id="rh" min="145" max="195" step="1" value="172" aria-label="키(cm)"><div class="ends"><span>145cm</span><span>195cm</span></div></div>
-  <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="120" step="1" value="68" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>120kg</span></div></div>
+  <div class="sl" id="slh"><div class="slh"><span class="gl">키</span><b class="v hint" id="hv">밀어서 맞춰 주세요</b></div><input type="range" id="rh" min="145" max="195" step="1" value="170" aria-label="키(cm)"><div class="ends"><span>145cm</span><span>195cm</span></div></div>
+  <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="opts five" id="fit"></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
@@ -202,7 +202,7 @@ for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b
 // 2. 키·몸무게(가로 바)와 평소 사이즈: 셋 다 해야 넘어간다(건너뛰기 없음, 2026-12-11)
 const slider=(inp,box,out,key,unit)=>{const r=$(inp),mn=+r.min,mx=+r.max;let last=0;
  const draw=()=>{const v=+r.value;r.style.setProperty('--p',((v-mn)/(mx-mn)*100)+'%');if(!S[key])return;const o=$(out);o.classList.remove('hint');o.textContent=v<=mn?`${v}${unit} 이하`:v>=mx?`${v}${unit} 이상`:`${v}${unit}`};
- r.oninput=()=>{S[key]=+r.value;$(box).classList.add('on');draw();if(Math.abs(S[key]-last)>=5){last=S[key];vib()}paint()};draw()};
+ r.oninput=()=>{S[key]=+r.value;$(box).classList.add('on');draw();if(Math.abs(S[key]-last)>=5){last=S[key];vib()}paint()};r.onchange=r.onpointerup=r.oninput;draw()};
 slider('rh','slh','hv','h','cm');slider('rw','slw','wv','w','kg');
 for(const v of['S','M','L','XL','XXL']){const b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('aria-pressed','false');
  b.onclick=()=>{vib();S.u=v;[...$('su').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint()};$('su').append(b)}
