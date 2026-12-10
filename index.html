@@ -65,9 +65,9 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .opt.on .ck{background:var(--ink);border-color:var(--ink)}
 textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:16px;padding:16px;font:inherit;resize:none;outline:none;transition:border-color .2s}
 textarea:focus{border-color:var(--ink)}
-.cnt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:8px 2px 14px}
+.cnt{display:flex;justify-content:center;font-size:13.5px;color:var(--sub);margin:22px 2px 14px;min-height:20px}
 .cnt b{color:var(--ink)}.cnt .ok{color:#1b8a4b}.cnt .go2{color:var(--cta-d)}
-#cntMsg.pop{animation:msgin .35s var(--ease)}@keyframes msgin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#cntMsg{transition:opacity .7s ease,transform .7s ease}#cntMsg.out{opacity:0;transform:translateY(3px)}
 .meter{padding:16px;border-radius:16px;background:var(--soft);margin:0 0 18px}
 .meter .row{display:flex;justify-content:space-between;align-items:baseline}.meter .amt{font-size:26px;font-weight:800;letter-spacing:-.02em;transition:transform .3s var(--ease)}
 .meter .amt.bump{animation:pop .45s var(--ease)}
@@ -159,7 +159,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
- <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
+ <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">자세히 남겨 주실수록 사이즈를 고민하는 분들께 정말 큰 도움이 돼요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">자세한 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
@@ -176,7 +176,10 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
    <details><summary>자세히 보기</summary>미트캡의 신상품·할인·이벤트 광고를 카카오톡과 문자로 보내 드려요. 동의하지 않아도 후기와 적립금은 똑같아요. 언제든 거부할 수 있어요.</details>
   </div></section>
  <section class="scr" data-s="7"><div class="done"><div class="badge" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="ring" cx="48" cy="48" r="44"/><circle class="fill" cx="48" cy="48" r="44"/><path class="ck" d="M29 49.5l12.5 12.5L67 36"/></svg></div><h1>후기 고마워요!</h1><p class="lead" id="doneMsg">검토 후 1~2일 안에
-적립금을 넣어 드릴게요.</p></div></section>
+적립금을 넣어 드릴게요.
+
+정성스럽게 남겨 주신 후기,
+진심으로 감사드려요.</p></div></section>
  <section class="scr" data-s="9"><div class="center"><h1 id="mh"></h1><p class="lead" id="mp"></p></div></section>
 </div>
 <div class="bar" id="bar"><div><p id="err" role="alert"></p><button class="go" id="go"><span class="t"><span id="goT">후기 쓰고 적립금 받기</span><span class="ar" id="goAr">→</span></span><span class="spin"></span></button><button class="go ghost" id="skip" hidden>사진 없이 넘어가기</button></div></div>
@@ -236,8 +239,9 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
 // 4. 글
 // 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
 // 글 칸 아래 문구는 몇 초마다 바뀐다. 글자 수·남은 글자·'이제 넘어가도 돼요' 같은 재촉은 절대 쓰지 않는다(2026-12-11 사장님)
-const TIPS=['자세한 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요','사이즈 고민하는 누군가에게 큰 힘이 돼요'];let tipI=0;
-setInterval(()=>{if(S.step!==4)return;tipI=(tipI+1)%TIPS.length;const m=$('cntMsg');m.classList.remove('pop');void m.offsetWidth;m.textContent=TIPS[tipI];m.classList.add('pop')},3200);
+const TIPS=['자세한 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
+// 천천히: 6초마다, 0.7초 동안 사라졌다가 0.7초 동안 나타난다
+setInterval(()=>{if(S.step!==4)return;const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{tipI=(tipI+1)%TIPS.length;m.textContent=TIPS[tipI];m.classList.remove('out')},750)},6000);
 $('body').oninput=()=>paint();
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.wear:r.text}
@@ -266,9 +270,7 @@ $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.ste
 // 끝 화면 글: 줄이 어색하게 끊기지 않도록 직접 나눈다
 // 사진 적립금은 검토 후 정한다(상품 사진·착용 사진·관계없는 사진). 고객에게는 깐깐해 보이지 않게 '검토 후 1~2일'로만 말한다
 function ruleText(){const el=$('rule');if(el)el.textContent='문제가 없는지 검토 후 1~2일 안에 적립금이 들어가요.'}
-function doneText(){const m=$('doneMsg'),rw=(S.inv&&S.inv.reward)||{};m.replaceChildren();if(!S.inv){m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.';return}
- if(!S.photos.length){const amt=document.createElement('b');amt.textContent='적립금 '+won(rw.text);m.append('검토 후 1~2일 안에\n',amt,'을 넣어 드릴게요.');return}
- m.append('검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n',Object.assign(document.createElement('b'),{textContent:`착용 사진은 ${won(rw.wear)}`}),`,\n상품 사진은 ${won(rw.photo)}이에요.`)}
+function doneText(){const m=$('doneMsg');m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 남겨 주신 후기,\n진심으로 감사드려요.'}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#161616','#f5a400','#e85d3f','#3b6cf6','#22a06b'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%col.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.animationDelay=(Math.random()*.4)+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),3800)}
 
 show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hidden=false},900);
