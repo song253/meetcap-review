@@ -161,10 +161,10 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
-  <div class="cnt"><span id="cntMsg">입어 보신 그대로면 충분해요</span></div></section>
+  <div class="cnt"><span id="cntMsg">자세한 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
   <div class="meter"><div class="row"><span id="amtL">예상 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
-  <div class="photos" id="photos"></div><p class="note">최대 3장 · 사진의 위치 정보는 지우고 올려요</p>
+  <div class="photos" id="photos"></div><p class="note">최대 3장</p>
   <div class="rule" id="rule"></div></section>
  <section class="scr" data-s="6"><h1>마지막으로<br>동의만 해 주세요</h1><p class="lead" id="nm"></p>
   <div class="agree">
@@ -236,7 +236,7 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
 // 4. 글
 // 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
 // 글 칸 아래 문구는 몇 초마다 바뀐다. 글자 수·남은 글자·'이제 넘어가도 돼요' 같은 재촉은 절대 쓰지 않는다(2026-12-11 사장님)
-const TIPS=['입어 보신 그대로면 충분해요','자세한 후기는 저를 춤추게 해요 💃','후기는 하나하나 다 읽고 있어요, 진짜로요','항상 고객의 목소리를 듣고 있어요','솔직한 한마디가 제일 반가워요','사이즈 고민하던 누군가에게 큰 힘이 돼요','마음 편히 써 주세요, 정답은 없어요'];let tipI=0;
+const TIPS=['자세한 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요','사이즈 고민하는 누군가에게 큰 힘이 돼요'];let tipI=0;
 setInterval(()=>{if(S.step!==4)return;tipI=(tipI+1)%TIPS.length;const m=$('cntMsg');m.classList.remove('pop');void m.offsetWidth;m.textContent=TIPS[tipI];m.classList.add('pop')},3200);
 $('body').oninput=()=>paint();
 // 4. 사진과 적립금
