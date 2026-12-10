@@ -182,7 +182,7 @@ const API='https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review';
 const $=id=>document.getElementById(id);const token=location.hash.slice(1);
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
 const S={star:0,fit:'',h:0,w:0,u:'',photos:[],inv:null,step:0,busy:false,sent:false};
-const TOTAL=6;const MIN=20; // 글 후기 최소 글자(2026-12-11, 5자는 너무 짧아 20자로)const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
+const TOTAL=6;const MIN=20;/* 글 후기 최소 글자(2026-12-11, 5자는 너무 짧아 20자로) */const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch{}};
 let loading=null;
 // 링크를 열자마자 서버에 묻는다(화면은 기다리지 않고 먼저 그린다)
