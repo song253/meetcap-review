@@ -64,7 +64,8 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radius:16px;padding:16px;font:inherit;resize:none;outline:none;transition:border-color .2s}
 textarea:focus{border-color:var(--ink)}
 .cnt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:8px 2px 14px}
-.cnt b{color:var(--ink)}.cnt .ok{color:#1b8a4b}
+.cnt b{color:var(--ink)}.cnt .ok{color:#1b8a4b}.cnt .go2{color:var(--cta-d)}
+#cntMsg.pop{animation:msgin .35s var(--ease)}@keyframes msgin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .meter{padding:16px;border-radius:16px;background:var(--soft);margin:0 0 18px}
 .meter .row{display:flex;justify-content:space-between;align-items:baseline}.meter .amt{font-size:26px;font-weight:800;letter-spacing:-.02em;transition:transform .3s var(--ease)}
 .meter .amt.bump{animation:pop .45s var(--ease)}
@@ -229,7 +230,10 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
  const pic=document.createElement('span');pic.className='pic';pic.append(g);const tk=document.createElement('span');tk.className='tick';tk.textContent='✓';tk.setAttribute('aria-hidden','true');const tx=document.createElement('b');tx.textContent=t;b.append(tk,pic,tx);
  b.onclick=()=>{vib();S.fit=k;[...$('fit').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint();clearTimeout(S.t);S.t=setTimeout(()=>S.step===3&&show(4),450)};$('fit').append(b)}
 // 4. 글
-$('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');m.textContent=n>=MIN?(n>=50?'좋아요! 자세할수록 큰 도움이 돼요':'좋아요, 조금 더 써 주셔도 좋아요'):`${MIN-n}자만 더 써 주세요`;m.className=n>=MIN?'ok':'';paint()};
+// 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
+function cheer(n){if(n===0)return[`${MIN}자 이상 써 주세요`,''];if(n<MIN/2)return[`좋아요, 계속 써 주세요 · ${MIN-n}자 남았어요`,'go'];if(n<MIN)return[`거의 다 왔어요! ${MIN-n}자만 더`,'go'];
+ if(n<35)return['좋아요! 이제 넘어갈 수 있어요','ok'];if(n<50)return['핏이나 두께감도 적어 주시면 더 좋아요','ok'];if(n<100)return['좋아요! 자세할수록 큰 도움이 돼요','ok'];return['완벽해요! 정말 도움 되는 후기예요 👏','ok']}
+$('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');const[t,c]=cheer(n);if(m.dataset.t!==t.replace(/\d+/g,'')){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}m.dataset.t=t.replace(/\d+/g,'');m.textContent=t;m.classList.toggle('ok',c==='ok');m.classList.toggle('go2',c==='go');paint()};
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.photo:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
