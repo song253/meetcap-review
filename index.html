@@ -143,7 +143,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
 .center{text-align:center;padding-top:90px}
 #wait{margin:-8px 2px 14px}.dots i{font-style:normal;animation:blink 1.2s infinite both}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
-.lead.tell{font-size:15px;padding-left:1px;letter-spacing:-.01em}/* ㅈ이 ㅇ보다 바깥으로 보여서 1px 안으로 */
+.lead.tell{font-size:15px;padding-left:1px;letter-spacing:-.01em;word-break:keep-all;text-wrap:wrap}/* 윗줄을 단어 단위로 최대한 채우고, '큰 도움이 돼요.'는 한 덩어리로 내린다(돼요만 남지 않게) *//* ㅈ이 ㅇ보다 바깥으로 보여서 1px 안으로 */
 .scr.still{overflow-y:hidden;overscroll-behavior:none;touch-action:pan-x}
 @media (prefers-reduced-motion:reduce){.scr{transform:none!important}.go.start,.go.start .ar,.prog i::after{animation:none!important}}
 </style></head><body><div class="app">
@@ -162,9 +162,9 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
- <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead tell">자세히 남겨 주실수록 사이즈 고민하는<br>분들께 큰 도움이 돼요.</p>
+ <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead tell">자세히 남겨 주실수록 사이즈 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span></p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
-  <div class="cnt"><span id="cntMsg">자세한 후기는 저를 춤추게 해요</span></div></section>
+  <div class="cnt"><span id="cntMsg">예쁜 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진이면 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
   <div class="meter"><div class="row"><span id="amtL">예상 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
   <div class="photos" id="photos"></div><p class="note">최대 3장</p>
@@ -243,7 +243,7 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
 // 4. 글
 // 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
 // 글 칸 아래 문구는 몇 초마다 바뀐다. 글자 수·남은 글자·'이제 넘어가도 돼요' 같은 재촉은 절대 쓰지 않는다(2026-12-11 사장님)
-const TIPS=['자세한 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
+const TIPS=['예쁜 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
 // 천천히: 6초마다, 0.7초 동안 사라졌다가 0.7초 동안 나타난다
 setInterval(()=>{if(S.step!==4)return;const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{tipI=(tipI+1)%TIPS.length;m.textContent=TIPS[tipI];m.classList.remove('out')},750)},6000);
 $('body').oninput=()=>{$('body').classList.remove('nudge');paint()};
