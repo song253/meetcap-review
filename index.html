@@ -179,8 +179,8 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
  <section class="scr" data-s="7"><div class="done"><div class="badge" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="ring" cx="48" cy="48" r="44"/><circle class="fill" cx="48" cy="48" r="44"/><path class="ck" d="M29 49.5l12.5 12.5L67 36"/></svg></div><h1>후기 고마워요!</h1><p class="lead" id="doneMsg">검토 후 1~2일 안에
 적립금을 넣어 드릴게요.
 
-정성스럽게 남겨 주신 후기,
-진심으로 감사드려요.</p></div></section>
+정성스럽게 후기 남겨 주셔서
+진심으로 감사해요.</p></div></section>
  <section class="scr" data-s="9"><div class="center"><h1 id="mh"></h1><p class="lead" id="mp"></p></div></section>
 </div>
 <div class="bar" id="bar"><div><p id="err" role="alert"></p><button class="go" id="go"><span class="t"><span id="goT">후기 쓰고 적립금 받기</span><span class="ar" id="goAr">→</span></span><span class="spin"></span></button><button class="go ghost" id="skip" hidden>사진 없이 넘어가기</button></div></div>
@@ -270,7 +270,7 @@ $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.ste
 // 끝 화면 글: 줄이 어색하게 끊기지 않도록 직접 나눈다
 // 사진 적립금은 검토 후 정한다(상품 사진·착용 사진·관계없는 사진). 고객에게는 깐깐해 보이지 않게 '검토 후 1~2일'로만 말한다
 function ruleText(){const el=$('rule');if(el)el.textContent='문제가 없는지 검토 후 1~2일 안에 적립금이 들어가요.'}
-function doneText(){const m=$('doneMsg');m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 남겨 주신 후기,\n진심으로 감사드려요.'}
+function doneText(){const m=$('doneMsg');m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 후기 남겨 주셔서\n진심으로 감사해요.'}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#161616','#f5a400','#e85d3f','#3b6cf6','#22a06b'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%col.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.animationDelay=(Math.random()*.4)+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),3800)}
 
 show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hidden=false},900);
