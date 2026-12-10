@@ -4,21 +4,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:transparent;color:#111;font:14px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{padding:24px 0}header{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid #111;padding-bottom:12px}h2{font-size:16px;margin:0}.avg{font-weight:700}
-article{padding:18px 0;border-bottom:1px solid #e5e5e5}.star{letter-spacing:2px}.star i{color:#d0d0d0;font-style:normal}.meta{color:#666;font-size:13px}.body{white-space:pre-wrap;margin:6px 0 0}
+article{padding:18px 0;border-bottom:1px solid #e5e5e5}.star{letter-spacing:2px}.star i{color:#d0d0d0;font-style:normal}.meta{color:#666;font-size:13px}.body{white-space:pre-wrap;margin:6px 0 0}.fit{display:inline-block;margin-top:6px;padding:3px 8px;background:#f3f3f3;font-size:12px;color:#333}
 .ph{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ph button{border:0;padding:0;background:#eee;width:96px;height:120px;cursor:pointer}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph button.big{width:100%;height:auto;max-width:480px;background:none}.ph button.big img{height:auto}
 .more{display:block;width:100%;min-height:48px;margin-top:16px;border:1px solid #111;background:none;color:#111;font:inherit;cursor:pointer}.empty{padding:28px 0;color:#666;text-align:center}button:focus-visible{outline:2px solid #111;outline-offset:2px}
 </style></head><body><main id="m"></main>
 <script>
 (function(){
   var no=(location.search.match(/[?&]product_no=(\d{1,7})(?:&|$)/)||[])[1],m=document.getElementById('m'),page=0,list;
-  var FIT={small:'작아요',fit:'딱 맞아요',big:'커요'};
+  var FIT={fit:'딱 맞게',roomy:'적당히 여유 있게',over:'넉넉한 오버핏',tight:'생각보다 타이트하게',small:'작게 나왔어요',big:'크게 나왔어요'},BUILD={slim:'마른 편',avg:'보통 체형',big:'건장한 편'};
+  function spec(x,f){x=x||{};return [x.h?'키 '+x.h+'대'+(x.h==='190'?' 이상':x.h==='150'?' 이하':''):'',BUILD[x.b]||'',x.u&&x.s?'평소 '+x.u+' → '+x.s+' 구매':x.u?'평소 '+x.u:x.s?x.s+' 구매':'',FIT[f]||''].filter(Boolean).join(' · ')}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function tell(){parent.postMessage({meetcapReview:Math.ceil(m.getBoundingClientRect().height)},'*')}
   if(window.ResizeObserver)new ResizeObserver(tell).observe(m);
   function card(r){
     var a=el('article'),s=el('div','star','★'.repeat(r.star));s.setAttribute('role','img');s.setAttribute('aria-label','별점 '+r.star+'점');
     if(r.star<5)s.appendChild(el('i','','★'.repeat(5-r.star)));a.appendChild(s);
-    a.appendChild(el('div','meta',[r.name,r.date.replace(/-/g,'.'),FIT[r.fit]?'사이즈 '+FIT[r.fit]:''].filter(Boolean).join(' · ')));
+    a.appendChild(el('div','meta',[r.name,r.date.replace(/-/g,'.')].join(' · ')));
+    var t=spec(r.spec,r.fit);if(t)a.appendChild(el('div','fit',t));
     a.appendChild(el('p','body',r.body));
     if(r.photos.length){var p=el('div','ph');r.photos.forEach(function(u,i){var b=el('button');b.type='button';b.setAttribute('aria-label','후기 사진 '+(i+1)+' 크게 보기');var g=el('img');g.alt='';g.loading='lazy';g.src=u;g.onload=tell;b.appendChild(g);b.onclick=function(){b.classList.toggle('big');tell()};p.appendChild(b)});a.appendChild(p)}
     return a;
