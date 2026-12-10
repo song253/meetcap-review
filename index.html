@@ -151,13 +151,13 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="chips" id="chips" aria-label="적립금 안내"><span class="sk"></span><span class="sk"></span></div>
  </section>
  <section class="scr" data-s="1"><h1>상품은 어떠셨나요?</h1><p class="lead">별을 눌러 주세요.</p><div class="stars" id="stars" role="radiogroup" aria-label="별점"></div><p class="say" id="say" aria-live="polite"></p></section>
- <section class="scr" data-s="2"><h1>키와 몸무게를 알려 주세요</h1><p class="lead">비슷한 체형의 분들이 사이즈 고를 때 가장 많이 보는 정보예요. 대략 맞춰 주셔도 괜찮아요.</p>
+ <section class="scr" data-s="2"><h1>키와 몸무게를 알려 주세요</h1><p class="lead">대략 맞춰 주셔도 괜찮아요.</p>
   <div class="sl" id="slh"><div class="slh"><span class="gl">키</span><b class="v hint" id="hv">밀어서 맞춰 주세요</b></div><input type="range" id="rh" min="145" max="195" step="1" value="170" aria-label="키(cm)"><div class="ends"><span>145cm</span><span>195cm</span></div></div>
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
- <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="fits" id="fit"></div></section>
+ <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="fits" id="fit"></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
-  <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?&#10;솔직하게 써 주실수록 다른 분들께 도움이 돼요." aria-label="후기 글"></textarea>
+  <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">20자 이상 써 주세요</span><span><b id="cnt">0</b> / 1000</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
   <div class="meter"><div class="row"><span>지금 받을 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
@@ -220,7 +220,7 @@ for(const v of['S','M','L','XL','XXL']){const b=document.createElement('button')
  b.onclick=()=>{vib();S.u=v;[...$('su').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint()};$('su').append(b)}
 // 산 사이즈는 주문 옵션에서 읽는다(예: WASHED BRICK / L / 기모 → L)
 const bought=()=>String((S.inv&&S.inv.option)||'').split(/[\/,|]/).map(x=>x.trim().toUpperCase()).find(x=>/^(X{0,3}S|M|X{0,3}L|[2-4]XL|FREE|F)$/.test(x))||'';
-function fitText(){const b=bought();$('fitH').textContent=b?`${b} 사이즈, 입어 보니 어땠나요?`:'입어 보니 핏은 어땠나요?';$('fitL').textContent=S.u&&b?`평소 사이즈 ${S.u} · 구매 사이즈 ${b}`:'다른 분들이 사이즈 고를 때 큰 도움이 돼요.'}
+function fitText(){const b=bought();$('fitH').textContent=b?`${b} 사이즈, 입어 보니 어땠나요?`:'입어 보니 핏은 어땠나요?';$('fitL').textContent=S.u&&b?`평소 사이즈 ${S.u} · 구매 사이즈 ${b}`:'구매하신 사이즈 기준으로 골라 주세요.'}
 // 3. 핏 느낌
 // 가로로 세 칸: 조금 작아요 · 딱 맞아요 · 조금 커요. 옷 그림 크기로 바로 알아보게(2026-12-11, 길이 보고 사니 많이 작거나 클 일은 없다)
 const TEE='M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.6 1.6-2.1 2.6-4 2.6S8.6 4.6 8 3Z';
