@@ -67,6 +67,7 @@ textarea{width:100%;min-height:170px;border:1.5px solid var(--line);border-radiu
 textarea:focus{border-color:var(--ink)}
 .cnt{display:flex;justify-content:center;font-size:13.5px;color:var(--sub);margin:22px 2px 14px;min-height:20px}
 .cnt b{color:var(--ink)}.cnt .ok{color:#1b8a4b}.cnt .go2{color:var(--cta-d)}
+textarea.nudge{animation:nudgeX .45s var(--ease);border-color:var(--cta)}@keyframes nudgeX{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 #cntMsg{transition:opacity .7s ease,transform .7s ease}#cntMsg.out{opacity:0;transform:translateY(3px)}
 .meter{padding:16px;border-radius:16px;background:var(--soft);margin:0 0 18px}
 .meter .row{display:flex;justify-content:space-between;align-items:baseline}.meter .amt{font-size:26px;font-weight:800;letter-spacing:-.02em;transition:transform .3s var(--ease)}
@@ -159,7 +160,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
- <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">자세히 남겨 주실수록 사이즈를 고민하는 분들께 정말 큰 도움이 돼요.</p>
+ <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">자세히 남겨 주실수록<br>사이즈 고민하는 분들께 큰 도움이 돼요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">자세한 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
@@ -189,7 +190,7 @@ const API='https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review';
 const $=id=>document.getElementById(id);const token=location.hash.slice(1);
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
 const S={star:0,fit:'',h:0,w:0,u:'',photos:[],inv:null,step:0,busy:false,sent:false};
-const TOTAL=6;const MIN=5;/* 글 후기 최소 글자: 강제받는 느낌이 없게 낮게 두고, 대신 지나가는 문구로 자세히 쓰도록 권한다(2026-12-11) */const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
+const TOTAL=6;/* 글 후기: 글자 수 제한 없음. 버튼은 막지 않고, 빈칸으로 누르면 부드럽게 한 줄만 청한다(2026-12-11) */const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch{}};
 let loading=null;
 // 링크를 열자마자 서버에 묻는다(화면은 기다리지 않고 먼저 그린다)
@@ -201,17 +202,15 @@ function show(n,back){const cur=document.querySelector('.scr.on');const nx=docum
  bar();
  $('sn').textContent=inFlow?`${n} / ${TOTAL}`:'';$('back').classList.toggle('off',!(n>=2&&n<=TOTAL));
  $('bar').hidden=n===7||n===9||n===1||n===3;$('skip').hidden=n!==5;if(n===3)fitText();paint()}
-// 게이지: 처음 몇 단계에서 쭉쭉 차고, 끝으로 갈수록 조금씩(덜 귀찮게 느끼도록, 2026-12-11)
-const P=[0,18,42,62,77,88,95,100];
-function bar(){const n=S.step;if(n>=7)return barTo(100);if(n<1)return barTo(0);const gap=P[n+1]-P[n];let f=0;
- if(n===2)f=.8*[S.h,S.w,S.u].filter(Boolean).length/3;if(n===4)f=.8*Math.min(1,$('body').value.trim().length/50);if(n===5&&S.photos.length)f=.8;if(n===6)f=.4*[...document.querySelectorAll('.c')].filter(c=>c.checked).length;
- barTo(P[n]+gap*Math.min(.9,f))}
+// 게이지: 페이지를 넘길 때만 오른다. 처음 몇 단계에서 쭉쭉 차고 끝으로 갈수록 조금씩(덜 귀찮게, 2026-12-11)
+const P=[0,25,50,68,81,90,96,100];
+function bar(){const n=S.step;barTo(n>=7?100:n<1?0:P[n])}
 // 게이지는 CSS가 아니라 직접 그린다: 폰의 '애니메이션 줄이기'가 켜져 있어도, 지이잉 하고 천천히 차오르게(2026-12-09)
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
 function paint(){bar();const g=$('go');const n=S.step;
  const label={0:'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
  $('goT').textContent=label;
- g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===4&&$('body').value.trim().length<MIN)||(n===6&&!($('c1').checked&&$('c2').checked));
+ g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===6&&!($('c1').checked&&$('c2').checked));
  g.classList.toggle('busy',S.busy);g.classList.toggle('start',n===0);$('goAr').hidden=n>=5;$('go').hidden=n===1||n===3;$('skip').hidden=n!==5||S.photos.length>0}
 function msg(h,p){$('mh').textContent=h;$('mp').textContent=p||'';show(9)}
 
@@ -242,7 +241,7 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
 const TIPS=['자세한 후기는 저를 춤추게 해요','후기는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
 // 천천히: 6초마다, 0.7초 동안 사라졌다가 0.7초 동안 나타난다
 setInterval(()=>{if(S.step!==4)return;const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{tipI=(tipI+1)%TIPS.length;m.textContent=TIPS[tipI];m.classList.remove('out')},750)},6000);
-$('body').oninput=()=>paint();
+$('body').oninput=()=>{$('body').classList.remove('nudge');paint()};
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.wear:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
@@ -259,6 +258,7 @@ const cs=[...document.querySelectorAll('.c')];$('all').onchange=e=>{cs.forEach(c
 $('back').onclick=()=>{if(S.step>=2&&S.step<=TOTAL)show(S.step-1,true)};
 $('skip').onclick=()=>{vib();show(6)};
 $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.step;
+ if(n===4&&!$('body').value.trim()){const a=$('body');a.classList.remove('nudge');void a.offsetWidth;a.classList.add('nudge');a.focus();const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{m.textContent='짧게라도 한 줄 남겨 주세요';m.classList.remove('out')},250);return}
  if(n===5&&!S.photos.length){$('photos').querySelector('input')?.click();return}
  if(n<6)return show(n===0?1:n+1);
  S.busy=true;paint();
