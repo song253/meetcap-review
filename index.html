@@ -74,7 +74,7 @@ textarea:focus{border-color:var(--ink)}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .lv div{text-align:center;font-size:12px;color:var(--sub);padding-top:8px;border-top:3px solid #dfe0e2;transition:border-color .3s,color .3s}
 .lv div.on{border-color:var(--ink);color:var(--ink);font-weight:700}
-.rule{margin:14px 2px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);font-size:13px;line-height:1.75;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
+.rule{margin:6px 2px 0;font-size:13px;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .photos>*{aspect-ratio:1;border-radius:14px;position:relative}
 .add{border:1.5px dashed #b9bcc0;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;transition:transform .15s var(--ease)}
@@ -175,7 +175,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
    <label><input type="checkbox" class="c" id="c3"> (선택) 카카오톡·문자로 혜택 소식 받기</label>
    <details><summary>자세히 보기</summary>미트캡의 신상품·할인·이벤트 광고를 카카오톡과 문자로 보내 드려요. 동의하지 않아도 후기와 적립금은 똑같아요. 언제든 거부할 수 있어요.</details>
   </div></section>
- <section class="scr" data-s="7"><div class="done"><div class="badge" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="ring" cx="48" cy="48" r="44"/><circle class="fill" cx="48" cy="48" r="44"/><path class="ck" d="M29 49.5l12.5 12.5L67 36"/></svg></div><h1>후기 고마워요!</h1><p class="lead" id="doneMsg">확인 후 1~2일 안에
+ <section class="scr" data-s="7"><div class="done"><div class="badge" aria-hidden="true"><svg viewBox="0 0 96 96"><circle class="ring" cx="48" cy="48" r="44"/><circle class="fill" cx="48" cy="48" r="44"/><path class="ck" d="M29 49.5l12.5 12.5L67 36"/></svg></div><h1>후기 고마워요!</h1><p class="lead" id="doneMsg">검토 후 1~2일 안에
 적립금을 넣어 드릴게요.</p></div></section>
  <section class="scr" data-s="9"><div class="center"><h1 id="mh"></h1><p class="lead" id="mp"></p></div></section>
 </div>
@@ -242,7 +242,7 @@ $('body').oninput=()=>paint();
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.wear:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
- $('amtL').textContent=S.photos.length?'사진 확인 후 최대':'예상 적립금';
+ $('amtL').textContent=S.photos.length?'검토 후 최대':'예상 적립금';
  $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,S.photos.length>0]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on?'on':'',textContent:`${t} ${won(v)}`})))}
 function drawPhotos(){const w=$('photos');w.replaceChildren();S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);drawPhotos();drawMeter(true);paint()};d.append(im,x);w.append(d)});
  if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';l.append(sp,S.photos.length?'더 올리기':'사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
@@ -264,12 +264,11 @@ $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.ste
   $('err').textContent=j.message||'잠시 후 다시 눌러 주세요.'}catch{$('err').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.'}
  S.busy=false;paint()};
 // 끝 화면 글: 줄이 어색하게 끊기지 않도록 직접 나눈다
-// 사진 적립금은 사장님이 사진을 직접 보고 정한다(상품 사진·착용 사진·관계없는 사진). 끝 화면도 그렇게 말한다
-function ruleText(){const rw=(S.inv&&S.inv.reward)||{};const el=$('rule');if(!el)return;el.replaceChildren();const h=document.createElement('b');h.textContent='사진은 저희가 하나하나 직접 보고 적립해요';
- el.append(h,`· 상품이 잘 보이는 사진 ${won(rw.photo)}`,document.createElement('br'),`· 입은 모습이 보이는 사진 ${won(rw.wear)}`,document.createElement('br'),`· 상품과 관계없는 사진은 글 후기(${won(rw.text)})로 적립돼요`)}
-function doneText(){const m=$('doneMsg'),rw=(S.inv&&S.inv.reward)||{};m.replaceChildren();if(!S.inv){m.textContent='확인 후 1~2일 안에\n적립금을 넣어 드릴게요.';return}
- if(!S.photos.length){const amt=document.createElement('b');amt.textContent='적립금 '+won(rw.text);m.append('확인 후 1~2일 안에\n',amt,'을 넣어 드릴게요.');return}
- m.append('사진을 직접 확인하고\n1~2일 안에 적립금을 넣어 드릴게요.\n\n',Object.assign(document.createElement('b'),{textContent:`입은 모습이면 ${won(rw.wear)}`}),`,\n상품 사진이면 ${won(rw.photo)}이에요.`)}
+// 사진 적립금은 검토 후 정한다(상품 사진·착용 사진·관계없는 사진). 고객에게는 깐깐해 보이지 않게 '검토 후 1~2일'로만 말한다
+function ruleText(){const el=$('rule');if(el)el.textContent='문제가 없는지 검토 후 1~2일 안에 적립금이 들어가요.'}
+function doneText(){const m=$('doneMsg'),rw=(S.inv&&S.inv.reward)||{};m.replaceChildren();if(!S.inv){m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.';return}
+ if(!S.photos.length){const amt=document.createElement('b');amt.textContent='적립금 '+won(rw.text);m.append('검토 후 1~2일 안에\n',amt,'을 넣어 드릴게요.');return}
+ m.append('검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n',Object.assign(document.createElement('b'),{textContent:`착용 사진은 ${won(rw.wear)}`}),`,\n상품 사진은 ${won(rw.photo)}이에요.`)}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#161616','#f5a400','#e85d3f','#3b6cf6','#22a06b'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%col.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.animationDelay=(Math.random()*.4)+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),3800)}
 
 show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hidden=false},900);
@@ -281,7 +280,7 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
-  $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'후기를 남기면 이렇게 적립돼요'}),...[['글 후기',rw.text],['상품 사진 후기',rw.photo],['착용 사진 후기',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'사진 후기는 저희가 직접 확인하고 적립해요'}));ruleText();
+  $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'후기를 남기면 이렇게 적립돼요'}),...[['글 후기',rw.text],['상품 사진 후기',rw.photo],['착용 사진 후기',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 들어가요'}));ruleText();
   $('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
  catch{msg('연결이 잠시 끊겼어요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
 </script></body></html>
