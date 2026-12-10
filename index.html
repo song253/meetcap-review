@@ -75,7 +75,8 @@ textarea.nudge{animation:nudgeX .45s var(--ease);border-color:var(--cta)}@keyfra
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .lv div{text-align:center;font-size:12px;color:var(--sub);padding-top:8px;border-top:3px solid #dfe0e2;transition:border-color .3s,color .3s}
 .lv div.on{border-color:var(--ink);color:var(--ink);font-weight:700}
-/* 착용 사진: 사진이 있으면 '받을 수도 있는 금액'으로 반쯤 차고 은은하게 깜빡인다(검토 후 정해짐) */.lv div.maybe{border-top-color:transparent;background:linear-gradient(90deg,var(--cta) 50%,#dfe0e2 50%) top/100% 3px no-repeat;color:var(--cta-d);font-weight:700;animation:maybe 1.8s ease-in-out infinite}@keyframes maybe{50%{opacity:.55}}
+/* 착용 사진: 사진이 있으면 '받을 수도 있는 금액'이라 색만 주황으로(검토 후 정해짐) */.lv div.maybe{border-color:var(--cta);color:var(--cta-d);font-weight:700}
+.rule.hot{color:var(--ink);font-weight:700}
 .rule{margin:6px 2px 0;font-size:13px;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .photos>*{aspect-ratio:1;border-radius:14px;position:relative}
@@ -253,7 +254,7 @@ $('body').oninput=()=>{$('body').classList.remove('nudge');paint()};
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.photo:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
  if(S.photos.length){const fin=()=>{a.textContent=`${won(r.photo).replace('원','')}~${won(r.wear)}`};if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(fin,520);else fin()}
- $('amtL').textContent=S.photos.length?'검토 후':'예상 적립금';
+ $('amtL').textContent=S.photos.length?'검토 후':'예상 적립금';const ru=$('rule');if(ru)ru.classList.toggle('hot',S.photos.length>0);
  $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,S.photos.length>0?'maybe':false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on===true?'on':on||'',textContent:`${t} ${won(v)}`})))}
 function drawPhotos(){const w=$('photos');w.replaceChildren();S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);drawPhotos();drawMeter(true);paint()};d.append(im,x);w.append(d)});
  if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';l.append(sp,S.photos.length?'더 올리기':'사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
