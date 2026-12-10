@@ -24,7 +24,13 @@ header{position:sticky;top:0;z-index:5;background:#fff;padding:calc(10px + env(s
 .scr.on>*{animation:rise .5s var(--ease) both}.scr.on>*:nth-child(2){animation-delay:.05s}.scr.on>*:nth-child(3){animation-delay:.1s}.scr.on>*:nth-child(4){animation-delay:.15s}.scr.on>*:nth-child(5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .opts .opt{animation:rise .45s var(--ease) both}.opts .opt:nth-child(2){animation-delay:.06s}.opts .opt:nth-child(3){animation-delay:.12s}.opts .opt:nth-child(4){animation-delay:.18s}.opts .opt:nth-child(5){animation-delay:.24s}
-.opts.five{gap:8px}.fitopt{padding:16px 18px}.fitopt b{font-size:17px}
+.fits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fitopt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;height:150px;padding:14px 6px 18px;border:1.5px solid var(--line);border-radius:18px;background:#fff;font:inherit;color:var(--ink);transition:transform .15s var(--ease),border-color .2s,background .2s;animation:rise .45s var(--ease) both}
+.fitopt:nth-child(2){animation-delay:.06s}.fitopt:nth-child(3){animation-delay:.12s}
+.fitopt:active{transform:scale(.96)}.fitopt.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.fitopt svg{display:block;fill:var(--soft);stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;transition:fill .2s}.fitopt.on svg{fill:rgba(255,255,255,.16)}
+.fitopt b{font-size:16px;white-space:nowrap}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:10px 4px 0}
 .chip.in{animation:rise .4s var(--ease) both}.chip.in:nth-child(3){animation-delay:.07s}.chip.in:nth-child(4){animation-delay:.14s}
 h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .lead{color:var(--sub);margin:0 0 28px}
@@ -143,10 +149,10 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="sl" id="slh"><div class="slh"><span class="gl">키</span><b class="v hint" id="hv">밀어서 맞춰 주세요</b></div><input type="range" id="rh" min="145" max="195" step="1" value="170" aria-label="키(cm)"><div class="ends"><span>145cm</span><span>195cm</span></div></div>
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
- <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="opts five" id="fit"></div></section>
+ <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="fits" id="fit"></div><div class="scale" aria-hidden="true"><span>← 작은 쪽</span><span>큰 쪽 →</span></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?&#10;솔직하게 써 주실수록 다른 분들께 도움이 돼요." aria-label="후기 글"></textarea>
-  <div class="cnt"><span id="cntMsg">5자 이상 써 주세요</span><span><b id="cnt">0</b> / 1000</span></div></section>
+  <div class="cnt"><span id="cntMsg">20자 이상 써 주세요</span><span><b id="cnt">0</b> / 1000</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
   <div class="meter"><div class="row"><span>지금 받을 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
   <div class="photos" id="photos"></div><p class="note">최대 3장 · 사진의 위치 정보는 지우고 올려요</p></section>
@@ -170,7 +176,7 @@ const API='https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review';
 const $=id=>document.getElementById(id);const token=location.hash.slice(1);
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
 const S={star:0,fit:'',h:0,w:0,u:'',photos:[],inv:null,step:0,busy:false,sent:false};
-const TOTAL=6;const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
+const TOTAL=6;const MIN=20; // 글 후기 최소 글자(2026-12-11, 5자는 너무 짧아 20자로)const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch{}};
 let loading=null;
 // 링크를 열자마자 서버에 묻는다(화면은 기다리지 않고 먼저 그린다)
@@ -185,14 +191,14 @@ function show(n,back){const cur=document.querySelector('.scr.on');const nx=docum
 // 게이지: 처음 몇 단계에서 쭉쭉 차고, 끝으로 갈수록 조금씩(덜 귀찮게 느끼도록, 2026-12-11)
 const P=[0,18,42,62,77,88,95,100];
 function bar(){const n=S.step;if(n>=7)return barTo(100);if(n<1)return barTo(0);const gap=P[n+1]-P[n];let f=0;
- if(n===2)f=.8*[S.h,S.w,S.u].filter(Boolean).length/3;if(n===4)f=.8*Math.min(1,$('body').value.trim().length/30);if(n===5&&S.photos.length)f=.8;if(n===6)f=.4*[...document.querySelectorAll('.c')].filter(c=>c.checked).length;
+ if(n===2)f=.8*[S.h,S.w,S.u].filter(Boolean).length/3;if(n===4)f=.8*Math.min(1,$('body').value.trim().length/50);if(n===5&&S.photos.length)f=.8;if(n===6)f=.4*[...document.querySelectorAll('.c')].filter(c=>c.checked).length;
  barTo(P[n]+gap*Math.min(.9,f))}
 // 게이지는 CSS가 아니라 직접 그린다: 폰의 '애니메이션 줄이기'가 켜져 있어도, 지이잉 하고 천천히 차오르게(2026-12-09)
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
 function paint(){bar();const g=$('go');const n=S.step;
  const label={0:'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
  $('goT').textContent=label;
- g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===4&&$('body').value.trim().length<5)||(n===6&&!($('c1').checked&&$('c2').checked));
+ g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===4&&$('body').value.trim().length<MIN)||(n===6&&!($('c1').checked&&$('c2').checked));
  g.classList.toggle('busy',S.busy);g.classList.toggle('start',n===0);$('goAr').hidden=n>=5;$('go').hidden=n===1||n===3}
 function msg(h,p){$('mh').textContent=h;$('mp').textContent=p||'';show(9)}
 
@@ -210,13 +216,15 @@ for(const v of['S','M','L','XL','XXL']){const b=document.createElement('button')
 const bought=()=>String((S.inv&&S.inv.option)||'').split(/[\/,|]/).map(x=>x.trim().toUpperCase()).find(x=>/^(X{0,3}S|M|X{0,3}L|[2-4]XL|FREE|F)$/.test(x))||'';
 function fitText(){const b=bought();$('fitH').textContent=b?`${b} 사이즈, 입어 보니 어땠나요?`:'입어 보니 핏은 어땠나요?';$('fitL').textContent=S.u&&b?`평소 사이즈 ${S.u} · 구매 사이즈 ${b}`:'다른 분들이 사이즈 고를 때 큰 도움이 돼요.'}
 // 3. 핏 느낌
-// 작아요 → 커요 순서. 읽자마자 고를 수 있게 짧은 말만(2026-12-11)
-for(const[k,t]of[['small','작아요'],['bitsmall','조금 작아요'],['fit','딱 맞아요'],['bitbig','조금 커요'],['big','커요']]){
- const b=document.createElement('button');b.type='button';b.className='opt fitopt';b.setAttribute('aria-pressed','false');
- const tx=document.createElement('b');tx.textContent=t;const ck=document.createElement('span');ck.className='ck';ck.textContent='✓';b.append(tx,ck);
+// 가로로 세 칸: 조금 작아요 · 딱 맞아요 · 조금 커요. 옷 그림 크기로 바로 알아보게(2026-12-11, 길이 보고 사니 많이 작거나 클 일은 없다)
+const TEE='M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.6 1.6-2.1 2.6-4 2.6S8.6 4.6 8 3Z';
+for(const[k,t,z]of[['bitsmall','조금 작아요',40],['fit','딱 맞아요',52],['bitbig','조금 커요',64]]){
+ const b=document.createElement('button');b.type='button';b.className='fitopt';b.setAttribute('aria-pressed','false');
+ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 24 24');g.setAttribute('width',z);g.setAttribute('height',z);g.setAttribute('aria-hidden','true');const pa=document.createElementNS(NS,'path');pa.setAttribute('d',TEE);g.append(pa);
+ const tx=document.createElement('b');tx.textContent=t;b.append(g,tx);
  b.onclick=()=>{vib();S.fit=k;[...$('fit').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint();clearTimeout(S.t);S.t=setTimeout(()=>S.step===3&&show(4),450)};$('fit').append(b)}
 // 4. 글
-$('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');m.textContent=n>=5?(n>=30?'좋아요! 자세할수록 큰 도움이 돼요':'좋아요, 조금 더 써 주셔도 좋아요'):`${5-n}자만 더 써 주세요`;m.className=n>=5?'ok':'';paint()};
+$('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');m.textContent=n>=MIN?(n>=50?'좋아요! 자세할수록 큰 도움이 돼요':'좋아요, 조금 더 써 주셔도 좋아요'):`${MIN-n}자만 더 써 주세요`;m.className=n>=MIN?'ok':'';paint()};
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.photo:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
