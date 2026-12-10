@@ -160,7 +160,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
-  <div class="cnt"><span id="cntMsg">20자 이상 써 주세요</span><span><b id="cnt">0</b> / 1000</span></div></section>
+  <div class="cnt"><span id="cntMsg">입어 보신 그대로면 충분해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이면 적립금이 가장 많아요.</p>
   <div class="meter"><div class="row"><span>지금 받을 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
   <div class="photos" id="photos"></div><p class="note">최대 3장 · 사진의 위치 정보는 지우고 올려요</p></section>
@@ -184,7 +184,7 @@ const API='https://ivuimfetodgzbqbudctn.supabase.co/functions/v1/review';
 const $=id=>document.getElementById(id);const token=location.hash.slice(1);
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
 const S={star:0,fit:'',h:0,w:0,u:'',photos:[],inv:null,step:0,busy:false,sent:false};
-const TOTAL=6;const MIN=20;/* 글 후기 최소 글자(2026-12-11, 5자는 너무 짧아 20자로) */const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
+const TOTAL=6;const MIN=5;/* 글 후기 최소 글자: 강제받는 느낌이 없게 낮게 두고, 대신 지나가는 문구로 자세히 쓰도록 권한다(2026-12-11) */const SAY=['','아쉬웠어요','조금 아쉬워요','괜찮아요','좋아요!','최고예요!'];
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch{}};
 let loading=null;
 // 링크를 열자마자 서버에 묻는다(화면은 기다리지 않고 먼저 그린다)
@@ -233,9 +233,10 @@ for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46]
  b.onclick=()=>{vib();S.fit=k;[...$('fit').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint();clearTimeout(S.t);S.t=setTimeout(()=>S.step===3&&show(4),450)};$('fit').append(b)}
 // 4. 글
 // 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
-function cheer(n){if(n===0)return[`${MIN}자 이상 써 주세요`,''];if(n<MIN/2)return[`좋아요, 계속 써 주세요 · ${MIN-n}자 남았어요`,'go'];if(n<MIN)return[`거의 다 왔어요! ${MIN-n}자만 더`,'go'];
- if(n<35)return['좋아요! 이제 넘어갈 수 있어요','ok'];if(n<50)return['핏이나 두께감도 적어 주시면 더 좋아요','ok'];if(n<100)return['좋아요! 자세할수록 큰 도움이 돼요','ok'];return['완벽해요! 정말 도움 되는 후기예요 👏','ok']}
-$('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');const[t,c]=cheer(n);if(m.dataset.t!==t.replace(/\d+/g,'')){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}m.dataset.t=t.replace(/\d+/g,'');m.textContent=t;m.classList.toggle('ok',c==='ok');m.classList.toggle('go2',c==='go');paint()};
+// 글 칸 아래 문구는 몇 초마다 바뀐다. 글자 수·남은 글자·'이제 넘어가도 돼요' 같은 재촉은 절대 쓰지 않는다(2026-12-11 사장님)
+const TIPS=['입어 보신 그대로면 충분해요','자세한 후기는 저를 춤추게 해요 💃','후기는 하나하나 다 읽고 있어요, 진짜로요','솔직한 한마디가 제일 반가워요','사이즈 고민하던 누군가에게 큰 힘이 돼요','마음 편히 써 주세요, 정답은 없어요'];let tipI=0;
+setInterval(()=>{if(S.step!==4)return;tipI=(tipI+1)%TIPS.length;const m=$('cntMsg');m.classList.remove('pop');void m.offsetWidth;m.textContent=TIPS[tipI];m.classList.add('pop')},3200);
+$('body').oninput=()=>paint();
 // 4. 사진과 적립금
 function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.photo:r.text}
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
