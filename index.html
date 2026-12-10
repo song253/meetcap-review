@@ -69,19 +69,19 @@ textarea:focus{border-color:var(--ink)}
 .cnt b{color:var(--ink)}.cnt .ok{color:#1b8a4b}.cnt .go2{color:var(--cta-d)}
 textarea.nudge{animation:nudgeX .45s var(--ease);border-color:var(--cta)}@keyframes nudgeX{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 #cntMsg{transition:opacity .7s ease,transform .7s ease}#cntMsg.out{opacity:0;transform:translateY(3px)}
-.meter{padding:16px;border-radius:16px;background:var(--soft);margin:0 0 18px}
+.meter{padding:16px;border-radius:16px;background:var(--soft);margin:0 0 28px}
 .meter .row{display:flex;justify-content:space-between;align-items:baseline}.meter .amt{font-size:26px;font-weight:800;letter-spacing:-.02em;transition:transform .3s var(--ease)}
 .meter .amt.bump{animation:pop .45s var(--ease)}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-.lv div{text-align:center;font-size:12px;color:var(--sub);padding-top:8px;border-top:3px solid #dfe0e2;transition:border-color .3s,color .3s}
+.lv div{white-space:pre-line;line-height:1.45;text-align:center;font-size:12px;color:var(--sub);padding-top:8px;border-top:3px solid #dfe0e2;transition:border-color .3s,color .3s}
 .lv div.on{border-color:var(--ink);color:var(--ink);font-weight:700}
 /* 착용 사진: 사진이 있으면 '받을 수도 있는 금액'이라 색만 주황으로(검토 후 정해짐) */.lv div.maybe{border-color:var(--cta);color:var(--cta-d);font-weight:700}
 .rule.hot{color:var(--ink);font-weight:700}
-.rule{margin:6px 2px 0;font-size:13px;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
+.rule{margin:16px 2px 0;font-size:13px;color:var(--sub)}.rule b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.chips .after{font-size:12.5px;color:var(--sub);margin:8px 0 0}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .photos>*{aspect-ratio:1;border-radius:14px;position:relative}
 .add{border:1.5px dashed #b9bcc0;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--sub);cursor:pointer;transition:transform .15s var(--ease)}
-.add:active{transform:scale(.96)}.add span{font-size:26px;display:block;line-height:1.2}
+.add:active{transform:scale(.96)}.add span{font-size:26px;display:block;line-height:1.2}.add small{display:block;font-size:11.5px;color:#a3a6ab;margin-top:3px}/* 최대 3장은 올리는 칸 안에서 바로 보이게 */
 .add input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .ph{animation:in .35s var(--ease)}.ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .ph button{position:absolute;right:-6px;top:-6px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:var(--ink);color:#fff;font-size:15px}
@@ -94,7 +94,7 @@ textarea.nudge{animation:nudgeX .45s var(--ease);border-color:var(--cta)}@keyfra
 .agree input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px}summary{cursor:pointer}
 .note{font-size:13px;color:var(--sub);margin:14px 2px 0}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
 .bar>div{max-width:440px;margin:auto}
 #err{color:#d22;font-size:14px;min-height:20px;margin:0 0 6px;text-align:center;transition:opacity .2s}
 .go{position:relative;width:100%;height:56px;border:0;border-radius:16px;background:var(--cta);color:#fff;box-shadow:0 6px 18px rgba(212,87,42,.32);font-weight:700;font-size:17px;line-height:1;font-family:inherit;transition:transform .15s var(--ease),background .25s,opacity .25s;overflow:hidden}
@@ -103,7 +103,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .go.start{animation:breathe 2.2s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 @keyframes breathe{0%,100%{box-shadow:0 6px 18px rgba(212,87,42,.32)}50%{box-shadow:0 8px 28px rgba(212,87,42,.55)}}
-.go.ghost{background:none;box-shadow:none;color:var(--sub);height:44px;font-weight:600;margin-top:4px}
+.go.ghost{background:none;box-shadow:none;color:var(--sub);height:42px;font-weight:600;margin-top:2px}
 .go .spin{display:none;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rot .7s linear infinite;margin:auto}
 .go.busy .t{display:none}.go.busy .spin{display:block}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -169,7 +169,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="cnt"><span id="cntMsg">예쁜 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
   <div class="meter"><div class="row"><span id="amtL">예상 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
-  <div class="photos" id="photos"></div><p class="note">최대 3장</p>
+  <div class="photos" id="photos"></div>
   <div class="rule" id="rule"></div></section>
  <section class="scr" data-s="6"><h1>마지막으로<br>동의만 해 주세요</h1><p class="lead" id="nm"></p>
   <div class="agree">
@@ -255,9 +255,9 @@ function reward(){const r=(S.inv&&S.inv.reward)||{};return S.photos.length?r.pho
 function drawMeter(bump){const r=(S.inv&&S.inv.reward)||{};const a=$('amt');const to=Number(reward()||0);const from=Number(a.dataset.v||to);a.dataset.v=to;if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);const e=1-Math.pow(1-k,3);a.textContent=won(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);a.classList.remove('bump');void a.offsetWidth;a.classList.add('bump')}else a.textContent=won(to);
  if(S.photos.length){const fin=()=>{a.textContent=`${won(r.photo).replace('원','')}~${won(r.wear)}`};if(bump&&from!==to&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(fin,520);else fin()}
  $('amtL').textContent=S.photos.length?'검토 후':'예상 적립금';const ru=$('rule');if(ru)ru.classList.toggle('hot',S.photos.length>0);
- $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,S.photos.length>0?'maybe':false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on===true?'on':on||'',textContent:`${t} ${won(v)}`})))}
+ $('lv').replaceChildren(...[['글',r.text,true],['상품 사진',r.photo,S.photos.length>0],['착용 사진',r.wear,S.photos.length>0?'maybe':false]].map(([t,v,on])=>Object.assign(document.createElement('div'),{className:on===true?'on':on||'',textContent:`${t}\n${won(v)}`})))}
 function drawPhotos(){const w=$('photos');w.replaceChildren();S.photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';const im=new Image();im.src=p.url;im.alt='올린 사진 '+(i+1);const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','사진 '+(i+1)+' 빼기');x.onclick=()=>{URL.revokeObjectURL(p.url);S.photos.splice(i,1);drawPhotos();drawMeter(true);paint()};d.append(im,x);w.append(d)});
- if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';l.append(sp,S.photos.length?'더 올리기':'사진 올리기');const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
+ if(S.photos.length<3){const l=document.createElement('label');l.className='add';const sp=document.createElement('span');sp.textContent='＋';const k=document.createElement('small');k.textContent=S.photos.length?`${S.photos.length}/3장`:'최대 3장';l.append(sp,S.photos.length?'더 올리기':'사진 올리기',k);const n=document.createElement('input');n.type='file';n.accept='image/*';n.multiple=true;n.setAttribute('aria-label','사진 올리기');n.onchange=()=>add([...n.files]);l.append(n);w.append(l)}}
 // 사진을 줄여서 올린다(위치 정보도 함께 지워진다)
 async function shrink(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!b||b.size>3e6)throw 0;return b}finally{URL.revokeObjectURL(url)}}
 async function add(files){$('err').textContent='';const had=S.photos.length;for(const f of files.slice(0,3-S.photos.length)){try{const blob=await shrink(f);S.photos.push({blob,url:URL.createObjectURL(blob)})}catch{$('err').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'}}S.photos=S.photos.slice(0,3);drawPhotos();drawMeter(!had&&S.photos.length>0);paint()}
