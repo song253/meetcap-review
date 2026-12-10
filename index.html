@@ -209,7 +209,7 @@ function paint(){bar();const g=$('go');const n=S.step;
  const label={0:'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
  $('goT').textContent=label;
  g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===4&&$('body').value.trim().length<MIN)||(n===6&&!($('c1').checked&&$('c2').checked));
- g.classList.toggle('busy',S.busy);g.classList.toggle('start',n===0);$('goAr').hidden=n>=5;$('go').hidden=n===1||n===3}
+ g.classList.toggle('busy',S.busy);g.classList.toggle('start',n===0);$('goAr').hidden=n>=5;$('go').hidden=n===1||n===3;$('skip').hidden=n!==5||S.photos.length>0}
 function msg(h,p){$('mh').textContent=h;$('mp').textContent=p||'';show(9)}
 
 // 1. 별점: 고르면 잠깐 보여 주고 다음으로
