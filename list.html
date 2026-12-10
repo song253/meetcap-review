@@ -11,8 +11,8 @@ article{padding:18px 0;border-bottom:1px solid #e5e5e5}.star{letter-spacing:2px}
 <script>
 (function(){
   var no=(location.search.match(/[?&]product_no=(\d{1,7})(?:&|$)/)||[])[1],m=document.getElementById('m'),page=0,list;
-  var FIT={fit:'딱 맞게',roomy:'적당히 여유 있게',over:'넉넉한 오버핏',tight:'생각보다 타이트하게',small:'작게 나왔어요',big:'크게 나왔어요'},BUILD={slim:'마른 편',avg:'보통 체형',big:'건장한 편'};
-  function spec(x,f){x=x||{};return [x.h?'키 '+x.h+'대'+(x.h==='190'?' 이상':x.h==='150'?' 이하':''):'',BUILD[x.b]||'',x.u&&x.s?'평소 '+x.u+' → '+x.s+' 구매':x.u?'평소 '+x.u:x.s?x.s+' 구매':'',FIT[f]||''].filter(Boolean).join(' · ')}
+  var FIT={small:'작아요',bitsmall:'조금 작아요',fit:'딱 맞아요',bitbig:'조금 커요',big:'커요'};
+  function spec(x,f){x=x||{};return [x.hc?x.hc+'cm'+(x.hc<=145?' 이하':x.hc>=195?' 이상':''):'',x.wk?x.wk+'kg'+(x.wk<=40?' 이하':x.wk>=120?' 이상':''):'',x.u&&x.s?'평소 '+x.u+' → '+x.s+' 구매':x.u?'평소 '+x.u:x.s?x.s+' 구매':'',FIT[f]||''].filter(Boolean).join(' · ')}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function tell(){parent.postMessage({meetcapReview:Math.ceil(m.getBoundingClientRect().height)},'*')}
   if(window.ResizeObserver)new ResizeObserver(tell).observe(m);
