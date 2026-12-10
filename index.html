@@ -20,8 +20,8 @@ header{position:sticky;top:0;z-index:5;background:#fff;padding:calc(10px + env(s
 @keyframes shine{to{transform:translateX(100%)}}
 .stage{flex:1;position:relative}
 .scr{position:absolute;inset:0;padding:28px 20px 170px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;opacity:0;transform:translateX(28px);pointer-events:none;transition:opacity .32s var(--ease),transform .38s var(--ease)}
-/* 누르기만 하는 화면(별점·핏)은 고르는 칸을 엄지가 닿는 아래쪽에(2026-12-11) */
-.scr.low{display:flex;flex-direction:column;padding-bottom:calc(48px + env(safe-area-inset-bottom))}.scr.low .pick{margin-top:auto;padding-top:24px}.scr.low .stars{margin:10px 0 0}
+/* 누르기만 하는 화면(별점·핏)은 고르는 칸을 위에서 조금만 내린다(맨 아래 X, 2026-12-11) */
+.scr.low{display:flex;flex-direction:column;padding-bottom:calc(150px + env(safe-area-inset-bottom))}.scr.low .pick{margin-top:min(14vh,120px)}.scr.low .stars{margin:10px 0 0}
 .scr.on{opacity:1;transform:none;pointer-events:auto}.scr.left{transform:translateX(-28px)}
 .scr.on>*{animation:rise .5s var(--ease) both}.scr.on>*:nth-child(2){animation-delay:.05s}.scr.on>*:nth-child(3){animation-delay:.1s}.scr.on>*:nth-child(4){animation-delay:.15s}.scr.on>*:nth-child(5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
