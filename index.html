@@ -4,7 +4,7 @@
 <title>MEETCAP 후기 남기기</title><meta property="og:type" content="website"><meta property="og:site_name" content="MEETCAP"><meta property="og:title" content="MEETCAP · 입어본 이야기, 들려주세요"><meta property="og:description" content="로그인 없이 1분이면 끝나요. 후기를 남기면 적립금을 챙겨드려요."><meta property="og:image" content="https://review.meetcap.kr/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-:root{--cta:#d4572a;--cta-d:#b8461e;--ink:#161616;--sub:#6b7076;--line:#e8e9eb;--soft:#f3f4f5;--gold:#f5a400;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--cta:#d4572a;--cta-d:#b8461e;--ink:#161616;--sub:#6b7076;--line:#e8e9eb;--soft:#f3f4f5;--gold:#f5a400;--tint:#fff3ed;--tint-l:#ffd8c7;--ease:cubic-bezier(.2,.8,.2,1)}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}body{position:fixed;inset:0}
 body{background:#fff;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 .app{max-width:480px;margin:auto;height:100%;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -24,13 +24,18 @@ header{position:sticky;top:0;z-index:5;background:#fff;padding:calc(10px + env(s
 .scr.on>*{animation:rise .5s var(--ease) both}.scr.on>*:nth-child(2){animation-delay:.05s}.scr.on>*:nth-child(3){animation-delay:.1s}.scr.on>*:nth-child(4){animation-delay:.15s}.scr.on>*:nth-child(5){animation-delay:.2s}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .opts .opt{animation:rise .45s var(--ease) both}.opts .opt:nth-child(2){animation-delay:.06s}.opts .opt:nth-child(3){animation-delay:.12s}.opts .opt:nth-child(4){animation-delay:.18s}.opts .opt:nth-child(5){animation-delay:.24s}
-.fits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.fitopt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;height:150px;padding:14px 6px 18px;border:1.5px solid var(--line);border-radius:18px;background:#fff;font:inherit;color:var(--ink);transition:transform .15s var(--ease),border-color .2s,background .2s;animation:rise .45s var(--ease) both}
+.fits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fitopt{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 4px 18px;border:1.5px solid transparent;border-radius:16px;background:var(--soft);font:inherit;color:var(--ink);transition:transform .15s var(--ease),border-color .2s,background .2s,color .2s;animation:rise .45s var(--ease) both}
 .fitopt:nth-child(2){animation-delay:.06s}.fitopt:nth-child(3){animation-delay:.12s}
-.fitopt:active{transform:scale(.96)}.fitopt.on{border-color:var(--ink);background:var(--ink);color:#fff}
-.fitopt svg{display:block;fill:var(--soft);stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;transition:fill .2s}.fitopt.on svg{fill:rgba(255,255,255,.16)}
-.fitopt b{font-size:16px;white-space:nowrap}
-.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:10px 4px 0}
+.fitopt:active{transform:scale(.96)}
+.fitopt .pic{height:56px;display:flex;align-items:flex-end;justify-content:center}
+.fitopt svg{display:block;fill:#fff;stroke:#8a8f96;stroke-width:1.6;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.fitopt svg path{vector-effect:non-scaling-stroke}
+.fitopt b{font-size:15px;font-weight:600;white-space:nowrap}
+.fitopt.on{border-color:var(--cta);background:var(--tint);color:var(--cta-d)}.fitopt.on b{font-weight:700}
+.fitopt.on svg{fill:var(--tint-l);stroke:var(--cta)}
+.fitopt .tick{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--cta);color:#fff;font-size:12px;line-height:20px;text-align:center;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.fitopt.on .tick{opacity:1;transform:none}
 .chip.in{animation:rise .4s var(--ease) both}.chip.in:nth-child(3){animation-delay:.07s}.chip.in:nth-child(4){animation-delay:.14s}
 h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .lead{color:var(--sub);margin:0 0 28px}
@@ -127,7 +132,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .grp{margin:0 0 20px}.gl{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 8px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{flex:1 0 auto;min-width:54px;padding:12px 8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;color:var(--ink);transition:transform .15s var(--ease),border-color .2s,background .2s,color .2s}
-.seg button:active{transform:scale(.95)}.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg button:active{transform:scale(.95)}.seg button.on{border-color:var(--cta);background:var(--tint);color:var(--cta-d);font-weight:700}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .conf i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
@@ -149,7 +154,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
   <div class="sl" id="slh"><div class="slh"><span class="gl">키</span><b class="v hint" id="hv">밀어서 맞춰 주세요</b></div><input type="range" id="rh" min="145" max="195" step="1" value="170" aria-label="키(cm)"><div class="ends"><span>145cm</span><span>195cm</span></div></div>
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
- <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="fits" id="fit"></div><div class="scale" aria-hidden="true"><span>← 작은 쪽</span><span>큰 쪽 →</span></div></section>
+ <section class="scr" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">다른 분들이 사이즈 고를 때 큰 도움이 돼요.</p><div class="fits" id="fit"></div></section>
  <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead">편하게 써 주세요. 쓰신 그대로 올라가요.</p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?&#10;솔직하게 써 주실수록 다른 분들께 도움이 돼요." aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">20자 이상 써 주세요</span><span><b id="cnt">0</b> / 1000</span></div></section>
@@ -218,10 +223,10 @@ function fitText(){const b=bought();$('fitH').textContent=b?`${b} 사이즈, 입
 // 3. 핏 느낌
 // 가로로 세 칸: 조금 작아요 · 딱 맞아요 · 조금 커요. 옷 그림 크기로 바로 알아보게(2026-12-11, 길이 보고 사니 많이 작거나 클 일은 없다)
 const TEE='M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.6 1.6-2.1 2.6-4 2.6S8.6 4.6 8 3Z';
-for(const[k,t,z]of[['bitsmall','조금 작아요',40],['fit','딱 맞아요',52],['bitbig','조금 커요',64]]){
+for(const[k,t,z]of[['bitsmall','조금 작아요',36],['fit','딱 맞아요',46],['bitbig','조금 커요',56]]){
  const b=document.createElement('button');b.type='button';b.className='fitopt';b.setAttribute('aria-pressed','false');
  const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 24 24');g.setAttribute('width',z);g.setAttribute('height',z);g.setAttribute('aria-hidden','true');const pa=document.createElementNS(NS,'path');pa.setAttribute('d',TEE);g.append(pa);
- const tx=document.createElement('b');tx.textContent=t;b.append(g,tx);
+ const pic=document.createElement('span');pic.className='pic';pic.append(g);const tk=document.createElement('span');tk.className='tick';tk.textContent='✓';tk.setAttribute('aria-hidden','true');const tx=document.createElement('b');tx.textContent=t;b.append(tk,pic,tx);
  b.onclick=()=>{vib();S.fit=k;[...$('fit').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint();clearTimeout(S.t);S.t=setTimeout(()=>S.step===3&&show(4),450)};$('fit').append(b)}
 // 4. 글
 $('body').oninput=()=>{const n=$('body').value.trim().length;$('cnt').textContent=$('body').value.length;const m=$('cntMsg');m.textContent=n>=MIN?(n>=50?'좋아요! 자세할수록 큰 도움이 돼요':'좋아요, 조금 더 써 주셔도 좋아요'):`${MIN-n}자만 더 써 주세요`;m.className=n>=MIN?'ok':'';paint()};
