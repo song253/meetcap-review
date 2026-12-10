@@ -124,7 +124,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .scr.on .done>h1{animation:rise .5s 1s var(--ease) both}.scr.on .done>p{animation:rise .5s 1.15s var(--ease) both}
 #doneMsg{white-space:pre-line;line-height:1.7;margin:0}
 #doneMsg b{color:var(--ink)}
-.sl{margin:0 0 26px}.slh{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px}
+.sl{margin:0 0 26px}.slh{display:flex;justify-content:space-between;align-items:baseline;height:30px;line-height:30px;margin:0 0 6px;overflow:hidden}/* 높이 고정: 값이 나타나도 아래 칸이 밀리지 않게 */
 .sl .v{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--line);transition:color .2s}.sl.on .v{color:var(--ink)}.sl .v.hint{font-size:14px;font-weight:600;color:var(--sub)}
 .sl input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:transparent;touch-action:none;--p:50%}
 .sl input::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--soft)}
@@ -143,6 +143,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
 .center{text-align:center;padding-top:90px}
 #wait{margin:-8px 2px 14px}.dots i{font-style:normal;animation:blink 1.2s infinite both}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+.scr.still{overflow-y:hidden;overscroll-behavior:none;touch-action:pan-x}
 @media (prefers-reduced-motion:reduce){.scr{transform:none!important}.go.start,.go.start .ar,.prog i::after{animation:none!important}}
 </style></head><body><div class="app">
 <header><div class="top"><button class="back off" id="back" aria-label="이전"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><img class="logo" src="logo.png" alt="MEETCAP"><span class="step-n" id="sn"></span></div><div class="prog" aria-hidden="true"><i id="pg"></i></div></header>
@@ -207,7 +208,10 @@ const P=[0,25,50,68,81,90,96,100];
 function bar(){const n=S.step;barTo(n>=7?100:n<1?0:P[n])}
 // 게이지는 CSS가 아니라 직접 그린다: 폰의 '애니메이션 줄이기'가 켜져 있어도, 지이잉 하고 천천히 차오르게(2026-12-09)
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
-function paint(){bar();const g=$('go');const n=S.step;
+// 내용이 버튼 위에 다 들어오면 화면을 아예 고정한다: 슬라이더를 밀다가 화면이 위아래로 흔들리지 않게(2026-12-11)
+function still(){const sec=document.querySelector('.scr.on');document.querySelectorAll('.scr.still').forEach(x=>x!==sec&&x.classList.remove('still'));if(!sec)return;const top=$('go').getBoundingClientRect().top-6;let b=0;for(const e of sec.children)b=Math.max(b,e.getBoundingClientRect().bottom+sec.scrollTop);const fits=b<=top;if(fits)sec.scrollTop=0;sec.classList.toggle('still',fits)}
+addEventListener('resize',()=>requestAnimationFrame(still));
+function paint(){bar();requestAnimationFrame(still);const g=$('go');const n=S.step;
  const label={0:'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
  $('goT').textContent=label;
  g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===6&&!($('c1').checked&&$('c2').checked));
