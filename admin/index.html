@@ -108,6 +108,21 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:-6px 0 16px}
 .fail{text-align:center;padding:48px 0;color:var(--sub)}.fail b{display:block;color:var(--ink);font-size:18px;margin:0 0 6px}.fail .btn{flex:none;width:auto;padding:0 22px;margin-top:16px}
 .btn .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+/* 지인 후기 링크(2026-12-11) */
+.gbox{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 18px}
+.gbox h2{font-size:17px;margin:0 0 12px}
+.glist{max-height:340px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;margin:0 0 14px;-webkit-overflow-scrolling:touch}
+.gp{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:10px 12px;font:inherit;font-size:14px;text-align:left;color:var(--ink)}
+.gp:last-child{border-bottom:0}.gp img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.gp.on{background:var(--tint);font-weight:700}.gp.on::after{content:"✓";margin-left:auto;color:var(--cta);font-weight:800}
+.glink{background:var(--soft);border-radius:14px;padding:14px;word-break:break-all;font-size:14px;margin:0 0 10px}
+.grow{display:flex;gap:8px}
+.gi{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.gi:first-of-type{border-top:0}.gi img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.gi .tx{flex:1;min-width:0}.gi b{display:block;font-size:14px;line-height:1.35}.gi small{display:block;color:var(--sub);font-size:12px}
+.gi .x{flex:none;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:6px}
+.pill.gift{background:#f1ecff;color:#6a43c7}
+.giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -161,7 +176,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
 const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요' };
 const ST = { posted: '공홈에 올림', review: '검토 필요', nopost: '안 올림', test: '시험용' };
-const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login' };
+const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false } };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function when(iso) {
@@ -230,8 +245,9 @@ function shown() {
 }
 function draw() {
   const g = shown();
-  const T = [['todo', '할 일'], ['posted', '올림'], ['review', '검토 필요'], ['nopost', '안 올림'], ['all', '전체']];
-  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}<em>${g[k].length}</em></button>`).join('');
+  const T = [['todo', '할 일'], ['posted', '올림'], ['review', '검토 필요'], ['nopost', '안 올림'], ['all', '전체'], ['gift', '지인 링크']];
+  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' ? '' : `<em>${g[k].length}</em>`}</button>`).join('');
+  if (S.tab === 'gift') return drawGift();
   const list = g[S.tab];
   const real = S.items.filter((r) => !r.test);
   const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 후기가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '사진 종류를 고르거나, 별 1~3개 후기를 올릴지 정해 주세요.' : '별 4~5개 후기는 들어오는 대로 공홈에 올라가요.'}</p>
@@ -248,17 +264,55 @@ function card(r) {
     : r.status === 'posted' ? `<button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>공홈에서 내리기</button>`
     : r.status === 'nopost' ? `<button class="btn ghost" data-post="${r.id}" ${busy ? 'disabled' : ''}>다시 올리기</button>` : '';
   return `<article class="rv${r.status === 'nopost' ? ' done' : ''}">
-    <div class="prod">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(r.product || '상품')}</b><small>${esc(r.option || '')}</small></div><span class="pill ${r.status}">${ST[r.status] || esc(r.status)}${r.why ? ' · ' + esc(r.why) : ''}</span></div>
+    <div class="prod">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(r.product || '상품')}</b><small>${esc(r.option || '')}</small></div>${r.gift ? '<span class="pill gift" style="margin-left:auto">지인</span>' : ''}<span class="pill ${r.status}"${r.gift ? ' style="margin-left:6px"' : ''}>${ST[r.status] || esc(r.status)}${r.why ? ' · ' + esc(r.why) : ''}</span></div>
     <div class="meta"><span class="st">${'★'.repeat(r.star)}<i>${'★'.repeat(5 - r.star)}</i></span><span class="who">${esc(r.name || '')} · ${when(r.at)}</span></div>
     ${spec ? `<div class="spec">${esc(spec)}</div>` : ''}
     <div class="body">${esc(r.body)}</div>
     ${r.photos.length ? `<div class="ph">${r.photos.map((u) => `<img src="${esc(u)}" alt="리뷰 사진" loading="lazy" data-view>`).join('')}</div>` : ''}
     ${r.err && r.status !== 'posted' ? `<div class="err">${esc(r.err)}</div>` : ''}
-    ${r.photos.length ? `<div class="kindcap${r.kind ? '' : ' need'}">${r.kind ? '사진 종류' : '사진 종류를 골라 주세요'}</div><div class="kinds">${kinds.map(([k, t, w]) => `<button class="kind${r.kind === k ? ' on' : ''}" data-kind="${r.id}:${k}" ${busy || r.paid ? 'disabled' : ''}>${t}<small>${won(w)}</small></button>`).join('')}</div>` : ''}
-    <div class="amt"><span>${r.paid ? '지급한 적립금' : '줄 적립금'}</span>${r.amount == null ? '<b class="need">사진 종류를 고르면 정해져요</b>' : `<b>${won(r.paid ? r.paidAmount || r.amount : r.amount)}</b>`}</div>
+    ${r.gift ? `<div class="giftnote">지인 후기 · 적립금 없음${r.memo ? ' · ' + esc(r.memo) : ''} · 공홈에 '상품을 제공받아 작성' 표시</div>` : ''}
+    ${r.photos.length && !r.gift ? `<div class="kindcap${r.kind ? '' : ' need'}">${r.kind ? '사진 종류' : '사진 종류를 골라 주세요'}</div><div class="kinds">${kinds.map(([k, t, w]) => `<button class="kind${r.kind === k ? ' on' : ''}" data-kind="${r.id}:${k}" ${busy || r.paid ? 'disabled' : ''}>${t}<small>${won(w)}</small></button>`).join('')}</div>` : ''}
+    ${r.gift ? '' : `<div class="amt"><span>${r.paid ? '지급한 적립금' : '줄 적립금'}</span>${r.amount == null ? '<b class="need">사진 종류를 고르면 정해져요</b>' : `<b>${won(r.paid ? r.paidAmount || r.amount : r.amount)}</b>`}</div>`}
     ${act ? `<div class="acts">${act}</div>` : ''}
   </article>`;
 }
+// ── 지인 후기 링크(2026-12-11): 옷을 나눠 준 분께 보낼 링크. 적립금 없음, 공홈엔 '상품을 제공받아 작성' 표시 ──
+const GST = (x) => x.expired && !x.written ? '기간 지남' : x.written ? ({ posted: '후기 씀 · 공홈에 올림', review: '후기 씀 · 검토 필요', nopost: '후기 씀 · 안 올림' }[x.status] || '후기 씀') : x.opened ? '열어 봄 · 아직 안 씀' : '아직 안 열어 봄';
+function drawGift() {
+  const G = S.g;
+  const prods = G.products ? G.products.map((p) => `<button class="gp${G.pick === p.no ? ' on' : ''}" data-gp="${p.no}" data-n="${esc(p.name.toLowerCase())}"${G.q && !p.name.toLowerCase().includes(G.q) ? ' hidden' : ''}>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<span>${esc(p.name)}</span></button>`).join('') : SKEL;
+  const made = G.made ? `<div class="gbox" id="gMade"><h2>링크를 만들었어요</h2><p class="lead" style="margin:0 0 10px">${esc(G.made.name)} 님 · ${esc(G.made.product)}</p><div class="glink">${esc(G.made.link)}</div><div class="grow"><button class="btn dark" id="gCopy">링크 복사</button>${navigator.share ? '<button class="btn ghost" id="gShare">카톡 등으로 보내기</button>' : ''}</div><p class="note" style="margin:12px 0 0;text-align:left">링크는 이 화면에서만 볼 수 있어요. 잃어버리면 새로 만들면 돼요.</p></div>` : '';
+  const list = G.list ? (G.list.length ? G.list.map((x) => `<div class="gi">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ''}<div class="tx"><b>${esc(x.memo || x.name)}${x.option ? ' · ' + esc(x.option) : ''}</b><small>${esc(x.product)}</small><small>${esc(GST(x))} · ${when(x.at)}</small></div>${x.written ? '' : `<button class="x" data-gdel="${x.id}">지우기</button>`}</div>`).join('') : '<p class="note" style="text-align:left;margin:0">아직 만든 링크가 없어요.</p>') : '<p class="note" style="text-align:left;margin:0">불러오는 중…</p>';
+  $('list').innerHTML = `<h1>지인 후기 링크</h1><p class="lead">옷을 나눠 드린 분께 보낼 후기 링크를 만들어요. 적립금은 없고, 공홈에는 <b>'상품을 제공받아 작성한 후기'</b>로 표시돼요.</p>
+    ${made}
+    <div class="gbox"><h2>새 링크 만들기</h2>
+      <label class="field"><span>받는 분 이름 (공홈엔 김*수처럼 가려져요)</span><input id="gName" maxlength="20" value="${esc(G.name)}" placeholder="예: 김민수" autocomplete="off"></label>
+      <label class="field"><span>드린 사이즈 (선택)</span><input id="gOpt" maxlength="40" value="${esc(G.opt)}" placeholder="예: L" autocomplete="off"></label>
+      <label class="field"><span>상품</span><input id="gQ" value="${esc(G.q)}" placeholder="상품 이름으로 찾기" autocomplete="off"></label>
+      <div class="glist" id="gList">${prods}</div>
+      <button class="btn dark" id="gGo" style="width:100%" ${G.busy ? 'disabled' : ''}>${G.busy ? '만드는 중<span class="dots"></span>' : '링크 만들기'}</button></div>
+    <div class="gbox"><h2>보낸 링크</h2>${list}</div>`;
+  if (!G.products && !G.loadingP) loadProducts();
+  if (!G.list && !G.loadingL) loadGifts();
+}
+async function loadProducts() { S.g.loadingP = true; try { S.g.products = (await api({ action: 'products' })).items; try { localStorage.setItem('mc-rv-prod', JSON.stringify(S.g.products)); } catch {} } catch (e) { toast(e.message); S.g.products = []; } finally { S.g.loadingP = false; } if (S.tab === 'gift') drawGift(); }
+async function loadGifts() { S.g.loadingL = true; try { S.g.list = (await api({ action: 'gifts' })).items; } catch (e) { toast(e.message); S.g.list = []; } finally { S.g.loadingL = false; } if (S.tab === 'gift') drawGift(); }
+try { const c = JSON.parse(localStorage.getItem('mc-rv-prod') || 'null'); if (Array.isArray(c) && c.length) { S.g.products = c; setTimeout(() => { if (!S.g.loadingP) { S.g.loadingP = true; api({ action: 'products' }).then((j) => { S.g.products = j.items; localStorage.setItem('mc-rv-prod', JSON.stringify(j.items)); if (S.tab === 'gift') drawGift(); }).catch(() => {}).finally(() => { S.g.loadingP = false; }); } }, 0); } } catch {}
+document.addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (id === 'gName') S.g.name = e.target.value; else if (id === 'gOpt') S.g.opt = e.target.value;
+  else if (id === 'gQ') { S.g.q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gList .gp').forEach((b) => { b.hidden = !!S.g.q && !b.dataset.n.includes(S.g.q); }); }
+});
+async function giftGo() {
+  const G = S.g;
+  if (!G.name.trim()) { toast('받는 분 이름을 써 주세요'); $('gName').focus(); return; }
+  if (!G.pick) { toast('상품을 골라 주세요'); return; }
+  G.busy = true; drawGift();
+  try { G.made = await api({ action: 'gift', productNo: G.pick, name: G.name.trim(), option: G.opt.trim() }); G.name = ''; G.opt = ''; G.pick = null; G.q = ''; G.list = null; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  catch (e) { toast(e.message); }
+  finally { G.busy = false; drawGift(); }
+}
+async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('링크를 복사했어요'); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); toast('링크를 복사했어요'); } }
 const CACHE = 'mc-rv-admin';
 const SKEL = '<div class="skc"><div class="r"><div class="sk a"></div><div style="flex:1"><div class="sk l" style="width:60%"></div><div class="sk l" style="width:35%"></div></div></div><div class="sk l" style="width:40%"></div><div class="sk l"></div><div class="sk l" style="width:80%"></div></div>';
 async function load(quiet) {
@@ -287,6 +341,11 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
   else if (t.dataset.no) openSheet(t.dataset.no);
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
+  else if (t.dataset.gp) { S.g.pick = Number(t.dataset.gp); document.querySelectorAll('#gList .gp').forEach((b) => b.classList.toggle('on', b === t)); }
+  else if (t.id === 'gGo') giftGo();
+  else if (t.id === 'gCopy') copyText(S.g.made.link);
+  else if (t.id === 'gShare') navigator.share({ title: 'MEETCAP 후기 남기기', text: '보내 드린 옷 후기를 남겨 주세요 🤍', url: S.g.made.link }).catch(() => {});
+  else if (t.dataset.gdel) { if (confirm('이 링크를 지울까요? 받은 분은 더 이상 후기를 쓸 수 없어요.')) api({ action: 'giftdel', id: t.dataset.gdel }).then(() => { toast('링크를 지웠어요'); S.g.list = null; drawGift(); }).catch((e2) => toast(e2.message)); }
   else if (t.id === 'retry') { $('list').innerHTML = SKEL.repeat(3); load(); }
   else if (t.hasAttribute('data-view')) { $('viewImg').src = t.src; $('view').classList.add('on'); }
 });
