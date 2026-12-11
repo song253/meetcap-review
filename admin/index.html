@@ -125,7 +125,8 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .gi .x{flex:none;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:6px}
 .pill.gift{background:#f1ecff;color:#6a43c7}
 /* 후기 요청(2026-12-12 v2): 색으로 상태 구분, 기간 직접 고르기, 상품 사진, 상품별 보기 */
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+@media (max-width:999px){.kpi{padding:11px 10px 9px}.kpi b{font-size:22px}.kpi span{font-size:12px}.kpi::before{left:10px;top:12px;width:7px;height:7px}.kpi small{font-size:11px}.tool .q,.tool select{flex:1 1 100%;min-width:0;width:100%}.tool .dt{flex:1 1 100%}.tool .dt input{flex:1;min-width:0}.pr .rate{width:64px}}
 .kpi{position:relative;text-align:left;border:1.5px solid transparent;border-radius:16px;padding:14px 14px 12px;font:inherit;color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:transform .15s var(--ease),border-color .2s}
 .kpi:active{transform:scale(.97)}.kpi b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .kpi span{font-size:13px;font-weight:600}.kpi small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
