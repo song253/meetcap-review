@@ -148,6 +148,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .lead.tell{font-size:15px;padding-left:1px;letter-spacing:-.01em;word-break:keep-all;text-wrap:wrap}/* 윗줄을 단어 단위로 최대한 채우고, '큰 도움이 돼요.'는 한 덩어리로 내린다(돼요만 남지 않게) *//* ㅈ이 ㅇ보다 바깥으로 보여서 1px 안으로 */
 .scr.still{overflow-y:hidden;overscroll-behavior:none;touch-action:pan-x}
 @media (prefers-reduced-motion:reduce){.scr{transform:none!important}.go.start,.go.start .ar,.prog i::after{animation:none!important}}
+body.gift .meter,body.gift #rule{display:none!important}
 </style></head><body><div class="app">
 <header><div class="top"><button class="back off" id="back" aria-label="이전"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><img class="logo" src="logo.png" alt="MEETCAP"><span class="step-n" id="sn"></span></div><div class="prog" aria-hidden="true"><i id="pg"></i></div></header>
 <div class="stage">
@@ -215,7 +216,7 @@ let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgN
 function still(){const sec=document.querySelector('.scr.on');document.querySelectorAll('.scr.still').forEach(x=>x!==sec&&x.classList.remove('still'));if(!sec)return;const top=$('go').getBoundingClientRect().top-6;let b=0;for(const e of sec.children)b=Math.max(b,e.getBoundingClientRect().bottom+sec.scrollTop);const fits=b<=top;if(fits)sec.scrollTop=0;sec.classList.toggle('still',fits)}
 addEventListener('resize',()=>requestAnimationFrame(still));
 function paint(){bar();requestAnimationFrame(still);const g=$('go');const n=S.step;
- const label={0:'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
+ const label={0:S.inv&&S.inv.gift?'후기 쓰기':'후기 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'후기 등록하기'}[n]||'다음';
  $('goT').textContent=label;
  g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===6&&!($('c1').checked&&$('c2').checked));
  g.classList.toggle('busy',S.busy);g.classList.toggle('start',n===0);$('goAr').hidden=n>=5;$('go').hidden=n===1||n===3;$('skip').hidden=n!==5||S.photos.length>0}
@@ -284,7 +285,7 @@ $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.ste
 // 끝 화면 글: 줄이 어색하게 끊기지 않도록 직접 나눈다
 // 사진 적립금은 검토 후 정한다(상품 사진·착용 사진·관계없는 사진). 고객에게는 깐깐해 보이지 않게 '검토 후 1~2일'로만 말한다
 function ruleText(){const el=$('rule');if(el)el.textContent='문제가 없는지 검토 후 1~2일 안에 적립금이 지급돼요.'}
-function doneText(){const m=$('doneMsg');m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 후기 남겨 주셔서\n진심으로 감사해요.'}
+function doneText(){const m=$('doneMsg');if(S.inv&&S.inv.gift){m.textContent='소중한 후기 고마워요.\n\n보내 드린 옷,\n예쁘게 입어 주세요 🤍';return}m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 후기 남겨 주셔서\n진심으로 감사해요.'}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#161616','#f5a400','#e85d3f','#3b6cf6','#22a06b'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%col.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.animationDelay=(Math.random()*.4)+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),3800)}
 
 show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hidden=false},900);
@@ -296,6 +297,8 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
+  // 지인·협찬 후기(2026-12-11): 적립금 대신 '제공받은 상품' 안내(공홈에도 그렇게 표시)
+  if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'보내 드린 옷, 입어 보니 어떠셨나요?'}),Object.assign(document.createElement('p'),{className:'after',textContent:'이 후기는 공홈에 \'상품을 제공받아 작성한 후기\'로 표시돼요.'}));const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
   $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'후기를 남기면 이렇게 적립돼요'}),...[['글 후기',rw.text],['상품 사진 후기',rw.photo],['착용 사진 후기',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 지급돼요'}));ruleText();
   $('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
  catch{msg('연결이 잠시 끊겼어요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
