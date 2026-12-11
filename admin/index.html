@@ -467,7 +467,7 @@ function drawGift() {
   $('list').innerHTML = `<h1>링크 수동 생성</h1><p class="lead">주문과 상관없이 후기 링크를 직접 만들어요. 공홈에는 일반 후기와 똑같이 보이고, 이 링크로 쓴 후기엔 적립금이 없어요.</p>
     ${made}
     <div class="gbox"><h2>새 링크 만들기</h2>
-      <label class="field"><span>받는 분 이름 (공홈엔 김*수처럼 가려져요)</span><input id="gName" maxlength="20" value="${esc(G.name)}" placeholder="예: 김민수" autocomplete="off"></label>
+      <label class="field"><span>받는 분 이름 (공홈엔 **수처럼 가려져요)</span><input id="gName" maxlength="20" value="${esc(G.name)}" placeholder="예: 김민수" autocomplete="off"></label>
       <label class="field"><span>사이즈 (선택)</span><input id="gOpt" maxlength="40" value="${esc(G.opt)}" placeholder="예: L" autocomplete="off"></label>
       <label class="field"><span>상품</span><input id="gQ" value="${esc(G.q)}" placeholder="상품 이름으로 찾기" autocomplete="off"></label>
       <div class="glist" id="gList">${prods}</div>
