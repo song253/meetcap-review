@@ -291,7 +291,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !$
 
 async function enter() {
   $('login').hidden = true; $('main').hidden = false; $('tabs').hidden = false; $('reload').hidden = false; $('menu').hidden = false;
-  sb.auth.getSession().then(({ data }) => { $('me').textContent = data.session ? data.session.user.email + '로 로그인돼 있어요' : ''; });
+  sb.auth.getSession().then(({ data }) => { $('me').textContent = data.session ? '로그인 계정: ' + data.session.user.email : ''; });
   // 지난번에 본 목록을 먼저 보여 주고, 새 목록으로 바꾼다
   let c = null; try { c = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch {}
   if (c && c.items) { S.items = c.items; S.noPost = c.noPost || []; S.loaded = true; draw(); }
