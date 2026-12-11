@@ -176,12 +176,18 @@ window.addEventListener('unhandledrejection', (e) => { reportErr('promise', e.re
 async function api(body) {
   const { data } = await sb.auth.getSession();
   if (!data.session) throw Object.assign(new Error('다시 로그인해 주세요'), { status: 401 });
-  let r;
-  for (let n = 0; ; n++) { // 서버가 쉬다 깨어날 때 첫 번째가 늦을 수 있어 20초 넘으면 한 번 더
-    try { r = await fetch(URL_ + '/functions/v1/review-admin', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }); break; }
-    catch (e) { if (n >= 1) throw new Error('연결이 느려요. 잠시 후 다시 눌러 주세요'); }
+  // 폰 통신에서 응답이 중간에 끊겨 빈 내용이 오는 일이 있어, 내용이 온전할 때까지 3번까지 다시 받는다
+  let r, j, txt = '';
+  for (let n = 0; n < 3; n++) {
+    try {
+      r = await fetch(URL_ + '/functions/v1/review-admin', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+      txt = await r.text();
+      j = JSON.parse(txt);
+      if (r.ok && body.action === 'list' && !Array.isArray(j.items)) throw new Error('목록이 비어 왔어요');
+      break;
+    } catch (e) { j = null; reportErr('api ' + body.action + ' ' + n + ' len=' + txt.length + ' st=' + (r && r.status), e); if (n < 2) await new Promise((x) => setTimeout(x, 800)); }
   }
-  const j = await r.json().catch(() => ({}));
+  if (!j) { let d = ''; try { d = (localStorage.getItem('mc-rv-err') || '').slice(25, 140); } catch {} throw new Error('연결이 불안정해요. 다시 불러오기를 눌러 주세요' + (d ? ' (' + d + ')' : '')); }
   if (!r.ok) throw Object.assign(new Error(j.message || '잠시 후 다시 눌러 주세요'), { status: r.status });
   return j;
 }
