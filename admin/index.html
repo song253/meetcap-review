@@ -127,46 +127,38 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ── PC 화면(2026-12-11): 넓은 창에서는 동기화 프로그램처럼 왼쪽 메뉴 + 넓은 카드판 ── */
+/* ── PC 화면(2026-12-11): 고객 후기 페이지와 같은 밝은 모양. 위쪽 띠(로고·탭) + 넓은 카드판 ── */
 @media (min-width:1000px){
-  html,body{background:#f3f5f8}
   body{font-size:15px}
-  .app{max-width:none;margin:0;padding:0 0 40px 232px}
-  header{position:fixed;left:0;top:0;bottom:0;width:232px;background:#1f2a3c;color:#c9d1de;padding:20px 14px;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;z-index:10}
-  .top{flex-wrap:wrap;height:auto;gap:6px;padding:0 6px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
-  .logo{filter:invert(1);height:14px;width:100%;object-fit:contain;object-position:left}
-  .top .t{color:#c9d1de;font-size:13px;width:100%;margin:2px 0 6px}
-  .icbtn{margin-left:0;width:36px;height:36px;color:#c9d1de;cursor:pointer}.icbtn:hover{background:rgba(255,255,255,.08);color:#fff}
-  .tabs{flex-direction:column;overflow:visible;padding:14px 0;gap:2px}
-  .tab{display:flex;justify-content:space-between;align-items:center;background:none;color:#c9d1de;border-radius:8px;padding:11px 12px;font-size:14px;text-align:left;cursor:pointer}
-  .tab:hover{background:rgba(255,255,255,.06);color:#fff}
-  .tab.on{background:#2f6bff;color:#fff}
-  .tab em{background:rgba(255,255,255,.14);border-radius:10px;padding:0 8px;font-size:12px;opacity:1;color:#fff}
-  .tab.hot em{background:var(--cta);color:#fff}.tab.on.hot em{color:#fff}
-  .tab:active{transform:none}
-  main{padding:32px 40px 0;max-width:1680px}
-  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;align-items:start}
+  .app{max-width:1240px;padding:0 40px 56px}
+  header{padding:18px 0 0;border-bottom:1px solid var(--line);margin:0 0 4px}
+  .top{height:48px}
+  .logo{height:17px}
+  .top .t{font-size:15px}
+  .icbtn{cursor:pointer}.icbtn:hover{background:var(--soft)}
+  .tabs{padding:12px 0 16px;gap:8px}
+  .tab{padding:10px 18px;font-size:15px;cursor:pointer}
+  .tab:not(.on):hover{background:#e9eaec}
+  main{padding:32px 0 0}
+  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px;align-items:start}
   #list>:not(.rv):not(.skc){grid-column:1/-1}
-  #list h1{font-size:26px;margin:0}
-  #list .lead{margin:-10px 0 4px}
-  .sum{grid-template-columns:repeat(3,minmax(0,220px));margin:0}
-  .sum div{background:#fff;border:1px solid var(--line);padding:16px 18px}
+  #list h1{font-size:28px;margin:0}
+  #list .lead{margin:-12px 0 0}
+  .sum{grid-template-columns:repeat(3,minmax(0,240px));margin:4px 0 8px}
   .note{text-align:left;margin:0}
-  .rv,.skc{background:#fff;margin:0;border-color:#e2e5ea;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-  .ph{grid-template-columns:repeat(3,1fr)}
+  .rv,.skc{margin:0;transition:box-shadow .2s,border-color .2s}
+  .rv:hover{border-color:#dcdde0;box-shadow:0 6px 24px rgba(0,0,0,.05)}
   .kind,.btn,.gp,.opt,.link{cursor:pointer}
-  .kind:hover:not(:disabled){border-color:#c5c8cd}
+  .kind:hover:not(:disabled):not(.on){border-color:#c9cbcf}
   .btn.dark:hover:not(:disabled){background:#000}.btn.ghost:hover:not(:disabled){background:#e9eaec}
-  .empty{background:#fff;border:1px solid var(--line);border-radius:20px}
   /* 지인 링크: 만들기 | 보낸 링크 두 칸 */
   #list.gift{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #list.gift>.gbox{grid-column:auto;background:#fff;margin:0}
+  #list.gift>.gbox{grid-column:auto;margin:0}
   #list.gift>#gMade{grid-column:1/-1}
   /* 이유 고르기: 아래 시트 대신 가운데 창 */
-  .sheet{top:50%;bottom:auto;left:50%;right:auto;width:440px;border-radius:20px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s}
+  .sheet{top:50%;bottom:auto;left:50%;right:auto;width:440px;border-radius:22px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:transform .25s var(--ease),opacity .2s}
   .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
-  /* 로그인: 가운데 카드 */
-  .login{max-width:440px;margin:80px auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:36px 32px}
+  .login{max-width:420px;margin:64px auto 0;padding:0}
 }
 </style>
 </head>
