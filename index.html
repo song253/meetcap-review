@@ -285,7 +285,7 @@ $('go').onclick=async()=>{if($('go').disabled||S.busy)return;vib();const n=S.ste
 // 끝 화면 글: 줄이 어색하게 끊기지 않도록 직접 나눈다
 // 사진 적립금은 검토 후 정한다(상품 사진·착용 사진·관계없는 사진). 고객에게는 깐깐해 보이지 않게 '검토 후 1~2일'로만 말한다
 function ruleText(){const el=$('rule');if(el)el.textContent='문제가 없는지 검토 후 1~2일 안에 적립금이 지급돼요.'}
-function doneText(){const m=$('doneMsg');if(S.inv&&S.inv.gift){m.textContent='소중한 후기 고마워요.\n\n보내 드린 옷,\n예쁘게 입어 주세요 🤍';return}m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 후기 남겨 주셔서\n진심으로 감사해요.'}
+function doneText(){const m=$('doneMsg');if(S.inv&&S.inv.gift){m.textContent='소중한 후기 고마워요.\n\n예쁘게 입어 주세요 🤍';return}m.textContent='검토 후 1~2일 안에\n적립금을 넣어 드릴게요.\n\n정성스럽게 후기 남겨 주셔서\n진심으로 감사해요.'}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='conf';const col=['#161616','#f5a400','#e85d3f','#3b6cf6','#22a06b'];for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=col[i%col.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.animationDelay=(Math.random()*.4)+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),3800)}
 
 show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hidden=false},900);
@@ -297,8 +297,8 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
-  // 지인·협찬 후기(2026-12-11): 적립금 대신 '제공받은 상품' 안내(공홈에도 그렇게 표시)
-  if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'보내 드린 옷, 입어 보니 어떠셨나요?'}),Object.assign(document.createElement('p'),{className:'after',textContent:'이 후기는 공홈에 \'상품을 제공받아 작성한 후기\'로 표시돼요.'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('후기와 적립금은 똑같아요','후기는 똑같아요').replace('후기 게시, 적립금 지급','후기 게시').replace('주문 정보, ','받은 상품, ')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
+  // 지인 후기(2026-12-11): 적립금 안내만 뺀다. 공홈 표시는 일반 후기와 같음(사장님: 지인도 직접 구매)
+  if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'입어 보니 어떠셨나요?'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('후기와 적립금은 똑같아요','후기는 똑같아요').replace('후기 게시, 적립금 지급','후기 게시').replace('주문 정보, ','받은 상품, ')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
   $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'후기를 남기면 이렇게 적립돼요'}),...[['글 후기',rw.text],['상품 사진 후기',rw.photo],['착용 사진 후기',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 지급돼요'}));ruleText();
   $('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
  catch{msg('연결이 잠시 끊겼어요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
