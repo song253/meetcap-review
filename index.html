@@ -232,8 +232,9 @@ const slider=(inp,box,out,key,unit)=>{const r=$(inp),mn=+r.min,mx=+r.max;let las
 slider('rh','slh','hv','h','cm');slider('rw','slw','wv','w','kg');
 for(const v of['S','M','L','XL','XXL']){const b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('aria-pressed','false');
  b.onclick=()=>{vib();S.u=v;[...$('su').children].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});paint()};$('su').append(b)}
-// 산 사이즈는 주문 옵션에서 읽는다(예: WASHED BRICK / L / 기모 → L)
-const bought=()=>String((S.inv&&S.inv.option)||'').split(/[\/,|]/).map(x=>x.trim().toUpperCase()).find(x=>/^(X{0,3}S|M|X{0,3}L|[2-4]XL|FREE|F)$/.test(x))||'';
+// 산 사이즈는 주문 옵션에서 읽는다. 미트캡은 1·2·3 표기(예: Size : 3(L) → 3, BLACK / 3 → 3, FREE(3) → FREE)
+const sizeOf=x=>{const t=x.trim().toUpperCase().replace(/^SIZE\s*[:=]\s*/,'');const n=/^([1-6])\s*(\(.*\))?$/.exec(t);if(n)return n[1];if(/^(FREE|F)(\s*\(.*\))?$/.test(t))return 'FREE';return /^(X{0,3}S|M|X{0,3}L|[2-4]XL)$/.test(t)?t:''};
+const bought=()=>String((S.inv&&S.inv.option)||'').split(/[\/,|]/).map(sizeOf).find(Boolean)||'';
 function fitText(){const b=bought();$('fitH').textContent=b?`${b} 사이즈, 입어 보니 어땠나요?`:'입어 보니 핏은 어땠나요?';$('fitL').textContent=S.u&&b?`평소 사이즈 ${S.u} · 구매 사이즈 ${b}`:'구매하신 사이즈 기준으로 골라 주세요.'}
 // 3. 핏 느낌
 // 가로로 세 칸: 조금 작아요 · 딱 맞아요 · 조금 커요. 옷 그림 크기로 바로 알아보게(2026-12-11, 길이 보고 사니 많이 작거나 클 일은 없다)
@@ -297,7 +298,7 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
-  // 지인 후기(2026-12-11): 적립금 안내만 뺀다. 공홈 표시는 일반 후기와 같음(사장님: 지인도 직접 구매)
+  // 수동 링크 후기(2026-12-11): 적립금 안내만 뺀다. 공홈 표시는 일반 후기와 같음
   if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'입어 보니 어떠셨나요?'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('후기와 적립금은 똑같아요','후기는 똑같아요').replace('후기 게시, 적립금 지급','후기 게시').replace('주문 정보, ','받은 상품, ')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
   $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'후기를 남기면 이렇게 적립돼요'}),...[['글 후기',rw.text],['상품 사진 후기',rw.photo],['착용 사진 후기',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 지급돼요'}));ruleText();
   $('nm').textContent=`후기는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
