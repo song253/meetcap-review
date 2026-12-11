@@ -124,6 +124,15 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .gi .tx{flex:1;min-width:0}.gi b{display:block;font-size:14px;line-height:1.35}.gi small{display:block;color:var(--sub);font-size:12px}
 .gi .x{flex:none;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:6px}
 .pill.gift{background:#f1ecff;color:#6a43c7}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.seg.f{margin-bottom:16px}
+.sg{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer}
+.sg.on{background:var(--ink);border-color:var(--ink);color:#fff}.sg em{font-style:normal;margin-left:5px;opacity:.75}
+.rqs{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.rq{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}.rq:first-child{border-top:0}
+.rq .tx{flex:1;min-width:0}.rq b{display:block;font-size:15px}.rq .ord{font-weight:400;color:var(--sub);font-size:12px;margin-left:8px}
+.rq small{display:block;color:var(--sub);font-size:13px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq .pill{flex:none}.pill.rq-unsent{background:#fff3ed;color:#d4572a}.pill.rq-sent,.pill.rq-opened{background:#eef4ff;color:#3a62c9}.pill.rq-written{background:#eaf7ef;color:#1f8a4c}.pill.rq-claim{background:#f3f4f5;color:#888}
+.upd{display:block;font-size:13px;color:var(--sub);margin-top:2px}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -212,7 +221,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
 const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요' };
 const ST = { posted: '공홈에 올림', review: '확인 필요', nopost: '안 올림', test: '시험용' };
-const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false } };
+const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, q: { items: null, updated: null, days: 30, f: 'unsent', loading: false } };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function when(iso) {
@@ -281,11 +290,12 @@ function shown() {
 }
 function draw() {
   const g = shown();
-  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['gift', '링크 수동 생성']];
-  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' ? '' : `<em>${g[k].length}</em>`}</button>`).join('');
-  $('list').className = S.tab === 'gift' ? 'gift' : '';
+  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['req', '후기 요청'], ['gift', '링크 수동 생성']];
+  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : `<em>${g[k].length}</em>`}</button>`).join('');
+  $('list').className = S.tab === 'gift' ? 'gift' : S.tab === 'req' ? 'req' : '';
   if (S.tab === 'review') S.tab = 'todo';
   if (S.tab === 'gift') return drawGift();
+  if (S.tab === 'req') return drawReq();
   const list = g[S.tab];
   const real = S.items.filter((r) => !r.test);
   const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 후기가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '후기마다 <b>① 적립금</b>과 <b>② 공홈</b> 두 가지를 정하면 할 일에서 빠져요.' : '새 후기가 오면 메일로 알려 드려요. 확인한 후기만 공홈에 올라가요.'}</p>
@@ -314,6 +324,26 @@ function card(r) {
     ${act ? `<div class="acts">${act}</div>` : ''}
   </article>`;
 }
+// ── 후기 요청(2026-12-12): 배송완료 주문 중 후기 요청을 보냈는지/안 보냈는지. PC 프로그램이 카페24 '배송 완료 조회'에서 읽어 올린 목록 ──
+const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '후기 씀', claim: '취소·반품·교환' };
+const RQF = [['unsent', '미발송'], ['sent', '발송함'], ['written', '후기 씀'], ['claim', '취소·반품·교환'], ['all', '전체']];
+const RQP = [[30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년']];
+function drawReq() {
+  const Q = S.q; if (!Q.items && !Q.loading) loadReq();
+  const since = Date.now() - Q.days * 86400000;
+  const inP = (Q.items || []).filter((x) => new Date(x.at).getTime() >= since);
+  const grp = (k) => k === 'all' ? inP : k === 'sent' ? inP.filter((x) => x.status === 'sent' || x.status === 'opened') : inP.filter((x) => x.status === k);
+  const list = grp(Q.f);
+  const day = (t) => { const d = new Date(t); return `${d.getFullYear() % 100}.${d.getMonth() + 1}.${d.getDate()}`; };
+  const ago = (t) => Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 86400000));
+  const rows = list.map((x) => `<div class="rq"><div class="tx"><b>${esc(x.name || '고객')}<span class="ord">${esc(x.order)}</span></b><small>${esc((x.items || []).map((i) => i.name + (i.option ? ' · ' + i.option.replace(/^Size\s*:\s*/i, '') : '')).join(' / ') || '상품')}</small><small>배송완료 ${day(x.at)} · ${ago(x.at)}일 전${x.sentAt ? ' · 요청 ' + day(x.sentAt) : ''}${x.buyer === 'naver' ? ' · 네이버페이' : x.buyer === 'guest' ? ' · 비회원' : ''}</small></div><span class="pill rq-${x.status}">${RQ[x.status]}</span></div>`).join('');
+  const upd = Q.updated ? `${when(Q.updated)} 기준` : '';
+  $('list').innerHTML = `<h1>후기 요청</h1><p class="lead">배송완료된 주문에 후기 요청을 보냈는지 봐요. ${upd ? `<span class="upd">${upd} · PC 프로그램이 카페24에서 읽어 와요</span>` : ''}</p>
+    <div class="seg">${RQP.map(([d, t]) => `<button class="sg${Q.days === d ? ' on' : ''}" data-rqd="${d}">${t}</button>`).join('')}</div>
+    <div class="seg f">${RQF.map(([k, t]) => `<button class="sg${Q.f === k ? ' on' : ''}" data-rqf="${k}">${t}<em>${grp(k).length}</em></button>`).join('')}</div>
+    ${Q.items ? (rows ? `<div class="rqs">${rows}</div>` : '<div class="empty"><b>아직 없어요</b>이 기간에 해당하는 주문이 없어요.</div>') : '<div class="empty">불러오는 중<span class="dots"></span></div>'}`;
+}
+async function loadReq() { S.q.loading = true; try { const j = await api({ action: 'targets' }); S.q.items = j.items; S.q.updated = j.updated; } catch (e) { toast(e.message); S.q.items = []; } finally { S.q.loading = false; } if (S.tab === 'req') drawReq(); }
 // ── 링크 수동 생성(2026-12-11): 주문 연결 없이 보내는 후기 링크. 적립금 없음, 공홈엔 일반 후기와 똑같이 보임 ──
 const GST = (x) => x.expired && !x.written ? '기간 지남' : x.written ? ({ posted: '후기 씀 · 공홈에 올림', review: '후기 씀 · 할 일에 있어요', nopost: '후기 씀 · 안 올림' }[x.status] || '후기 씀') : x.opened ? '열어 봄 · 아직 안 씀' : '아직 안 열어 봄';
 function drawGift() {
@@ -379,6 +409,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
   else if (t.dataset.no) openSheet(t.dataset.no);
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
+  else if (t.dataset.rqd) { S.q.days = Number(t.dataset.rqd); drawReq(); }
+  else if (t.dataset.rqf) { S.q.f = t.dataset.rqf; drawReq(); }
   else if (t.dataset.gp) { S.g.pick = Number(t.dataset.gp); document.querySelectorAll('#gList .gp').forEach((b) => b.classList.toggle('on', b === t)); }
   else if (t.id === 'gGo') giftGo();
   else if (t.id === 'gCopy') copyText(S.g.made.link);
