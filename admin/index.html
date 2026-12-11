@@ -251,7 +251,7 @@ const sb = supabase.createClient(URL_, KEY, { auth: { persistSession: true, auto
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
-const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요' };
+const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요', roomy: '넉넉한 편' };
 const ST = { posted: '공홈에 올림', review: '확인 필요', nopost: '안 올림', test: '시험용' };
 const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false } };
 
