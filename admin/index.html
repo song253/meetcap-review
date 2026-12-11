@@ -169,6 +169,10 @@ function when(iso) {
   if (m < 1) return '방금'; if (m < 60) return m + '분 전'; if (m < 60 * 24) return Math.round(m / 60) + '시간 전';
   return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
+// 폰에서 생긴 오류는 화면에 짧게 보여 준다(원인 찾기용, 2026-12-11)
+function reportErr(where, e) { try { console.error(where, e); const m = String(e && (e.stack || e.message) || e).slice(0, 300); localStorage.setItem('mc-rv-err', new Date().toISOString() + ' ' + where + ' ' + m); } catch {} }
+window.addEventListener('error', (e) => { reportErr('error', e.error || e.message); toast('오류: ' + String(e.message).slice(0, 80)); });
+window.addEventListener('unhandledrejection', (e) => { reportErr('promise', e.reason); toast('오류: ' + String(e.reason && e.reason.message || e.reason).slice(0, 80)); });
 async function api(body) {
   const { data } = await sb.auth.getSession();
   if (!data.session) throw Object.assign(new Error('다시 로그인해 주세요'), { status: 401 });
@@ -255,7 +259,8 @@ async function load(quiet) {
   const b = $('reload'); b.classList.add('spin'); $('bar').classList.add('on');
   try {
     const j = await api({ action: 'list', test: S.test });
-    S.items = j.items; S.noPost = j.noPost; S.loaded = true; draw();
+    S.items = j.items; S.noPost = j.noPost; S.loaded = true;
+    try { draw(); } catch (de) { $('list').innerHTML = `<div class="fail"><b>화면을 그리다 멈췄어요</b>${esc(String(de && de.message || de).slice(0, 160))}<br><button class="btn dark" id="retry">다시 불러오기</button></div>`; reportErr('draw', de); }
     try { localStorage.setItem(CACHE, JSON.stringify({ items: j.items, noPost: j.noPost })); } catch {}
   } catch (e) {
     if (e.status === 401) { await sb.auth.signOut(); localStorage.removeItem(CACHE); loginMode('login', '이 계정은 리뷰 관리자로 등록되지 않았어요.', 'bad'); }
@@ -296,7 +301,8 @@ async function enter() {
   let c = null; try { c = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch {}
   if (c && c.items) { S.items = c.items; S.noPost = c.noPost || []; S.loaded = true; draw(); }
   else $('list').innerHTML = SKEL.repeat(3);
-  await load(!!c);
+  const slow = setTimeout(() => { if (!S.loaded) $('list').innerHTML = `<div class="fail"><b>불러오는 데 오래 걸려요</b>인터넷이 느리거나 서버가 깨어나는 중이에요.<br><button class="btn dark" id="retry">다시 불러오기</button></div>`; }, 25000);
+  try { await load(!!c); } finally { clearTimeout(slow); }
 }
 (async () => {
   const { data } = await sb.auth.getSession();
