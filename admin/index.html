@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미트캡 리뷰">
+<title>미트캡 리뷰 관리</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://ivuimfetodgzbqbudctn.supabase.co" crossorigin>
+<!-- 온라인 리뷰 관리자(2026-12-11). 비밀값 없음: 로그인 계정이 review_admins에 있어야 서버가 답한다. -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+:root{--cta:#d4572a;--cta-d:#b8461e;--ink:#161616;--sub:#6b7076;--line:#e8e9eb;--soft:#f3f4f5;--gold:#f5a400;--tint:#fff3ed;--tint-l:#ffd8c7;--ok:#1f8a4c;--ok-t:#eaf6ef;--bad:#c0392b;--bad-t:#fdeeec;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.app{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px);padding:calc(10px + env(safe-area-inset-top)) 20px 0}
+.top{display:flex;align-items:center;height:44px;gap:10px}
+.logo{height:15px;display:block}
+.top .t{font-size:14px;color:var(--sub);font-weight:600}
+.icbtn{margin-left:auto;width:40px;height:40px;border:0;border-radius:12px;background:none;display:grid;place-items:center;color:var(--ink);font:inherit;transition:transform .15s var(--ease),background .2s}
+.icbtn:active{transform:scale(.9);background:var(--soft)}.icbtn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;font-weight:600;transition:background .2s,color .2s,transform .15s var(--ease)}
+.tab:active{transform:scale(.95)}.tab.on{background:var(--ink);color:#fff}.tab em{font-style:normal;margin-left:4px;opacity:.6;font-variant-numeric:tabular-nums}
+.tab.hot em{opacity:1;color:var(--cta)}.tab.on.hot em{color:#ffb79a}
+main{padding:6px 20px 0}
+h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 24px}
+/* 요약 */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.sum div{background:var(--soft);border-radius:16px;padding:14px 12px}
+.sum b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.sum span{font-size:13px;color:var(--sub)}
+.sum .hot b{color:var(--cta)}
+/* 리뷰 카드 */
+.rv{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rv.done{opacity:.72}
+.prod{display:flex;gap:12px;align-items:center}
+.prod img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--soft);flex:none}
+.prod b{display:block;font-size:15px;line-height:1.35}.prod small{display:block;color:var(--sub);font-size:13px}
+.pill{margin-left:auto;flex:none;align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pill.posted{background:var(--ok-t);color:var(--ok)}.pill.review{background:var(--tint);color:var(--cta-d)}.pill.nopost{background:var(--soft);color:var(--sub)}.pill.test{background:#eef1ff;color:#4b5bd6}
+.meta{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
+.st{color:var(--gold);letter-spacing:1px;font-size:16px}.st i{font-style:normal;color:#e1e2e4}
+.meta .who{color:var(--sub)}
+.spec{font-size:13px;color:var(--sub);margin:0 0 8px}
+.body{white-space:pre-wrap;font-size:15px;line-height:1.6;margin:0 0 12px}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--soft);display:block}
+.err{font-size:13px;color:var(--bad);background:var(--bad-t);border-radius:10px;padding:8px 10px;margin:0 0 10px}
+/* 사진 종류 */
+.kindcap{font-size:13px;font-weight:700;margin:2px 0 6px}.kindcap.need{color:var(--cta)}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
+.kind{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);line-height:1.3;transition:transform .15s var(--ease),border-color .2s,background .2s,color .2s}
+.kind small{display:block;font-weight:500;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.kind:active{transform:scale(.96)}.kind.on{border-color:var(--cta);background:var(--tint);color:var(--cta-d)}.kind.on small{color:var(--cta-d)}
+.kind:disabled{opacity:.5}
+.amt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:12px 0 0;margin:4px 0 0;font-size:14px;color:var(--sub)}
+.amt b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}.amt b.need{color:var(--cta);font-size:14px}
+.acts{display:flex;gap:8px;margin:12px 0 0}
+.btn{flex:1;height:46px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:15px;transition:transform .15s var(--ease),opacity .2s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
+.btn.dark{background:var(--ink);color:#fff}.btn.ghost{background:var(--soft);color:var(--ink)}
+.empty{text-align:center;color:var(--sub);padding:56px 0}.empty b{display:block;color:var(--ink);font-size:18px;margin:0 0 4px}
+.more{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--sub);font-size:14px;margin:6px 0 0}
+.more input{width:18px;height:18px;accent-color:var(--ink)}
+/* 로그인 */
+.login{padding:48px 20px 0}
+.field{display:block;margin:0 0 12px}.field span{display:block;font-size:13px;color:var(--sub);margin:0 0 6px}
+.field input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;transition:border-color .2s}
+.field input:focus{outline:0;border-color:var(--ink)}
+.login .btn{width:100%;margin:8px 0 0;height:54px}
+.link{display:block;margin:18px auto 0;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.msg{font-size:14px;margin:14px 0 0;min-height:21px;color:var(--sub)}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+/* 아래 시트·사진 보기·알림 */
+.dim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:auto;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s var(--ease)}
+.sheet.on{transform:none}.sheet h2{font-size:19px;margin:0 0 4px}.sheet p{color:var(--sub);font-size:14px;margin:0 0 16px}
+.sheet .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:15px 16px;font:inherit;font-weight:600;margin:0 0 8px;transition:transform .15s var(--ease)}
+.sheet .opt:active{transform:scale(.98);background:var(--soft)}
+.view{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.view.on{opacity:1;pointer-events:auto}.view img{max-width:100%;max-height:100%;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:40;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease);max-width:calc(100% - 40px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><img class="logo" src="../logo.png" alt="MEETCAP"><span class="t">리뷰 관리</span>
+      <button class="icbtn" id="reload" aria-label="새로고침" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    </div>
+    <nav class="tabs" id="tabs" hidden></nav>
+  </header>
+
+  <!-- 로그인 -->
+  <section class="login" id="login" hidden>
+    <h1 id="lgTitle">로그인</h1>
+    <p class="lead" id="lgLead">관리자 계정으로 로그인해 주세요.</p>
+    <form id="lgForm" autocomplete="on">
+      <label class="field"><span>메일</span><input id="lgMail" type="email" autocomplete="username" inputmode="email" required></label>
+      <label class="field" id="lgPwWrap"><span>비밀번호</span><input id="lgPw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn dark" id="lgGo">로그인</button>
+    </form>
+    <p class="msg" id="lgMsg" role="status"></p>
+    <button class="link" id="lgSwitch" type="button">처음이세요? 계정 만들기</button>
+    <button class="link" id="lgForgot" type="button">비밀번호를 잊으셨나요?</button>
+  </section>
+
+  <main id="main" hidden>
+    <div id="list"></div>
+    <label class="more" id="testWrap"><input type="checkbox" id="showTest"> 시험용 후기도 보기</label>
+    <button class="link" id="logout" type="button">로그아웃</button>
+  </main>
+</div>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT">올리지 않는 이유</h2><p>고르면 공홈 후기창에서 바로 내려가요.</p><div id="shList"></div><button class="btn ghost" id="shClose" style="width:100%;margin-top:4px">닫기</button></div>
+<div class="view" id="view"><img id="viewImg" alt="리뷰 사진 크게 보기"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script>
+const URL_ = 'https://ivuimfetodgzbqbudctn.supabase.co';
+const KEY = 'sb_publishable_zVJciIaaIgkA-Op_MGlqMw_1hCuYmoS'; // 공개용 키(비밀 아님). 권한은 서버가 계정으로 확인
+const HERE = 'https://review.meetcap.kr/admin/';
+const sb = supabase.createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
+const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요' };
+const ST = { posted: '공홈에 올림', review: '검토 필요', nopost: '안 올림', test: '시험용' };
+const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login' };
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+function when(iso) {
+  const d = new Date(iso), now = new Date(), m = Math.round((now - d) / 60000);
+  if (m < 1) return '방금'; if (m < 60) return m + '분 전'; if (m < 60 * 24) return Math.round(m / 60) + '시간 전';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+async function api(body) {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) throw Object.assign(new Error('다시 로그인해 주세요'), { status: 401 });
+  const r = await fetch(URL_ + '/functions/v1/review-admin', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.message || '잠시 후 다시 눌러 주세요'), { status: r.status });
+  return j;
+}
+
+/* ── 로그인 ── */
+function loginMode(m, note = '', cls = '') {
+  S.mode = m;
+  $('login').hidden = false; $('main').hidden = true; $('tabs').hidden = true; $('reload').hidden = true;
+  const T = { login: ['로그인', '관리자 계정으로 로그인해 주세요.', '로그인', '처음이세요? 계정 만들기'], signup: ['계정 만들기', '관리자로 등록된 메일로만 쓸 수 있어요. 비밀번호는 8자 이상이에요.', '계정 만들기', '이미 계정이 있어요'], forgot: ['비밀번호 찾기', '메일로 비밀번호를 다시 정하는 링크를 보내 드려요.', '링크 보내기', '로그인으로 돌아가기'], reset: ['새 비밀번호', '새로 쓸 비밀번호를 정해 주세요(8자 이상).', '저장하기', ''] }[m];
+  $('lgTitle').textContent = T[0]; $('lgLead').textContent = T[1]; $('lgGo').textContent = T[2];
+  $('lgSwitch').textContent = T[3]; $('lgSwitch').hidden = !T[3]; $('lgForgot').hidden = m !== 'login';
+  $('lgPwWrap').hidden = m === 'forgot'; $('lgPw').required = m !== 'forgot'; $('lgMail').parentElement.hidden = m === 'reset'; $('lgMail').required = m !== 'reset';
+  $('lgPw').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('lgMsg').textContent = note; $('lgMsg').className = 'msg ' + cls;
+}
+$('lgSwitch').onclick = () => loginMode(S.mode === 'login' ? 'signup' : 'login');
+$('lgForgot').onclick = () => loginMode('forgot');
+$('lgForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const mail = $('lgMail').value.trim(), pw = $('lgPw').value, go = $('lgGo');
+  go.disabled = true; $('lgMsg').textContent = ''; $('lgMsg').className = 'msg';
+  try {
+    if (S.mode === 'login') { const { error } = await sb.auth.signInWithPassword({ email: mail, password: pw }); if (error) throw new Error(/confirm/i.test(error.message) ? '메일함의 확인 링크를 먼저 눌러 주세요' : '메일이나 비밀번호가 맞지 않아요'); $('lgPw').value = ''; await enter(); }
+    else if (S.mode === 'signup') { const { error } = await sb.auth.signUp({ email: mail, password: pw, options: { emailRedirectTo: HERE } }); if (error) throw new Error(/registered/i.test(error.message) ? '이미 있는 계정이에요. 로그인해 주세요' : '계정을 만들지 못했어요. 비밀번호는 8자 이상이에요'); $('lgPw').value = ''; loginMode('login', '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.', 'ok'); }
+    else if (S.mode === 'forgot') { const { error } = await sb.auth.resetPasswordForEmail(mail, { redirectTo: HERE }); if (error) throw new Error('잠시 후 다시 눌러 주세요'); loginMode('login', '메일을 보냈어요. 링크를 누르면 새 비밀번호를 정할 수 있어요.', 'ok'); }
+    else if (S.mode === 'reset') { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw new Error('저장하지 못했어요. 8자 이상인지 확인해 주세요'); $('lgPw').value = ''; toast('새 비밀번호를 저장했어요'); await enter(); }
+  } catch (err) { $('lgMsg').textContent = err.message; $('lgMsg').className = 'msg bad'; }
+  finally { go.disabled = false; }
+};
+$('logout').onclick = async () => { await sb.auth.signOut(); loginMode('login'); };
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') loginMode('reset'); });
+
+/* ── 목록 ── */
+const needKind = (r) => r.photos.length && !r.kind;
+const isTodo = (r) => !r.test && (r.status === 'review' || needKind(r) || r.err && r.status !== 'posted');
+function shown() {
+  const all = S.items.filter((r) => S.test || !r.test);
+  return { todo: all.filter((r) => isTodo(r) || (S.test && r.test && needKind(r))), posted: all.filter((r) => r.status === 'posted'), review: all.filter((r) => r.status === 'review'), nopost: all.filter((r) => r.status === 'nopost'), all };
+}
+function draw() {
+  const g = shown();
+  const T = [['todo', '할 일'], ['posted', '올림'], ['review', '검토 필요'], ['nopost', '안 올림'], ['all', '전체']];
+  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}<em>${g[k].length}</em></button>`).join('');
+  const list = g[S.tab];
+  const real = S.items.filter((r) => !r.test);
+  const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 후기가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '사진 종류를 고르거나, 별 1~3개 후기를 올릴지 정해 주세요.' : '별 4~5개 후기는 들어오는 대로 공홈에 올라가요.'}</p>
+    <div class="sum"><div><b>${real.length}</b><span>받은 후기</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
+  $('list').innerHTML = head + (list.length ? list.map(card).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 후기가 없어요.</div>'));
+  $('testWrap').hidden = !S.items.some((r) => r.test);
+}
+function card(r) {
+  const busy = S.busy.has(r.id);
+  const kinds = [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', 1000], ['none', '관계없음', 300]];
+  const spec = [r.spec.hc && r.spec.hc + 'cm', r.spec.wk && r.spec.wk + 'kg', r.spec.u && '평소 ' + r.spec.u, r.spec.s && '산 ' + r.spec.s, FIT[r.fit]].filter(Boolean).join(' · ');
+  const act = r.status === 'review' ? `<button class="btn dark" data-post="${r.id}" ${busy ? 'disabled' : ''}>공홈에 올리기</button><button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>올리지 않기</button>`
+    : r.status === 'posted' ? `<button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>공홈에서 내리기</button>`
+    : r.status === 'nopost' ? `<button class="btn ghost" data-post="${r.id}" ${busy ? 'disabled' : ''}>다시 올리기</button>` : '';
+  return `<article class="rv${r.status === 'nopost' ? ' done' : ''}">
+    <div class="prod">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : ''}<div><b>${esc(r.product || '상품')}</b><small>${esc(r.option || '')}</small></div><span class="pill ${r.status}">${ST[r.status] || esc(r.status)}${r.why ? ' · ' + esc(r.why) : ''}</span></div>
+    <div class="meta"><span class="st">${'★'.repeat(r.star)}<i>${'★'.repeat(5 - r.star)}</i></span><span class="who">${esc(r.name || '')} · ${when(r.at)}</span></div>
+    ${spec ? `<div class="spec">${esc(spec)}</div>` : ''}
+    <div class="body">${esc(r.body)}</div>
+    ${r.photos.length ? `<div class="ph">${r.photos.map((u) => `<img src="${esc(u)}" alt="리뷰 사진" loading="lazy" data-view>`).join('')}</div>` : ''}
+    ${r.err && r.status !== 'posted' ? `<div class="err">${esc(r.err)}</div>` : ''}
+    ${r.photos.length ? `<div class="kindcap${r.kind ? '' : ' need'}">${r.kind ? '사진 종류' : '사진 종류를 골라 주세요'}</div><div class="kinds">${kinds.map(([k, t, w]) => `<button class="kind${r.kind === k ? ' on' : ''}" data-kind="${r.id}:${k}" ${busy || r.paid ? 'disabled' : ''}>${t}<small>${won(w)}</small></button>`).join('')}</div>` : ''}
+    <div class="amt"><span>${r.paid ? '지급한 적립금' : '줄 적립금'}</span>${r.amount == null ? '<b class="need">사진 종류를 고르면 정해져요</b>' : `<b>${won(r.paid ? r.paidAmount || r.amount : r.amount)}</b>`}</div>
+    ${act ? `<div class="acts">${act}</div>` : ''}
+  </article>`;
+}
+async function load(quiet) {
+  const b = $('reload'); b.classList.add('spin');
+  try { const j = await api({ action: 'list' }); S.items = j.items; S.noPost = j.noPost; draw(); }
+  catch (e) { if (e.status === 401) { await sb.auth.signOut(); loginMode('login', '이 계정은 리뷰 관리자로 등록되지 않았어요.', 'bad'); } else if (!quiet) toast(e.message); }
+  finally { b.classList.remove('spin'); }
+}
+async function act(id, body, ok) {
+  S.busy.add(id); draw();
+  try { await api({ ...body, id }); toast(ok); await load(true); }
+  catch (e) { toast(e.message); }
+  finally { S.busy.delete(id); draw(); }
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,img[data-view]'); if (!t) return;
+  if (t.dataset.tab) { S.tab = t.dataset.tab; draw(); window.scrollTo({ top: 0 }); }
+  else if (t.dataset.kind) { const [id, kind] = t.dataset.kind.split(':'); const r = S.items.find((x) => x.id === id); if (r && r.kind !== kind) { r.kind = kind; act(id, { action: 'kind', kind }, '사진 종류를 저장했어요'); } }
+  else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
+  else if (t.dataset.no) openSheet(t.dataset.no);
+  else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
+  else if (t.hasAttribute('data-view')) { $('viewImg').src = t.src; $('view').classList.add('on'); }
+});
+function openSheet(id) { $('sheet').dataset.id = id; $('shList').innerHTML = S.noPost.map((w) => `<button class="opt" data-why="${esc(w)}">${esc(w)}</button>`).join(''); $('dim').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet() { $('dim').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('dim').onclick = closeSheet; $('shClose').onclick = closeSheet;
+$('view').onclick = () => $('view').classList.remove('on');
+$('reload').onclick = () => load();
+$('showTest').onchange = (e) => { S.test = e.target.checked; draw(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('main').hidden) load(true); });
+
+async function enter() {
+  $('login').hidden = true; $('main').hidden = false; $('tabs').hidden = false; $('reload').hidden = false;
+  $('list').innerHTML = '<div class="empty">불러오는 중…</div>';
+  await load();
+}
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (/type=recovery/.test(location.hash)) return loginMode('reset');
+  if (data.session) enter(); else loginMode('login');
+})();
+</script>
+</body>
+</html>
