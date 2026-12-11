@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="미트캡 리뷰">
 <title>미트캡 리뷰 관리</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="MEETCAP"><meta property="og:title" content="미트캡 리뷰 관리"><meta property="og:description" content="후기 확인 · 적립금 · 공홈 올리기"><meta property="og:image" content="https://review.meetcap.kr/admin/og-admin.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MEETCAP"><meta property="og:title" content="미트캡 리뷰 관리"><meta property="og:description" content="리뷰 확인 · 적립금 · 공홈 올리기"><meta property="og:image" content="https://review.meetcap.kr/admin/og-admin.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -126,7 +126,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .gc{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.gc.ghost{background:var(--soft);color:var(--ink)}.gc:active{transform:scale(.96)}
 .gi .x{flex:none;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:6px}
 .pill.gift{background:#f1ecff;color:#6a43c7}
-/* 후기 요청(2026-12-12 v2): 색으로 상태 구분, 기간 직접 고르기, 상품 사진, 상품별 보기 */
+/* 리뷰 요청(2026-12-12 v2): 색으로 상태 구분, 기간 직접 고르기, 상품 사진, 상품별 보기 */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
 @media (max-width:999px){.kpi{padding:11px 10px 9px}.kpi b{font-size:22px}.kpi span{font-size:12px}.kpi::before{left:10px;top:12px;width:7px;height:7px}.kpi small{font-size:11px}.tool .q,.tool select{flex:1 1 100%;min-width:0;width:100%}.tool .dt{flex:1 1 100%}.tool .dt input{flex:1;min-width:0}.pr .rate{width:64px}}
 .kpi{position:relative;text-align:left;border:1.5px solid transparent;border-radius:16px;padding:14px 14px 12px;font:inherit;color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:transform .15s var(--ease),border-color .2s}
@@ -168,7 +168,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ── PC 화면(2026-12-11): 고객 후기 페이지와 같은 밝은 모양. 위쪽 띠(로고·탭) + 넓은 카드판 ── */
+/* ── PC 화면(2026-12-11): 고객 리뷰 페이지와 같은 밝은 모양. 위쪽 띠(로고·탭) + 넓은 카드판 ── */
 @media (min-width:1000px){
   body{font-size:15px}
   .app{max-width:1240px;padding:0 40px 56px}
@@ -234,9 +234,9 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 </div>
 
 <div class="dim" id="dim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT">올리지 않는 이유</h2><p>고르면 공홈 후기창에서 바로 내려가요.</p><div id="shList"></div><button class="btn ghost" id="shClose" style="width:100%;margin-top:4px">닫기</button></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT">올리지 않는 이유</h2><p>고르면 공홈 리뷰창에서 바로 내려가요.</p><div id="shList"></div><button class="btn ghost" id="shClose" style="width:100%;margin-top:4px">닫기</button></div>
 <div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">메뉴</h2><p id="me"></p>
-  <label class="opt" style="display:flex;align-items:center;justify-content:space-between">시험용 후기도 보기 <input type="checkbox" id="showTest" style="width:22px;height:22px;accent-color:var(--ink)"></label>
+  <label class="opt" style="display:flex;align-items:center;justify-content:space-between">시험용 리뷰도 보기 <input type="checkbox" id="showTest" style="width:22px;height:22px;accent-color:var(--ink)"></label>
   <button class="opt" id="logout" style="color:var(--bad)">로그아웃</button>
   <button class="btn ghost" id="mnClose" style="width:100%;margin-top:4px">닫기</button></div>
 <div class="view" id="view"><img id="viewImg" alt="리뷰 사진 크게 보기"></div>
@@ -314,7 +314,7 @@ $('logout').onclick = async () => { closeSheet(); await sb.auth.signOut(); local
 sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') loginMode('reset'); });
 
 /* ── 목록 ── */
-const needKind = (r) => !r.gift && !r.kind; // 적립금을 아직 안 정한 후기(2026-12-11: 적립금과 공홈 올리기는 따로)
+const needKind = (r) => !r.gift && !r.kind; // 적립금을 아직 안 정한 리뷰(2026-12-11: 적립금과 공홈 올리기는 따로)
 const isTodo = (r) => !r.test && (r.status === 'review' || needKind(r) || r.err && r.status !== 'posted');
 function shown() {
   const all = S.items.filter((r) => S.test || !r.test);
@@ -322,7 +322,7 @@ function shown() {
 }
 function draw() {
   const g = shown();
-  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['req', '후기 요청'], ['gift', '링크 수동 생성']];
+  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['req', '리뷰 요청'], ['gift', '링크 수동 생성']];
   $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : `<em>${g[k].length}</em>`}</button>`).join('');
   $('list').className = S.tab === 'gift' ? 'gift' : S.tab === 'req' ? 'req' : '';
   if (S.tab === 'review') S.tab = 'todo';
@@ -330,15 +330,15 @@ function draw() {
   if (S.tab === 'req') return drawReq();
   const list = g[S.tab];
   const real = S.items.filter((r) => !r.test);
-  const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 후기가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '후기마다 <b>① 적립금</b>과 <b>② 공홈</b> 두 가지를 정하면 할 일에서 빠져요.' : '새 후기가 오면 메일로 알려 드려요. 확인한 후기만 공홈에 올라가요.'}</p>
-    <div class="sum"><div><b>${real.length}</b><span>받은 후기</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
+  const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 리뷰가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '리뷰마다 <b>① 적립금</b>과 <b>② 공홈</b> 두 가지를 정하면 할 일에서 빠져요.' : '새 리뷰가 오면 메일로 알려 드려요. 확인한 리뷰만 공홈에 올라가요.'}</p>
+    <div class="sum"><div><b>${real.length}</b><span>받은 리뷰</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
   const hiddenTest = S.test ? 0 : S.items.filter((r) => r.test).length;
-  const note = hiddenTest && S.tab === 'todo' ? `<p class="note">시험용 후기 ${hiddenTest}개는 숨겨 뒀어요. 오른쪽 위 ⋯ 메뉴에서 볼 수 있어요.</p>` : '';
-  $('list').innerHTML = head + note + (list.length ? list.map(card).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 후기가 없어요.</div>'));
+  const note = hiddenTest && S.tab === 'todo' ? `<p class="note">시험용 리뷰 ${hiddenTest}개는 숨겨 뒀어요. 오른쪽 위 ⋯ 메뉴에서 볼 수 있어요.</p>` : '';
+  $('list').innerHTML = head + note + (list.length ? list.map(card).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'));
 }
 function card(r) {
   const busy = S.busy.has(r.id);
-  const kinds = r.photos.length ? [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', 1000], ['none', '관계없음', 300], ['nopay', '안 줌', 0]] : [['none', '글 후기', 300], ['nopay', '안 줌', 0]];
+  const kinds = r.photos.length ? [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', 1000], ['none', '관계없음', 300], ['nopay', '안 줌', 0]] : [['none', '글 리뷰', 300], ['nopay', '안 줌', 0]];
   const spec = [r.spec.hc && r.spec.hc + 'cm', r.spec.wk && r.spec.wk + 'kg', r.spec.u && '평소 ' + r.spec.u, r.spec.s && '산 ' + r.spec.s, FIT[r.fit]].filter(Boolean).join(' · ');
   const act = r.status === 'review' ? `<button class="btn dark" data-post="${r.id}" ${busy ? 'disabled' : ''}>공홈에 올리기</button><button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>올리지 않기</button>`
     : r.status === 'posted' ? `<button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>공홈에서 내리기</button>`
@@ -356,10 +356,10 @@ function card(r) {
     ${act ? `<div class="acts">${act}</div>` : ''}
   </article>`;
 }
-// ── 후기 요청(2026-12-12 v2): ALPS 배달완료 주문 중 후기 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
-const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '후기 씀', claim: '취소·반품·교환', notyet: 'ALPS 배달 전' };
+// ── 리뷰 요청(2026-12-12 v2): ALPS 배달완료 주문 중 리뷰 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
+const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '리뷰 씀', claim: '취소·반품·교환', notyet: 'ALPS 배달 전' };
 const RQK = (st) => st === 'opened' ? 'sent' : st;
-const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '후기 씀', ''], ['notyet', '배달 전', 'ALPS 기준'], ['claim', '취소·반품', '보내지 않음'], ['all', '전체', '']];
+const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '리뷰 씀', ''], ['notyet', '배달 전', 'ALPS 기준'], ['claim', '취소·반품', '보내지 않음'], ['all', '전체', '']];
 const RQP = [[0, '오늘'], [7, '7일'], [30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [-1, '전체']];
 const ymdK = (t) => { const d = new Date(new Date(t).getTime() + 9 * 3600000); return d.toISOString().slice(0, 10); };
 const normP = (n) => String(n || '').toLowerCase().replace(/^\s*\[[^\]]*\]\s*/, '').replace(/[^a-z0-9가-힣]/g, '');
@@ -420,7 +420,7 @@ function drawReq() {
   else if (Q.view === 'prod') {
     const P = {}; for (const x of D.inP) for (const i of x.items || []) { const p = P[i.name] || (P[i.name] = { name: i.name, unsent: 0, sent: 0, written: 0, notyet: 0, claim: 0 }); p[RQK(x.status)]++; }
     const rows = Object.values(P).sort((a, b) => (b.unsent + b.sent + b.written) - (a.unsent + a.sent + a.written));
-    body = rows.length ? `<div class="prodt">${rows.map((p) => { const s2 = p.sent + p.written, r = s2 ? Math.round(p.written / s2 * 100) : 0, img = prodImg(p.name); return `<button class="pr" data-rqpr="${esc(p.name)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="tx"><b>${esc(p.name)}</b><div class="nums"><span class="k-unsent">미발송 ${p.unsent}</span><span class="k-sent">발송 ${p.sent}</span><span class="k-written">후기 ${p.written}</span>${p.notyet ? `<span class="k-notyet">배달 전 ${p.notyet}</span>` : ''}${p.claim ? `<span class="k-claim">취소 ${p.claim}</span>` : ''}</div></div><div class="rate">${s2 ? `<b>${r}%</b><br>작성률<div class="bar2"><i style="width:${r}%"></i></div>` : '아직 안 보냄'}</div></button>`; }).join('')}</div>` : '<div class="empty"><b>아직 없어요</b>이 기간에 해당하는 주문이 없어요.</div>';
+    body = rows.length ? `<div class="prodt">${rows.map((p) => { const s2 = p.sent + p.written, r = s2 ? Math.round(p.written / s2 * 100) : 0, img = prodImg(p.name); return `<button class="pr" data-rqpr="${esc(p.name)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="tx"><b>${esc(p.name)}</b><div class="nums"><span class="k-unsent">미발송 ${p.unsent}</span><span class="k-sent">발송 ${p.sent}</span><span class="k-written">리뷰 ${p.written}</span>${p.notyet ? `<span class="k-notyet">배달 전 ${p.notyet}</span>` : ''}${p.claim ? `<span class="k-claim">취소 ${p.claim}</span>` : ''}</div></div><div class="rate">${s2 ? `<b>${r}%</b><br>작성률<div class="bar2"><i style="width:${r}%"></i></div>` : '아직 안 보냄'}</div></button>`; }).join('')}</div>` : '<div class="empty"><b>아직 없어요</b>이 기간에 해당하는 주문이 없어요.</div>';
   } else if (!D.list.length) body = '<div class="empty"><b>아직 없어요</b>조건에 맞는 주문이 없어요.</div>';
   else if (Q.sort === 'new' || Q.sort === 'old') {
     const g = []; for (const x of D.list) { const d = ymdK(x.at); if (!g.length || g[g.length - 1].d !== d) g.push({ d, xs: [] }); g[g.length - 1].xs.push(x); }
@@ -428,7 +428,7 @@ function drawReq() {
   } else body = `<div class="rqs">${D.list.map(reqRow).join('')}</div>`;
   const pf = Q.prod ? `<div class="pfil">${prodImg(Q.prod) ? `<img src="${esc(prodImg(Q.prod))}" alt="">` : ''}<b>${esc(Q.prod)}</b><button data-rqclear="1">상품 필터 해제 ✕</button></div>` : '';
   const ae = document.activeElement; const keep = ae && ae.id === 'rqQ' ? ae.selectionStart : null;
-  $('list').innerHTML = `<h1>후기 요청</h1><p class="lead">ALPS에서 배달완료된 주문에 후기 요청을 보냈는지 봐요.${Q.updated ? `<span class="upd">${when(Q.updated)} 기준 · PC 프로그램이 매일 카페24·ALPS에서 읽어 와요</span>` : ''}</p>
+  $('list').innerHTML = `<h1>리뷰 요청</h1><p class="lead">ALPS에서 배달완료된 주문에 리뷰 요청을 보냈는지 봐요.${Q.updated ? `<span class="upd">${when(Q.updated)} 기준 · PC 프로그램이 매일 카페24·ALPS에서 읽어 와요</span>` : ''}</p>
     <div class="kpis">${kpis}</div>${tool}<div>${pf}${body}</div>`;
   if (keep !== null) { const el = $('rqQ'); el.focus(); el.setSelectionRange(keep, keep); }
 }
@@ -454,17 +454,17 @@ function reqInput(el) {
 function reqCsv() {
   const D = reqData(); const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['주문번호', '이름(가림)', '상태', '배달완료일', '주문일', '요청일', '상품', '구매'].map(c).join(',')].concat(D.list.map((x) => [x.order, x.name, RQ[x.status], ymdK(x.at), x.ordered ? ymdK(x.ordered) : '', x.sentAt ? ymdK(x.sentAt) : '', (x.items || []).map((i) => i.name + (i.option ? ' ' + sz(i.option) : '')).join(' / '), x.buyer === 'naver' ? '네이버페이' : x.buyer === 'guest' ? '비회원' : '회원'].map(c).join(',')));
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = `후기요청_${D.from === '2000-01-01' ? '전체' : D.from}_${D.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = `리뷰요청_${D.from === '2000-01-01' ? '전체' : D.from}_${D.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function loadReq() { S.q.loading = true; try { const j = await api({ action: 'targets' }); S.q.items = j.items; S.q.updated = j.updated; } catch (e) { toast(e.message); S.q.items = []; } finally { S.q.loading = false; } if (S.tab === 'req') drawReq(); }
-// ── 링크 수동 생성(2026-12-11): 주문 연결 없이 보내는 후기 링크. 적립금 없음, 공홈엔 일반 후기와 똑같이 보임 ──
-const GST = (x) => x.expired && !x.written ? '기간 지남' : x.written ? ({ posted: '후기 씀 · 공홈에 올림', review: '후기 씀 · 할 일에 있어요', nopost: '후기 씀 · 안 올림' }[x.status] || '후기 씀') : x.opened ? '열어 봄 · 아직 안 씀' : '아직 안 열어 봄';
+// ── 링크 수동 생성(2026-12-11): 주문 연결 없이 보내는 리뷰 링크. 적립금 없음, 공홈엔 일반 리뷰와 똑같이 보임 ──
+const GST = (x) => x.expired && !x.written ? '기간 지남' : x.written ? ({ posted: '리뷰 씀 · 공홈에 올림', review: '리뷰 씀 · 할 일에 있어요', nopost: '리뷰 씀 · 안 올림' }[x.status] || '리뷰 씀') : x.opened ? '열어 봄 · 아직 안 씀' : '아직 안 열어 봄';
 function drawGift() {
   const G = S.g;
   const prods = G.products ? G.products.map((p) => `<button class="gp${G.pick === p.no ? ' on' : ''}" data-gp="${p.no}" data-n="${esc(p.name.toLowerCase())}"${G.q && !p.name.toLowerCase().includes(G.q) ? ' hidden' : ''}>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<span>${esc(p.name)}</span></button>`).join('') : SKEL;
   const made = G.made ? `<div class="gbox" id="gMade"><h2>링크를 만들었어요</h2><p class="lead" style="margin:0 0 10px">${esc(G.made.name)} 님 · ${esc(G.made.product)}</p><div class="glink">${esc(G.made.link)}</div><div class="grow"><button class="btn dark" id="gCopy">링크 복사</button>${navigator.share ? '<button class="btn ghost" id="gShare">카톡 등으로 보내기</button>' : ''}</div><p class="note" style="margin:12px 0 0;text-align:left">링크는 이 화면에서만 볼 수 있어요. 잃어버리면 새로 만들면 돼요.</p></div>` : '';
   const list = G.list ? (G.list.length ? G.list.map((x) => `<div class="gi">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ''}<div class="tx"><b>${esc(x.memo || x.name)}${x.option ? ' · ' + esc(x.option) : ''}</b><small>${esc(x.product)}</small><small>${esc(GST(x))} · ${when(x.at)}</small></div><div class="gact">${x.link && !x.written && !x.expired ? `<button class="gc" data-gcopy="${esc(x.link)}">링크 복사</button>${navigator.share ? `<button class="gc ghost" data-gshare="${esc(x.link)}">공유</button>` : ''}` : ''}${x.written ? '' : `<button class="x" data-gdel="${x.id}">지우기</button>`}</div></div>`).join('') : '<p class="note" style="text-align:left;margin:0">아직 만든 링크가 없어요.</p>') : '<p class="note" style="text-align:left;margin:0">불러오는 중…</p>';
-  $('list').innerHTML = `<h1>링크 수동 생성</h1><p class="lead">주문과 상관없이 후기 링크를 직접 만들어요. 공홈에는 일반 후기와 똑같이 보이고, 이 링크로 쓴 후기엔 적립금이 없어요.</p>
+  $('list').innerHTML = `<h1>링크 수동 생성</h1><p class="lead">주문과 상관없이 리뷰 링크를 직접 만들어요. 공홈에는 일반 리뷰와 똑같이 보이고, 이 링크로 쓴 리뷰엔 적립금이 없어요.</p>
     ${made}
     <div class="gbox"><h2>새 링크 만들기</h2>
       <label class="field"><span>받는 분 이름 (공홈엔 **수처럼 가려져요)</span><input id="gName" maxlength="20" value="${esc(G.name)}" placeholder="예: 김민수" autocomplete="off"></label>
@@ -528,9 +528,9 @@ document.addEventListener('click', (e) => {
   else if (t.id === 'gGo') giftGo();
   else if (t.id === 'gCopy') copyText(S.g.made.link);
   else if (t.dataset.gcopy) copyText(t.dataset.gcopy);
-  else if (t.dataset.gshare) navigator.share({ title: 'MEETCAP 후기 남기기', text: 'MEETCAP 후기를 남겨 주세요 🤍', url: t.dataset.gshare }).catch(() => {});
-  else if (t.id === 'gShare') navigator.share({ title: 'MEETCAP 후기 남기기', text: 'MEETCAP 후기를 남겨 주세요 🤍', url: S.g.made.link }).catch(() => {});
-  else if (t.dataset.gdel) { if (confirm('이 링크를 지울까요? 받은 분은 더 이상 후기를 쓸 수 없어요.')) api({ action: 'giftdel', id: t.dataset.gdel }).then(() => { toast('링크를 지웠어요'); S.g.list = null; drawGift(); }).catch((e2) => toast(e2.message)); }
+  else if (t.dataset.gshare) navigator.share({ title: 'MEETCAP 리뷰 남기기', text: 'MEETCAP 리뷰를 남겨 주세요 🤍', url: t.dataset.gshare }).catch(() => {});
+  else if (t.id === 'gShare') navigator.share({ title: 'MEETCAP 리뷰 남기기', text: 'MEETCAP 리뷰를 남겨 주세요 🤍', url: S.g.made.link }).catch(() => {});
+  else if (t.dataset.gdel) { if (confirm('이 링크를 지울까요? 받은 분은 더 이상 리뷰를 쓸 수 없어요.')) api({ action: 'giftdel', id: t.dataset.gdel }).then(() => { toast('링크를 지웠어요'); S.g.list = null; drawGift(); }).catch((e2) => toast(e2.message)); }
   else if (t.id === 'retry') { $('list').innerHTML = SKEL.repeat(3); load(); }
   else if (t.hasAttribute('data-view')) { $('viewImg').src = t.src; $('view').classList.add('on'); }
 });
