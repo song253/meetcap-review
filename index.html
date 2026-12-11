@@ -167,7 +167,7 @@ body.gift .meter,body.gift #rule{display:none!important}
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
  <section class="scr" data-s="4"><h1>리뷰 작성하기</h1><p class="lead tell">자세히 남겨 주실수록 구매를 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span></p>
-  <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="리뷰 글"></textarea>
+  <textarea id="body" maxlength="1000" placeholder="리뷰 작성하기" aria-label="리뷰 글"></textarea>
   <div class="cnt"><span id="cntMsg">예쁜 리뷰는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
   <div class="meter"><div class="row"><span id="amtL">예상 적립금</span><span class="amt" id="amt">0원</span></div><div class="lv" id="lv"></div></div>
@@ -299,7 +299,7 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
 (async()=>{if(!loading)return msg('링크를 확인해 주세요','받으신 메시지의 버튼을 다시 눌러 주세요.');
  try{const{r,j}=await loading;
   if(j.code==='done')return msg('이미 리뷰를 남겨 주셨어요','고마워요!');if(j.code==='expired')return msg('기간이 지난 링크예요','리뷰는 링크를 받은 뒤 30일 동안 쓸 수 있어요.');if(!r.ok)return msg('링크를 확인해 주세요','받으신 메시지의 버튼을 다시 눌러 주세요.');
-  S.inv=j;drawFits();if(j.kind==='bag')$('body').placeholder='크기, 수납, 색감, 소재는 어땠나요?';else if(j.kind==='hat')$('body').placeholder='착용감, 두께감, 색감은 어땠나요?';clearTimeout(waitT);$('wait').hidden=true;const rw=j.reward||{};
+  S.inv=j;drawFits();clearTimeout(waitT);$('wait').hidden=true;const rw=j.reward||{};
   for(const id of['pn','po','img'])$(id).classList.remove('sk');
   $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
