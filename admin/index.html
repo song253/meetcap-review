@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f4f5f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="미트캡 리뷰">
 <title>미트캡 리뷰 관리</title>
@@ -19,10 +19,10 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 :root{--cta:#d4572a;--cta-d:#b8461e;--ink:#161616;--sub:#6b7076;--line:#e8e9eb;--soft:#f3f4f5;--gold:#f5a400;--tint:#fff3ed;--tint-l:#ffd8c7;--ok:#1f8a4c;--ok-t:#eaf6ef;--bad:#c0392b;--bad-t:#fdeeec;--ease:cubic-bezier(.2,.8,.2,1)}
-html,body{margin:0;background:#fff}
+html,body{margin:0;background:#f4f5f7}
 body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 .app{max-width:560px;margin:auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px);padding:calc(10px + env(safe-area-inset-top)) 20px 0}
+header{position:sticky;top:0;z-index:5;background:rgba(244,245,247,.94);backdrop-filter:saturate(1.6) blur(10px);-webkit-backdrop-filter:saturate(1.6) blur(10px);padding:calc(10px + env(safe-area-inset-top)) 20px 0}
 .top{display:flex;align-items:center;height:44px;gap:10px}
 .logo{height:15px;display:block}
 .top .t{font-size:14px;color:var(--sub);font-weight:600}
@@ -30,7 +30,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop
 .icbtn:active{transform:scale(.9);background:var(--soft)}.icbtn.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border:0;border-radius:999px;padding:8px 14px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;font-weight:600;transition:background .2s,color .2s,transform .15s var(--ease)}
+.tab{flex:none;border:0;border-radius:999px;padding:8px 14px;background:#fff;box-shadow:inset 0 0 0 1px #e3e4e7;color:var(--ink);font:inherit;font-size:14px;font-weight:600;transition:background .2s,color .2s,transform .15s var(--ease)}
 .tab:active{transform:scale(.95)}.tab.on{background:var(--ink);color:#fff}.tab em{font-style:normal;margin-left:4px;opacity:.6;font-variant-numeric:tabular-nums}
 .tab.hot em{opacity:1;color:var(--cta)}.tab.on.hot em{color:#ffb79a}
 main{padding:6px 20px 0}
@@ -38,11 +38,11 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .lead{color:var(--sub);margin:0 0 24px}
 /* 요약 */
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
-.sum div{background:var(--soft);border-radius:16px;padding:14px 12px}
+.sum div{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:16px;padding:14px 12px}
 .sum b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.sum span{font-size:13px;color:var(--sub)}
 .sum .hot b{color:var(--cta)}
 /* 리뷰 카드 */
-.rv{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px;animation:rise .45s var(--ease) both}
+.rv{border:1px solid #e6e7ea;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:20px;padding:16px;margin:0 0 14px;animation:rise .45s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rv.done{opacity:.72}
 .prod{display:flex;gap:12px;align-items:center}
@@ -104,14 +104,14 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 @keyframes bar{from{left:-40%}to{left:100%}}
 .sk{background:linear-gradient(90deg,#eceded 25%,#f6f7f7 37%,#eceded 63%);background-size:400% 100%;animation:sk 1.3s ease infinite;border-radius:10px}
 @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
-.skc{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
+.skc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
 .skc .r{display:flex;gap:12px;align-items:center;margin:0 0 14px}.skc .a{width:48px;height:48px;border-radius:12px;flex:none}
 .skc .l{height:14px;margin:8px 0}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:-6px 0 16px}
 .fail{text-align:center;padding:48px 0;color:var(--sub)}.fail b{display:block;color:var(--ink);font-size:18px;margin:0 0 6px}.fail .btn{flex:none;width:auto;padding:0 22px;margin-top:16px}
 .btn .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 /* 링크 수동 생성(2026-12-11) */
-.gbox{border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 18px}
+.gbox{border:1px solid #e6e7ea;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:20px;padding:16px;margin:0 0 18px}
 .gbox h2{font-size:17px;margin:0 0 12px}
 .glist{max-height:340px;overflow:auto;border:1.5px solid var(--line);border-radius:14px;margin:0 0 14px;-webkit-overflow-scrolling:touch}
 .gp{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:10px 12px;font:inherit;font-size:14px;text-align:left;color:var(--ink)}
@@ -124,15 +124,44 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .gi .tx{flex:1;min-width:0}.gi b{display:block;font-size:14px;line-height:1.35}.gi small{display:block;color:var(--sub);font-size:12px}
 .gi .x{flex:none;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:6px}
 .pill.gift{background:#f1ecff;color:#6a43c7}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.seg.f{margin-bottom:16px}
-.sg{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;color:var(--sub);cursor:pointer}
-.sg.on{background:var(--ink);border-color:var(--ink);color:#fff}.sg em{font-style:normal;margin-left:5px;opacity:.75}
-.rqs{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
-.rq{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}.rq:first-child{border-top:0}
-.rq .tx{flex:1;min-width:0}.rq b{display:block;font-size:15px}.rq .ord{font-weight:400;color:var(--sub);font-size:12px;margin-left:8px}
-.rq small{display:block;color:var(--sub);font-size:13px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rq .pill{flex:none}.pill.rq-unsent{background:#fff3ed;color:#d4572a}.pill.rq-sent,.pill.rq-opened{background:#eef4ff;color:#3a62c9}.pill.rq-written{background:#eaf7ef;color:#1f8a4c}.pill.rq-claim{background:#f3f4f5;color:#888}
+/* 후기 요청(2026-12-12 v2): 색으로 상태 구분, 기간 직접 고르기, 상품 사진, 상품별 보기 */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+.kpi{position:relative;text-align:left;border:1.5px solid transparent;border-radius:16px;padding:14px 14px 12px;font:inherit;color:var(--ink);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);cursor:pointer;transition:transform .15s var(--ease),border-color .2s}
+.kpi:active{transform:scale(.97)}.kpi b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi span{font-size:13px;font-weight:600}.kpi small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.kpi::before{content:"";position:absolute;left:14px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--c)}.kpi span{padding-left:14px}
+.kpi b{color:var(--c)}.kpi.on{border-color:var(--c);background:var(--t)}
+.k-unsent{--c:#d4572a;--t:#fff4ee}.k-sent{--c:#3a62c9;--t:#eef3ff}.k-written{--c:#1f8a4c;--t:#ebf7f0}.k-notyet{--c:#8a6d1f;--t:#fbf5e4}.k-claim{--c:#7b7f86;--t:#f1f2f4}.k-all{--c:#161616;--t:#f1f2f4}
+.tool{background:#fff;border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);display:grid;gap:12px}
+.tool .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tool .lb{font-size:12px;font-weight:700;color:var(--sub);width:100%;margin:0 0 -2px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:600;color:#3d4046;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.dt input,.tool select,.tool .q{height:38px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.dt input:focus,.tool select:focus,.tool .q:focus{outline:0;border-color:var(--ink)}
+.tool .q{flex:1;min-width:160px}.tool select{flex:1;min-width:140px}
+.vt{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}.vt button{border:0;background:none;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}.vt button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.csv{margin-left:auto;border:0;background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dayh{font-size:13px;font-weight:700;color:var(--sub);margin:16px 4px 6px;display:flex;justify-content:space-between}.dayh:first-child{margin-top:0}
+.rqs{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rq{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-top:1px solid #f0f1f2;border-left:4px solid var(--c)}.rq:first-child{border-top:0}
+.rq .im{position:relative;flex:none;width:52px;height:52px}.rq .im img,.rq .im i{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--soft);display:block}
+.rq .im em{position:absolute;right:-4px;bottom:-4px;background:var(--ink);color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+.rq .tx{flex:1;min-width:0}.rq b{display:block;font-size:15px}.rq .ord{font-weight:500;color:var(--sub);font-size:12px;margin-left:6px}
+.rq .pn{display:block;font-size:13px;color:#2d3036;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq small{display:block;color:var(--sub);font-size:12px;line-height:1.5}
+.rq .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;background:#f1f2f4;color:#5b5f66}
+.rq .pill{flex:none;align-self:center;background:var(--t);color:var(--c)}
+.prodt{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pr{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #f0f1f2;background:#fff;padding:12px 14px;font:inherit;text-align:left;color:var(--ink);cursor:pointer}.pr:first-child{border-top:0}
+.pr img,.pr i{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none;display:block}
+.pr .tx{flex:1;min-width:0}.pr b{display:block;font-size:14px;line-height:1.35}
+.pr .nums{display:flex;gap:10px;font-size:12px;font-weight:700;margin-top:3px;flex-wrap:wrap}.pr .nums span{color:var(--c)}
+.pr .rate{flex:none;width:86px;text-align:right;font-size:12px;color:var(--sub)}.pr .rate b{font-size:17px;color:#1f8a4c}
+.pr .bar2{height:6px;border-radius:3px;background:#eef0f2;margin-top:4px;overflow:hidden}.pr .bar2 i{display:block;height:100%;background:#1f8a4c;border-radius:3px}
+.pfil{display:flex;align-items:center;gap:10px;background:#161616;color:#fff;border-radius:14px;padding:8px 10px 8px 8px;margin:0 0 12px}.pfil img{width:36px;height:36px;border-radius:8px;object-fit:cover}.pfil b{flex:1;font-size:14px}.pfil button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 .upd{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+@media (min-width:1000px){.kpis{grid-template-columns:repeat(6,1fr);margin:4px 0 0}.tool{grid-template-columns:auto 1fr;align-items:center;column-gap:16px;margin:0}.tool .lb{width:auto;margin:0}.rq{padding:12px 18px 12px 14px}.rq .pn{font-size:14px}.kpi:hover:not(.on){border-color:#d9dbdf}.pr:hover,.rq:hover{background:#fafbfc}}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -140,14 +169,14 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 @media (min-width:1000px){
   body{font-size:15px}
   .app{max-width:1240px;padding:0 40px 56px}
-  header{padding:18px 0 0;border-bottom:1px solid var(--line);margin:0 0 4px}
+  header{padding:18px 0 0;border-bottom:1px solid #e3e4e7;margin:0 0 4px}
   .top{height:48px}
   .logo{height:17px}
   .top .t{font-size:15px}
   .icbtn{cursor:pointer}.icbtn:hover{background:var(--soft)}
   .tabs{padding:12px 0 16px;gap:8px}
   .tab{padding:10px 18px;font-size:15px;cursor:pointer}
-  .tab:not(.on):hover{background:#e9eaec}
+  .tab:not(.on):hover{background:#eceef1}
   main{padding:32px 0 0}
   #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px;align-items:start}
   #list>:not(.rv):not(.skc){grid-column:1/-1}
@@ -221,7 +250,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
 const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요' };
 const ST = { posted: '공홈에 올림', review: '확인 필요', nopost: '안 올림', test: '시험용' };
-const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, q: { items: null, updated: null, days: 30, f: 'unsent', loading: false } };
+const S = { items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false } };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function when(iso) {
@@ -324,24 +353,105 @@ function card(r) {
     ${act ? `<div class="acts">${act}</div>` : ''}
   </article>`;
 }
-// ── 후기 요청(2026-12-12): 배송완료 주문 중 후기 요청을 보냈는지/안 보냈는지. PC 프로그램이 카페24 '배송 완료 조회'에서 읽어 올린 목록 ──
-const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '후기 씀', claim: '취소·반품·교환' };
-const RQF = [['unsent', '미발송'], ['sent', '발송함'], ['written', '후기 씀'], ['claim', '취소·반품·교환'], ['all', '전체']];
-const RQP = [[30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년']];
+// ── 후기 요청(2026-12-12 v2): ALPS 배달완료 주문 중 후기 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
+const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '후기 씀', claim: '취소·반품·교환', notyet: 'ALPS 배달 전' };
+const RQK = (st) => st === 'opened' ? 'sent' : st;
+const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '후기 씀', ''], ['notyet', 'ALPS 배달 전', '아직 안 받음'], ['claim', '취소·반품·교환', '보내지 않음'], ['all', '전체', '']];
+const RQP = [[0, '오늘'], [7, '7일'], [30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [-1, '전체']];
+const ymdK = (t) => { const d = new Date(new Date(t).getTime() + 9 * 3600000); return d.toISOString().slice(0, 10); };
+const normP = (n) => String(n || '').toLowerCase().replace(/^\s*\[[^\]]*\]\s*/, '').replace(/[^a-z0-9가-힣]/g, '');
+function prodImg(name) {
+  const P = S.g.products; if (!P || !name) return '';
+  S.q.imgs = S.q.imgs || {}; if (S.q.imgs[name] !== undefined) return S.q.imgs[name];
+  const k = normP(name), base = normP(String(name).replace(/\(.*$/, ''));
+  const hit = P.find((p) => normP(p.name) === k) || P.find((p) => normP(p.name).startsWith(base) && base.length > 5) || P.find((p) => base.length > 5 && base.startsWith(normP(String(p.name).replace(/\(.*$/, ''))));
+  return (S.q.imgs[name] = hit ? hit.image : '');
+}
+function reqRange() {
+  const Q = S.q; const today = ymdK(Date.now());
+  if (Q.preset === null) return [Q.from || '2000-01-01', Q.to || today];
+  if (Q.preset === -1) return ['2000-01-01', today];
+  return [ymdK(Date.now() - Q.preset * 86400000), today];
+}
+function reqData() {
+  const Q = S.q; const [from, to] = reqRange(); const q = Q.search.trim().toLowerCase();
+  const inP = (Q.items || []).filter((x) => { const d = ymdK(x.at); return d >= from && d <= to; })
+    .filter((x) => !q || (x.name || '').toLowerCase().includes(q) || x.order.includes(q) || (x.items || []).some((i) => i.name.toLowerCase().includes(q)));
+  const inProd = Q.prod ? inP.filter((x) => (x.items || []).some((i) => i.name === Q.prod)) : inP;
+  const cnt = (k) => k === 'all' ? inProd.length : inProd.filter((x) => RQK(x.status) === k).length;
+  const list = (Q.f === 'all' ? inProd : inProd.filter((x) => RQK(x.status) === Q.f)).slice();
+  const by = { new: (a, b) => b.at.localeCompare(a.at), old: (a, b) => a.at.localeCompare(b.at), ordered: (a, b) => String(b.ordered || '').localeCompare(String(a.ordered || '')), prod: (a, b) => String(a.items?.[0]?.name || '').localeCompare(String(b.items?.[0]?.name || '')) };
+  list.sort(by[Q.sort] || by.new);
+  return { from, to, inP, inProd, list, cnt };
+}
+const sz = (o) => String(o || '').replace(/^Size\s*:\s*/i, '');
+const dayLabel = (d) => { const t = new Date(d + 'T00:00:00+09:00'); return `${t.getMonth() + 1}월 ${t.getDate()}일 (${'일월화수목금토'[t.getDay()]})`; };
+function reqRow(x) {
+  const it = x.items || []; const img = prodImg(it[0]?.name); const k = RQK(x.status);
+  const ago = Math.max(0, Math.floor((Date.now() - new Date(x.at).getTime()) / 86400000));
+  const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()}`; };
+  const when = x.status === 'notyet' ? `ALPS ${({ moving: '이동 중', registered: '집하 전', cancelled: '집하취소', none: '운송장 못 찾음' })[x.alps] || '확인 필요'} · 카페24 배송 ${md(x.at)}` : `배달완료 ${md(x.at)} · ${ago ? ago + '일 지남' : '오늘'}`;
+  return `<div class="rq k-${k}">${img ? `<div class="im"><img src="${esc(img)}" alt="" loading="lazy">${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>` : `<div class="im"><i></i>${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>`}
+    <div class="tx"><b>${esc(x.name || '고객')}<span class="ord">${esc(x.order)}</span>${x.buyer === 'naver' ? '<span class="tag">네이버페이</span>' : x.buyer === 'guest' ? '<span class="tag">비회원</span>' : ''}</b>
+    <span class="pn">${esc(it.map((i) => i.name + (i.option ? ' · ' + sz(i.option) : '')).join('  /  ') || '상품')}</span>
+    <small>${when}${x.sentAt ? ' · 요청 ' + md(x.sentAt) : ''}${x.ordered ? ' · 주문 ' + md(x.ordered) : ''}</small></div>
+    <span class="pill">${RQ[x.status]}</span></div>`;
+}
 function drawReq() {
-  const Q = S.q; if (!Q.items && !Q.loading) loadReq();
-  const since = Date.now() - Q.days * 86400000;
-  const inP = (Q.items || []).filter((x) => new Date(x.at).getTime() >= since);
-  const grp = (k) => k === 'all' ? inP : k === 'sent' ? inP.filter((x) => x.status === 'sent' || x.status === 'opened') : inP.filter((x) => x.status === k);
-  const list = grp(Q.f);
-  const day = (t) => { const d = new Date(t); return `${d.getFullYear() % 100}.${d.getMonth() + 1}.${d.getDate()}`; };
-  const ago = (t) => Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 86400000));
-  const rows = list.map((x) => `<div class="rq"><div class="tx"><b>${esc(x.name || '고객')}<span class="ord">${esc(x.order)}</span></b><small>${esc((x.items || []).map((i) => i.name + (i.option ? ' · ' + i.option.replace(/^Size\s*:\s*/i, '') : '')).join(' / ') || '상품')}</small><small>배송완료 ${day(x.at)} · ${ago(x.at)}일 전${x.sentAt ? ' · 요청 ' + day(x.sentAt) : ''}${x.buyer === 'naver' ? ' · 네이버페이' : x.buyer === 'guest' ? ' · 비회원' : ''}</small></div><span class="pill rq-${x.status}">${RQ[x.status]}</span></div>`).join('');
-  const upd = Q.updated ? `${when(Q.updated)} 기준` : '';
-  $('list').innerHTML = `<h1>후기 요청</h1><p class="lead">배송완료된 주문에 후기 요청을 보냈는지 봐요. ${upd ? `<span class="upd">${upd} · PC 프로그램이 카페24에서 읽어 와요</span>` : ''}</p>
-    <div class="seg">${RQP.map(([d, t]) => `<button class="sg${Q.days === d ? ' on' : ''}" data-rqd="${d}">${t}</button>`).join('')}</div>
-    <div class="seg f">${RQF.map(([k, t]) => `<button class="sg${Q.f === k ? ' on' : ''}" data-rqf="${k}">${t}<em>${grp(k).length}</em></button>`).join('')}</div>
-    ${Q.items ? (rows ? `<div class="rqs">${rows}</div>` : '<div class="empty"><b>아직 없어요</b>이 기간에 해당하는 주문이 없어요.</div>') : '<div class="empty">불러오는 중<span class="dots"></span></div>'}`;
+  const Q = S.q; if (!Q.items && !Q.loading) loadReq(); if (!S.g.products && !S.g.loadingP) loadProducts();
+  const D = reqData();
+  const sentN = D.cnt('sent') + D.cnt('written'); const rate = sentN ? Math.round(D.cnt('written') / sentN * 100) : null;
+  const kpis = RQF.map(([k, t, sub]) => `<button class="kpi k-${k}${Q.f === k ? ' on' : ''}" data-rqf="${k}"><span>${t}</span><b>${D.cnt(k)}</b><small>${k === 'written' ? (rate === null ? '보낸 것 중 비율' : `작성률 ${rate}%`) : sub || '&nbsp;'}</small></button>`).join('');
+  const prods = {}; for (const x of D.inP) for (const i of x.items || []) { const p = prods[i.name] || (prods[i.name] = { name: i.name, n: 0 }); p.n++; }
+  const plist = Object.values(prods).sort((a, b) => b.n - a.n);
+  const tool = `<div class="tool">
+    <span class="lb">기간</span><div class="row">${RQP.map(([d, t]) => `<button class="chip${Q.preset === d ? ' on' : ''}" data-rqp="${d}">${t}</button>`).join('')}
+      <span class="dt"><input type="date" id="rqFrom" value="${D.from === '2000-01-01' ? '' : D.from}"> ~ <input type="date" id="rqTo" value="${D.to}"></span></div>
+    <span class="lb">찾기</span><div class="row"><input class="q" id="rqQ" value="${esc(Q.search)}" placeholder="이름 · 주문번호 · 상품 이름" autocomplete="off">
+      <select id="rqProd"><option value="">상품 전체 (${plist.length}개)</option>${plist.map((p) => `<option value="${esc(p.name)}"${Q.prod === p.name ? ' selected' : ''}>${esc(p.name)} · ${p.n}</option>`).join('')}</select></div>
+    <span class="lb">보기</span><div class="row"><span class="vt"><button data-rqv="order" class="${Q.view === 'order' ? 'on' : ''}">주문별</button><button data-rqv="prod" class="${Q.view === 'prod' ? 'on' : ''}">상품별</button></span>
+      ${Q.view === 'order' ? `<select id="rqSort" style="flex:none;min-width:150px">${[['new', '배달일 최신순'], ['old', '배달일 오래된순'], ['ordered', '주문일 최신순'], ['prod', '상품 이름순']].map(([k, t]) => `<option value="${k}"${Q.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
+      <button class="csv" id="rqCsv">엑셀(CSV)로 받기</button></div></div>`;
+  let body = '';
+  if (!Q.items) body = '<div class="empty">불러오는 중<span class="dots"></span></div>';
+  else if (Q.view === 'prod') {
+    const P = {}; for (const x of D.inP) for (const i of x.items || []) { const p = P[i.name] || (P[i.name] = { name: i.name, unsent: 0, sent: 0, written: 0, notyet: 0, claim: 0 }); p[RQK(x.status)]++; }
+    const rows = Object.values(P).sort((a, b) => (b.unsent + b.sent + b.written) - (a.unsent + a.sent + a.written));
+    body = rows.length ? `<div class="prodt">${rows.map((p) => { const s2 = p.sent + p.written, r = s2 ? Math.round(p.written / s2 * 100) : 0, img = prodImg(p.name); return `<button class="pr" data-rqpr="${esc(p.name)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}<div class="tx"><b>${esc(p.name)}</b><div class="nums"><span class="k-unsent">미발송 ${p.unsent}</span><span class="k-sent">발송 ${p.sent}</span><span class="k-written">후기 ${p.written}</span>${p.notyet ? `<span class="k-notyet">배달 전 ${p.notyet}</span>` : ''}${p.claim ? `<span class="k-claim">취소 ${p.claim}</span>` : ''}</div></div><div class="rate">${s2 ? `<b>${r}%</b><br>작성률<div class="bar2"><i style="width:${r}%"></i></div>` : '아직 안 보냄'}</div></button>`; }).join('')}</div>` : '<div class="empty"><b>아직 없어요</b>이 기간에 해당하는 주문이 없어요.</div>';
+  } else if (!D.list.length) body = '<div class="empty"><b>아직 없어요</b>조건에 맞는 주문이 없어요.</div>';
+  else if (Q.sort === 'new' || Q.sort === 'old') {
+    const g = []; for (const x of D.list) { const d = ymdK(x.at); if (!g.length || g[g.length - 1].d !== d) g.push({ d, xs: [] }); g[g.length - 1].xs.push(x); }
+    body = g.map((G) => `<div class="dayh"><span>${dayLabel(G.d)}</span><span>${G.xs.length}건</span></div><div class="rqs">${G.xs.map(reqRow).join('')}</div>`).join('');
+  } else body = `<div class="rqs">${D.list.map(reqRow).join('')}</div>`;
+  const pf = Q.prod ? `<div class="pfil">${prodImg(Q.prod) ? `<img src="${esc(prodImg(Q.prod))}" alt="">` : ''}<b>${esc(Q.prod)}</b><button data-rqclear="1">상품 필터 해제 ✕</button></div>` : '';
+  const ae = document.activeElement; const keep = ae && ae.id === 'rqQ' ? ae.selectionStart : null;
+  $('list').innerHTML = `<h1>후기 요청</h1><p class="lead">ALPS에서 배달완료된 주문에 후기 요청을 보냈는지 봐요.${Q.updated ? `<span class="upd">${when(Q.updated)} 기준 · PC 프로그램이 매일 카페24·ALPS에서 읽어 와요</span>` : ''}</p>
+    <div class="kpis">${kpis}</div>${tool}<div>${pf}${body}</div>`;
+  if (keep !== null) { const el = $('rqQ'); el.focus(); el.setSelectionRange(keep, keep); }
+}
+function reqClick(t) {
+  const Q = S.q, d = t.dataset;
+  if (d.rqf) { Q.f = d.rqf; if (Q.view === 'prod' && d.rqf !== 'all') Q.view = 'order'; }
+  else if (d.rqp !== undefined) Q.preset = Number(d.rqp);
+  else if (d.rqv) Q.view = d.rqv;
+  else if (d.rqpr) { Q.prod = d.rqpr; Q.view = 'order'; }
+  else if (d.rqclear) Q.prod = '';
+  else if (t.id === 'rqCsv') { reqCsv(); return true; }
+  else return false;
+  drawReq(); return true;
+}
+function reqInput(el) {
+  const Q = S.q;
+  if (el.id === 'rqQ') { Q.search = el.value; clearTimeout(Q.tm); Q.tm = setTimeout(drawReq, 200); return true; }
+  if (el.id === 'rqFrom' || el.id === 'rqTo') { const [f, t] = reqRange(); Q.from = el.id === 'rqFrom' ? el.value : (f === '2000-01-01' ? '' : f); Q.to = el.id === 'rqTo' ? el.value : t; Q.preset = null; drawReq(); return true; }
+  if (el.id === 'rqProd') { Q.prod = el.value; drawReq(); return true; }
+  if (el.id === 'rqSort') { Q.sort = el.value; drawReq(); return true; }
+  return false;
+}
+function reqCsv() {
+  const D = reqData(); const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [['주문번호', '이름(가림)', '상태', '배달완료일', '주문일', '요청일', '상품', '구매'].map(c).join(',')].concat(D.list.map((x) => [x.order, x.name, RQ[x.status], ymdK(x.at), x.ordered ? ymdK(x.ordered) : '', x.sentAt ? ymdK(x.sentAt) : '', (x.items || []).map((i) => i.name + (i.option ? ' ' + sz(i.option) : '')).join(' / '), x.buyer === 'naver' ? '네이버페이' : x.buyer === 'guest' ? '비회원' : '회원'].map(c).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = `후기요청_${D.from === '2000-01-01' ? '전체' : D.from}_${D.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function loadReq() { S.q.loading = true; try { const j = await api({ action: 'targets' }); S.q.items = j.items; S.q.updated = j.updated; } catch (e) { toast(e.message); S.q.items = []; } finally { S.q.loading = false; } if (S.tab === 'req') drawReq(); }
 // ── 링크 수동 생성(2026-12-11): 주문 연결 없이 보내는 후기 링크. 적립금 없음, 공홈엔 일반 후기와 똑같이 보임 ──
@@ -363,11 +473,12 @@ function drawGift() {
   if (!G.products && !G.loadingP) loadProducts();
   if (!G.list && !G.loadingL) loadGifts();
 }
-async function loadProducts() { S.g.loadingP = true; try { S.g.products = (await api({ action: 'products' })).items; try { localStorage.setItem('mc-rv-prod', JSON.stringify(S.g.products)); } catch {} } catch (e) { toast(e.message); S.g.products = []; } finally { S.g.loadingP = false; } if (S.tab === 'gift') drawGift(); }
+async function loadProducts() { S.g.loadingP = true; try { S.g.products = (await api({ action: 'products' })).items; try { localStorage.setItem('mc-rv-prod', JSON.stringify(S.g.products)); } catch {} } catch (e) { toast(e.message); S.g.products = []; } finally { S.g.loadingP = false; } if (S.tab === 'gift') drawGift(); if (S.tab === 'req') drawReq(); }
 async function loadGifts() { S.g.loadingL = true; try { S.g.list = (await api({ action: 'gifts' })).items; } catch (e) { toast(e.message); S.g.list = []; } finally { S.g.loadingL = false; } if (S.tab === 'gift') drawGift(); }
 try { const c = JSON.parse(localStorage.getItem('mc-rv-prod') || 'null'); if (Array.isArray(c) && c.length) { S.g.products = c; setTimeout(() => { if (!S.g.loadingP) { S.g.loadingP = true; api({ action: 'products' }).then((j) => { S.g.products = j.items; localStorage.setItem('mc-rv-prod', JSON.stringify(j.items)); if (S.tab === 'gift') drawGift(); }).catch(() => {}).finally(() => { S.g.loadingP = false; }); } }, 0); } } catch {}
 document.addEventListener('input', (e) => {
   const id = e.target.id;
+  if (reqInput(e.target)) return;
   if (id === 'gName') S.g.name = e.target.value; else if (id === 'gOpt') S.g.opt = e.target.value;
   else if (id === 'gQ') { S.g.q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gList .gp').forEach((b) => { b.hidden = !!S.g.q && !b.dataset.n.includes(S.g.q); }); }
 });
@@ -409,8 +520,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
   else if (t.dataset.no) openSheet(t.dataset.no);
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
-  else if (t.dataset.rqd) { S.q.days = Number(t.dataset.rqd); drawReq(); }
-  else if (t.dataset.rqf) { S.q.f = t.dataset.rqf; drawReq(); }
+  else if (reqClick(t)) {}
   else if (t.dataset.gp) { S.g.pick = Number(t.dataset.gp); document.querySelectorAll('#gList .gp').forEach((b) => b.classList.toggle('on', b === t)); }
   else if (t.id === 'gGo') giftGo();
   else if (t.id === 'gCopy') copyText(S.g.made.link);
