@@ -126,6 +126,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .scr.on .done>h1{animation:rise .5s 1s var(--ease) both}.scr.on .done>p{animation:rise .5s 1.15s var(--ease) both}
 #doneMsg{white-space:pre-line;line-height:1.7;margin:18px 0 0}/* 제목과 숨 쉴 간격 */
 #doneMsg b{color:var(--ink)}
+.closehint{margin:28px 0 0;font-size:14px;color:var(--sub,#8a8f98)}
 .sl{margin:0 0 26px}.slh{display:flex;justify-content:space-between;align-items:baseline;height:30px;line-height:30px;margin:0 0 6px;overflow:hidden}/* 높이 고정: 값이 나타나도 아래 칸이 밀리지 않게 */
 .sl .v{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--line);transition:color .2s}.sl.on .v{color:var(--ink)}.sl .v.hint{font-size:14px;font-weight:600;color:var(--sub)}
 .sl input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:transparent;touch-action:none;--p:50%}
@@ -165,7 +166,7 @@ body.gift .meter,body.gift #rule{display:none!important}
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
- <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead tell">자세히 남겨 주실수록 사이즈 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span></p>
+ <section class="scr" data-s="4"><h1>입어 보니 어떠셨나요?</h1><p class="lead tell">자세히 남겨 주실수록 구매를 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span></p>
   <textarea id="body" maxlength="1000" placeholder="핏, 두께감, 색감, 촉감은 어땠나요?" aria-label="후기 글"></textarea>
   <div class="cnt"><span id="cntMsg">예쁜 후기는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
@@ -185,7 +186,7 @@ body.gift .meter,body.gift #rule{display:none!important}
 적립금을 넣어 드릴게요.
 
 정성스럽게 후기 남겨 주셔서
-진심으로 감사해요.</p></div></section>
+진심으로 감사해요.</p><p class="closehint">이제 이 창을 닫으셔도 돼요.</p></div></section>
  <section class="scr" data-s="9"><div class="center"><h1 id="mh"></h1><p class="lead" id="mp"></p></div></section>
 </div>
 <div class="bar" id="bar"><div><p id="err" role="alert"></p><button class="go" id="go"><span class="t"><span id="goT">후기 쓰고 적립금 받기</span><span class="ar" id="goAr">→</span></span><span class="spin"></span></button><button class="go ghost" id="skip" hidden>사진 없이 넘어가기</button></div></div>
