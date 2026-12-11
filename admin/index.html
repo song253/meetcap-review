@@ -357,7 +357,7 @@ function card(r) {
 // ── 후기 요청(2026-12-12 v2): ALPS 배달완료 주문 중 후기 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
 const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '후기 씀', claim: '취소·반품·교환', notyet: 'ALPS 배달 전' };
 const RQK = (st) => st === 'opened' ? 'sent' : st;
-const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '후기 씀', ''], ['notyet', 'ALPS 배달 전', '아직 안 받음'], ['claim', '취소·반품·교환', '보내지 않음'], ['all', '전체', '']];
+const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '후기 씀', ''], ['notyet', '배달 전', 'ALPS 기준'], ['claim', '취소·반품', '보내지 않음'], ['all', '전체', '']];
 const RQP = [[0, '오늘'], [7, '7일'], [30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [-1, '전체']];
 const ymdK = (t) => { const d = new Date(new Date(t).getTime() + 9 * 3600000); return d.toISOString().slice(0, 10); };
 const normP = (n) => String(n || '').toLowerCase().replace(/^\s*\[[^\]]*\]\s*/, '').replace(/[^a-z0-9가-힣]/g, '');
