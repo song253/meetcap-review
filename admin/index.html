@@ -325,8 +325,8 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') loginMode('r
 
 /* ── 목록 ── */
 // PC 내부 시스템이 적립금을 넣을 수 있는 상태인지(마지막 확인 25분 안). 꺼져 있으면 고른 금액은 PC가 켜질 때 들어간다(2026-12-12)
-const pcOn = () => !!S.pcSeen && Date.now() - new Date(S.pcSeen).getTime() < 25 * 60000;
-const payWhen = () => pcOn() ? '10분 안에 들어가요' : 'PC를 켜면 들어가요';
+const pcOn = () => !!S.pcSeen && Date.now() - new Date(S.pcSeen).getTime() < 5 * 60000;
+const payWhen = () => pcOn() ? '1~2분 안에 들어가요' : 'PC를 켜면 들어가요';
 const needKind = (r) => !r.gift && !r.kind; // 적립금을 아직 안 정한 리뷰(2026-12-11: 적립금과 공홈 올리기는 따로)
 const isTodo = (r) => !r.test && (r.status === 'review' || needKind(r) || r.err && r.status !== 'posted');
 function shown() {
@@ -349,7 +349,7 @@ function draw() {
     <div class="sum"><div><b>${real.length}</b><span>받은 리뷰</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
   const hiddenTest = S.test ? 0 : S.items.filter((r) => r.test).length;
   const waitPay = S.items.filter((r) => !r.test && !r.gift && ['wear', 'photo', 'none'].includes(r.kind) && !r.paid);
-  const payNote = waitPay.length && ['todo', 'all'].includes(S.tab) ? `<p class="note${pcOn() ? '' : ' warn'}">${pcOn() ? `적립금 ${waitPay.length}건을 PC가 곧 넣어요(10분마다 확인).` : `적립금 ${waitPay.length}건이 PC를 기다려요. 지금 PC 내부 시스템이 꺼져 있거나 잠겨 있어요 — 켜면 자동으로 넣어요.`}</p>` : '';
+  const payNote = waitPay.length && ['todo', 'all'].includes(S.tab) ? `<p class="note${pcOn() ? '' : ' warn'}">${pcOn() ? `적립금 ${waitPay.length}건을 PC가 1~2분 안에 넣어요.` : `적립금 ${waitPay.length}건이 PC를 기다려요. 지금 PC 내부 시스템이 꺼져 있거나 잠겨 있어요 — 켜면 자동으로 넣어요.`}</p>` : '';
   const note = hiddenTest && S.tab === 'todo' ? `<p class="note">시험용 리뷰 ${hiddenTest}개는 숨겨 뒀어요. 오른쪽 위 ⋯ 메뉴에서 볼 수 있어요.</p>` : '';
   $('list').innerHTML = head + payNote + note + (list.length ? list.map((r) => card(r)).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'))
     + (fin.length ? `<div class="fin-sep">방금 끝낸 리뷰 ${fin.length}개</div>` + fin.map((r) => card(r, true)).join('') : '');
@@ -358,7 +358,7 @@ function draw() {
 // 끝낸 리뷰 위에 붙는 한 줄 요약: 적립금이 어떻게 되는지 + 공홈
 function finText(r) {
   const amt = { wear: r.reward?.wear ?? 2000, photo: r.reward?.photo ?? 1000, none: r.reward?.text ?? 300 }[r.kind];
-  const pay = r.gift ? '수동 링크라 적립금 없음' : r.kind === 'nopay' ? '적립금 안 줌' : r.test ? `적립금 ${won(amt)}으로 정함 · 시험용이라 실제로는 안 들어가요` : r.paid ? `적립금 ${won(amt)} 넣었어요` : (pcOn() ? `적립금 ${won(amt)} · 10분 안에 자동으로 들어가요` : `적립금 ${won(amt)} · PC 내부 시스템을 켜면 그때 들어가요`);
+  const pay = r.gift ? '수동 링크라 적립금 없음' : r.kind === 'nopay' ? '적립금 안 줌' : r.test ? `적립금 ${won(amt)}으로 정함 · 시험용이라 실제로는 안 들어가요` : r.paid ? `적립금 ${won(amt)} 넣었어요` : (pcOn() ? `적립금 ${won(amt)} · 1~2분 안에 자동으로 들어가요` : `적립금 ${won(amt)} · PC 내부 시스템을 켜면 그때 들어가요`);
   const post = r.status === 'posted' ? '공홈에 올렸어요' : r.status === 'nopost' ? '공홈에 안 올렸어요' : r.status === 'test' ? '시험용이라 공홈에는 안 올라가요' : '';
   return `<div class="finbar"><i>✓</i><div>처리 끝 · 할 일에서 빠졌어요<small>${esc([pay, post].filter(Boolean).join(' · '))}</small></div></div>`;
 }
@@ -552,7 +552,7 @@ async function act(id, body, ok, was) {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,img[data-view]'); if (!t) return;
   if (t.dataset.tab) { S.tab = t.dataset.tab; draw(); window.scrollTo({ top: 0 }); }
-  else if (t.dataset.kind) { const [id, kind] = t.dataset.kind.split(':'); const r = S.items.find((x) => x.id === id); if (r && r.kind !== kind) { const was = shown().todo.includes(r); r.kind = kind; act(id, { action: 'kind', kind }, kind === 'nopay' ? '적립금은 안 줘요' : r.test ? '적립금을 정했어요 · 시험용이라 실제로는 안 들어가요' : pcOn() ? '적립금을 정했어요 · 10분 안에 들어가요' : '적립금을 정했어요 · 지금 PC가 꺼져 있어서, PC를 켜면 그때 넣어요', was); } }
+  else if (t.dataset.kind) { const [id, kind] = t.dataset.kind.split(':'); const r = S.items.find((x) => x.id === id); if (r && r.kind !== kind) { const was = shown().todo.includes(r); r.kind = kind; act(id, { action: 'kind', kind }, kind === 'nopay' ? '적립금은 안 줘요' : r.test ? '적립금을 정했어요 · 시험용이라 실제로는 안 들어가요' : pcOn() ? '적립금을 정했어요 · 1~2분 안에 들어가요' : '적립금을 정했어요 · 지금 PC가 꺼져 있어서, PC를 켜면 그때 넣어요', was); } }
   else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
   else if (t.dataset.no) openSheet(t.dataset.no);
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
