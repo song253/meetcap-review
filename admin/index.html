@@ -345,7 +345,7 @@ function draw() {
     <div class="sum"><div><b>${real.length}</b><span>받은 리뷰</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
   const hiddenTest = S.test ? 0 : S.items.filter((r) => r.test).length;
   const note = hiddenTest && S.tab === 'todo' ? `<p class="note">시험용 리뷰 ${hiddenTest}개는 숨겨 뒀어요. 오른쪽 위 ⋯ 메뉴에서 볼 수 있어요.</p>` : '';
-  $('list').innerHTML = head + note + (list.length ? list.map(card).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'))
+  $('list').innerHTML = head + note + (list.length ? list.map((r) => card(r)).join('') : (S.tab === 'todo' ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'))
     + (fin.length ? `<div class="fin-sep">방금 끝낸 리뷰 ${fin.length}개</div>` + fin.map((r) => card(r, true)).join('') : '');
   S.justDone = null;
 }
