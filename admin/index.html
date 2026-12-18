@@ -519,7 +519,7 @@ function drawNaver() {
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><small style="flex:1;color:var(--sub)">${NST[x.status]}</small>
         ${busy ? '<small>저장 중<span class="dots"></span></small>' : `${x.status !== 'posted' ? `<button class="gc" data-npost="${x.id}">공홈에 올리기</button>` : ''}${x.status !== 'hidden' ? `<button class="gc ghost" data-nhide="${x.id}">${x.status === 'posted' ? '공홈에서 내리기' : '안 올리기'}</button>` : ''}`}</div></div>`; }).join('') : '<p class="note" style="text-align:left">여기에 해당하는 구매평이 없어요.</p>') : SKEL;
   $('list').innerHTML = `<h1>네이버 구매평</h1><p class="lead">네이버페이로 산 손님이 남긴 구매평이에요. 카페24가 '상품 사용후기' 게시판에 넣어 준 것을 가져와요. <b>공홈에 올리기</b>를 누른 것만 공홈 리뷰창에 '네이버페이 구매평'으로 보여요.</p>
-    <div class="gbox"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn dark" id="nSync" ${N.loading ? 'disabled' : ''}>${N.loading ? '가져오는 중<span class="dots"></span>' : '새 구매평 가져오기'}</button><small style="color:var(--sub)">이미 가져온 건 다시 안 가져오고, 정한 것(올림/안 올림)도 그대로예요.</small></div></div>
+    <div class="gbox"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn dark" id="nSync" style="white-space:nowrap" ${N.loading ? 'disabled' : ''}>${N.loading ? '가져오는 중<span class="dots"></span>' : '새 구매평 가져오기'}</button><small style="color:var(--sub)">이미 가져온 건 다시 안 가져오고, 정한 것(올림/안 올림)도 그대로예요.</small></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${chips}</div>${rows}`;
   if (!N.items && !N.loading) loadNaver();
 }
