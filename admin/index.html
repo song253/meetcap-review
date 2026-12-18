@@ -526,7 +526,8 @@ function drawNaver() {
 async function loadNaver(sync) {
   const N = S.n; N.loading = true; if (S.tab === 'naver') drawNaver();
   try {
-    if (sync) { const r = await api({ action: 'naverSync' }); toast(r.added ? `새 구매평 ${r.added}개를 가져왔어요` : `새 구매평이 없어요 (게시판 글 ${r.seen}개 확인)`); }
+    if (sync === 'auto') { try { const r = await api({ action: 'naverSync' }); if (r.added) toast(`새 네이버 구매평 ${r.added}개가 들어왔어요`); } catch (e) { reportErr('naverAuto', e); } } // 관리자 화면 열 때 조용히 가져옴(실패해도 목록은 보여 줌)
+    else if (sync) { const r = await api({ action: 'naverSync' }); toast(r.added ? `새 구매평 ${r.added}개를 가져왔어요` : `새 구매평이 없어요 (게시판 글 ${r.seen}개 확인)`); }
     N.items = (await api({ action: 'naverList' })).items;
   } catch (e) { toast(e.message); if (!N.items) N.items = []; }
   finally { N.loading = false; if (S.tab === 'naver') drawNaver(); }
@@ -563,6 +564,7 @@ async function load(quiet) {
   try {
     const j = await api({ action: 'list', test: S.test });
     S.items = j.items; S.noPost = j.noPost; S.pcSeen = j.pcSeen || null; S.loaded = true;
+    if (!S.n.auto) { S.n.auto = true; loadNaver('auto').then(() => { try { draw(); } catch {} }); } // 열 때 한 번 새 네이버 구매평 자동 가져오기
     try { draw(); } catch (de) { $('list').innerHTML = `<div class="fail"><b>화면을 그리다 멈췄어요</b>${esc(String(de && de.message || de).slice(0, 160))}<br><button class="btn dark" id="retry">다시 불러오기</button></div>`; reportErr('draw', de); }
     try { localStorage.setItem(CACHE, JSON.stringify({ items: j.items, noPost: j.noPost })); } catch {}
   } catch (e) {
