@@ -175,6 +175,22 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .pfil{display:flex;align-items:center;gap:10px;background:#161616;color:#fff;border-radius:14px;padding:8px 10px 8px 8px;margin:0 0 12px}.pfil img{width:36px;height:36px;border-radius:8px;object-fit:cover}.pfil b{flex:1;font-size:14px}.pfil button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 .upd{display:block;font-size:13px;color:var(--sub);margin-top:2px}
 @media (min-width:1000px){.kpis{grid-template-columns:repeat(6,1fr);margin:4px 0 0}.tool{grid-template-columns:auto 1fr;align-items:center;column-gap:16px;margin:0}.tool .lb{width:auto;margin:0}.rq{padding:12px 18px 12px 14px}.rq .pn{font-size:14px}.kpi:hover:not(.on){border-color:#d9dbdf}.pr:hover,.rq:hover{background:#fafbfc}}
+.rp{margin:12px 0 0;border-top:1px dashed var(--line);padding:12px 0 0}
+.rp .rpv{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+.rp .rpv b{display:block;font-size:13px;margin:0 0 3px}.rp .rpv b small{font-weight:400;color:var(--sub);margin-left:6px}
+.rp .rpv p{margin:0;white-space:pre-wrap}
+.rp textarea{width:100%;min-height:92px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:vertical;box-sizing:border-box}
+.rp textarea:focus{outline:0;border-color:var(--ink)}
+.rp .rpn{font-size:12.5px;color:var(--sub);margin:6px 0 8px}.rp .rpn b{color:var(--ink)}
+.rp .rpb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rp .rpb button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.rp .rpb button.dk{background:var(--ink);border-color:var(--ink);color:#fff}.rp .rpb button.del{color:var(--bad)}
+.rp .rpb button:disabled{opacity:.5}
+.rnrow{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
+.rnrow label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.rnrow div{display:flex;gap:6px}.rnrow input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
+.rnrow button{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;font-weight:600}
+.rnrow p{font-size:12.5px;color:var(--sub);margin:6px 0 0;line-height:1.5}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -246,6 +262,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT">올리지 않는 이유</h2><p>고르면 공홈 리뷰창에서 바로 내려가요.</p><div id="shList"></div><button class="btn ghost" id="shClose" style="width:100%;margin-top:4px">닫기</button></div>
 <div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">메뉴</h2><p id="me"></p>
+  <div class="rnrow"><label for="rnIn">댓글에 보이는 내 이름</label><div><input id="rnIn" maxlength="20" autocomplete="off" placeholder="MEETCAP"><button id="rnSave" type="button">저장</button></div><p>리뷰에 댓글을 달면 공홈에 이 이름으로 보여요. 바꾸면 이미 단 댓글도 새 이름으로 바뀌어요.</p></div>
   <label class="opt" style="display:flex;align-items:center;justify-content:space-between">시험용 리뷰도 보기 <input type="checkbox" id="showTest" style="width:22px;height:22px;accent-color:var(--ink)"></label>
   <button class="opt" id="logout" style="color:var(--bad)">로그아웃</button>
   <button class="btn ghost" id="mnClose" style="width:100%;margin-top:4px">닫기</button></div>
@@ -263,7 +280,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
 const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요', roomy: '넉넉한 편' };
 const ST = { posted: '공홈에 올림', review: '확인 필요', nopost: '안 올림', test: '시험용' };
-const S = { doneNow: new Set(), keep: new Set(), justDone: null, items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, n: { items: null, loading: false, busy: new Set(), f: 'new' }, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false } };
+const S = { doneNow: new Set(), keep: new Set(), justDone: null, items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, n: { items: null, loading: false, busy: new Set(), f: 'new' }, rn: 'MEETCAP', rOpen: new Set(), rBusy: new Set(), rDraft: {}, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false } };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function when(iso) {
@@ -381,6 +398,7 @@ function card(r, fin = false) {
     ${r.gift ? '' : `<div class="kindcap${r.kind ? ' done' : ' need'}">① 적립금 ${r.paid ? '<span>넣었어요 ✓</span>' : r.kind === 'nopay' ? '<span>안 줘요 ✓</span>' : r.kind && r.test ? '<span>시험용이라 실제로는 안 들어가요 ✓</span>' : r.kind ? `<span>${payWhen()} ✓</span>` : '<span>골라 주세요</span>'}</div><div class="kinds" style="grid-template-columns:repeat(${kinds.length},1fr)">${kinds.map(([k, t, w]) => `<button class="kind${r.kind === k ? ' on' : ''}" data-kind="${r.id}:${k}" ${busy || r.paid ? 'disabled' : ''}>${t}<small>${w ? won(w) : '0원'}</small></button>`).join('')}</div>${r.photos.length && !r.kind ? '<p class="khint">착용 사진: 사람이 입은 모습 · 상품 사진: 옷만 찍음 · 관계없음: 상품과 무관한 사진</p>' : ''}`}
     ${r.status !== 'test' ? `<div class="kindcap${r.status === 'review' ? ' need' : ' done'}">${r.gift ? '' : '② '}공홈 ${r.status === 'review' ? '<span>올릴지 정해 주세요</span>' : r.status === 'posted' ? '<span>올렸어요 ✓</span>' : '<span>안 올렸어요 ✓</span>'}</div>` : ''}
     ${act ? `<div class="acts">${act}</div>` : ''}
+    ${r.test ? '' : replyBox(r.id, r.reply, r.status === 'posted')}
   </article>`;
 }
 // ── 리뷰 요청(2026-12-12 v2): ALPS 배달완료 주문 중 리뷰 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
@@ -518,7 +536,7 @@ function drawNaver() {
       <p style="white-space:pre-wrap;margin:8px 0;font-size:15px;line-height:1.55">${esc(x.body || '')}</p>
       ${(x.photos || []).length ? `<div style="display:flex;gap:6px;margin:8px 0">${x.photos.map((u) => `<img data-view src="${esc(u.startsWith('//') ? 'https:' + u : u)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`).join('')}</div>` : ''}
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><small style="flex:1;color:var(--sub)">${NST[x.status]}${x.archived_at ? ' · 보관함' : ''}</small>
-        ${busy ? '<small>저장 중<span class="dots"></span></small>' : `${x.status !== 'posted' ? `<button class="gc" data-npost="${x.id}">공홈에 올리기</button>` : ''}${x.status !== 'hidden' ? `<button class="gc ghost" data-nhide="${x.id}">${x.status === 'posted' ? '공홈에서 내리기' : '안 올리기'}</button>` : ''}${x.archived_at ? `<button class="gc ghost" data-nunarch="${x.id}">보관 풀기</button>` : `<button class="gc ghost" data-narch="${x.id}" title="목록에서만 치워요. 공홈에 올린 건 그대로 보여요">보관</button>`}`}</div></div>`; }).join('') : '<p class="note" style="text-align:left">여기에 해당하는 구매평이 없어요.</p>') : SKEL;
+        ${busy ? '<small>저장 중<span class="dots"></span></small>' : `${x.status !== 'posted' ? `<button class="gc" data-npost="${x.id}">공홈에 올리기</button>` : ''}${x.status !== 'hidden' ? `<button class="gc ghost" data-nhide="${x.id}">${x.status === 'posted' ? '공홈에서 내리기' : '안 올리기'}</button>` : ''}${x.archived_at ? `<button class="gc ghost" data-nunarch="${x.id}">보관 풀기</button>` : `<button class="gc ghost" data-narch="${x.id}" title="목록에서만 치워요. 공홈에 올린 건 그대로 보여요">보관</button>`}`}</div>${replyBox(x.id, x.reply, x.status === 'posted')}</div>`; }).join('') : '<p class="note" style="text-align:left">여기에 해당하는 구매평이 없어요.</p>') : SKEL;
   $('list').innerHTML = `<h1>네이버 구매평</h1><p class="lead">네이버페이로 산 손님이 남긴 구매평이에요. 카페24가 '상품 사용후기' 게시판에 넣어 준 것을 가져와요. <b>공홈에 올리기</b>를 누른 것만 공홈 리뷰창에 '네이버페이 구매평'으로 보여요.</p>
     <div class="gbox"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn dark" id="nSync" style="white-space:nowrap" ${N.loading ? 'disabled' : ''}>${N.loading ? '가져오는 중<span class="dots"></span>' : '새 구매평 가져오기'}</button><small style="color:var(--sub)">이미 가져온 건 다시 안 가져오고, 정한 것(올림/안 올림)도 그대로예요.</small></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${chips}</div>${rows}`;
@@ -529,7 +547,7 @@ async function loadNaver(sync) {
   try {
     if (sync === 'auto') { try { const r = await api({ action: 'naverSync' }); if (r.added) toast(`새 네이버 구매평 ${r.added}개가 들어왔어요`); } catch (e) { reportErr('naverAuto', e); } } // 관리자 화면 열 때 조용히 가져옴(실패해도 목록은 보여 줌)
     else if (sync) { const r = await api({ action: 'naverSync' }); toast(r.added ? `새 구매평 ${r.added}개를 가져왔어요` : `새 구매평이 없어요 (게시판 글 ${r.seen}개 확인)`); }
-    N.items = (await api({ action: 'naverList' })).items;
+    const nj = await api({ action: 'naverList' }); N.items = nj.items; if (nj.replyName) S.rn = nj.replyName;
   } catch (e) { toast(e.message); if (!N.items) N.items = []; }
   finally { N.loading = false; if (S.tab === 'naver') drawNaver(); }
 }
@@ -545,6 +563,7 @@ try { const c = JSON.parse(localStorage.getItem('mc-rv-prod') || 'null'); if (Ar
 document.addEventListener('input', (e) => {
   const id = e.target.id;
   if (reqInput(e.target)) return;
+  if (id.startsWith('rt-')) { S.rDraft[id.slice(3)] = e.target.value; return; }
   if (id === 'gName') S.g.name = e.target.value; else if (id === 'gOpt') S.g.opt = e.target.value;
   else if (id === 'gQ') { S.g.q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gList .gp').forEach((b) => { b.hidden = !!S.g.q && !b.dataset.n.includes(S.g.q); }); }
 });
@@ -564,7 +583,7 @@ async function load(quiet) {
   const b = $('reload'); b.classList.add('spin'); $('bar').classList.add('on');
   try {
     const j = await api({ action: 'list', test: S.test });
-    S.items = j.items; S.noPost = j.noPost; S.pcSeen = j.pcSeen || null; S.loaded = true;
+    S.items = j.items; S.noPost = j.noPost; S.pcSeen = j.pcSeen || null; S.loaded = true; if (j.replyName) { S.rn = j.replyName; drawRn(); }
     if (!S.n.auto) { S.n.auto = true; loadNaver('auto').then(() => { try { draw(); } catch {} }); } // 열 때 한 번 새 네이버 구매평 자동 가져오기
     try { draw(); } catch (de) { $('list').innerHTML = `<div class="fail"><b>화면을 그리다 멈췄어요</b>${esc(String(de && de.message || de).slice(0, 160))}<br><button class="btn dark" id="retry">다시 불러오기</button></div>`; reportErr('draw', de); }
     try { localStorage.setItem(CACHE, JSON.stringify({ items: j.items, noPost: j.noPost })); } catch {}
@@ -600,6 +619,11 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.nf) { S.n.f = t.dataset.nf; drawNaver(); }
   else if (t.dataset.npost) naverAct(t.dataset.npost, 'naverPost', '공홈에 올렸어요');
   else if (t.dataset.nhide) naverAct(t.dataset.nhide, 'naverHide', '공홈에 안 보이게 했어요');
+  else if (t.dataset.ropen) { S.rOpen.add(t.dataset.ropen); redraw(); setTimeout(() => { const a = $('rt-' + t.dataset.ropen); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 0); }
+  else if (t.dataset.rcancel) { S.rOpen.delete(t.dataset.rcancel); delete S.rDraft[t.dataset.rcancel]; redraw(); }
+  else if (t.dataset.rsave) replySave(t.dataset.rsave, ($('rt-' + t.dataset.rsave) || {}).value || '');
+  else if (t.dataset.rdel) { if (confirm('이 댓글을 지울까요? 공홈에서도 바로 사라져요.')) replySave(t.dataset.rdel, ''); }
+  else if (t.dataset.rname) { closeSheet(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); drawRn(); setTimeout(() => $('rnIn').focus(), 50); }
   else if (t.dataset.narch) naverAct(t.dataset.narch, 'naverArchive', '보관함으로 옮겼어요');
   else if (t.dataset.nunarch) naverAct(t.dataset.nunarch, 'naverUnarchive', '보관을 풀었어요');
   else if (t.id === 'gGo') giftGo();
@@ -613,7 +637,43 @@ document.addEventListener('click', (e) => {
 });
 function openSheet(id) { $('sheet').dataset.id = id; $('shList').innerHTML = S.noPost.map((w) => `<button class="opt" data-why="${esc(w)}">${esc(w)}</button>`).join(''); $('dim').classList.add('on'); $('sheet').classList.add('on'); }
 function closeSheet() { $('dim').classList.remove('on'); $('sheet').classList.remove('on'); $('menuSheet').classList.remove('on'); }
-$('menu').onclick = () => { $('dim').classList.add('on'); $('menuSheet').classList.add('on'); };
+$('menu').onclick = () => { drawRn(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); };
+// ── 사장님 댓글(2026-12-19): 리뷰마다 댓글 하나. 공홈엔 메뉴에서 정한 이름으로 보인다 ──
+const redraw = () => { try { S.tab === 'naver' ? drawNaver() : draw(); } catch {} };
+function drawRn() { const i = $('rnIn'); if (i && document.activeElement !== i) i.value = S.rn; }
+function replyBox(id, rp, live) {
+  const busy = S.rBusy.has(id), open = S.rOpen.has(id);
+  const nm = `<b>${esc(S.rn)}</b>`;
+  const where = live ? `공홈에 ${nm} 이름으로 보여요` : `이 리뷰를 공홈에 올리면 ${nm} 이름으로 함께 보여요`;
+  if (open) {
+    const v = S.rDraft[id] ?? (rp ? rp.body : '');
+    return `<div class="rp"><textarea id="rt-${id}" maxlength="1000" placeholder="손님께 남길 댓글을 써 주세요">${esc(v)}</textarea>
+      <p class="rpn">${where} · <button class="link" type="button" data-rname="1" style="display:inline;margin:0;padding:0;font-size:12.5px">이름 바꾸기</button></p>
+      <div class="rpb"><button class="dk" data-rsave="${id}" ${busy ? 'disabled' : ''}>${busy ? '저장 중…' : '댓글 저장'}</button><button data-rcancel="${id}" ${busy ? 'disabled' : ''}>취소</button></div></div>`;
+  }
+  if (rp) return `<div class="rp"><div class="rpv"><b>↳ ${esc(S.rn)}<small>${esc(when(rp.at))}</small></b><p>${esc(rp.body)}</p></div>
+      <p class="rpn" style="margin:6px 0 0">${where}</p>
+      <div class="rpb"><button data-ropen="${id}" ${busy ? 'disabled' : ''}>댓글 고치기</button><button class="del" data-rdel="${id}" ${busy ? 'disabled' : ''}>지우기</button></div></div>`;
+  return `<div class="rp"><div class="rpb" style="margin:0"><button data-ropen="${id}">댓글 달기</button></div></div>`;
+}
+async function replySave(id, body) {
+  body = body.trim(); if ([...body].length > 1000) return toast('댓글은 1000자까지 쓸 수 있어요');
+  S.rBusy.add(id); redraw();
+  try {
+    const j = await api({ action: 'reply', id, body });
+    for (const x of [...S.items, ...(S.n.items || [])]) if (x.id === id) x.reply = j.reply;
+    S.rOpen.delete(id); delete S.rDraft[id];
+    toast(j.reply ? '댓글을 저장했어요' : '댓글을 지웠어요');
+  } catch (e) { toast(e.message); }
+  finally { S.rBusy.delete(id); redraw(); }
+}
+$('rnSave').onclick = async () => {
+  const v = $('rnIn').value.trim();
+  if (!v) { toast('이름을 써 주세요'); return $('rnIn').focus(); }
+  $('rnSave').disabled = true;
+  try { const j = await api({ action: 'replyName', name: v }); S.rn = j.name; $('rnIn').value = j.name; toast(`이제 댓글이 '${j.name}' 이름으로 보여요`); redraw(); }
+  catch (e) { toast(e.message); } finally { $('rnSave').disabled = false; }
+};
 $('mnClose').onclick = closeSheet;
 $('dim').onclick = closeSheet; $('shClose').onclick = closeSheet;
 $('view').onclick = () => $('view').classList.remove('on');
