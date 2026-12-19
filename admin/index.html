@@ -339,7 +339,7 @@ $('lgForm').onsubmit = async (e) => {
   } catch (err) { $('lgMsg').textContent = err.message; $('lgMsg').className = 'msg bad'; }
   finally { go.disabled = false; if (go.querySelector('.dots')) go.textContent = label; }
 };
-$('logout').onclick = async () => { closeSheet(); await sb.auth.signOut(); localStorage.removeItem(CACHE); S.items = []; S.loaded = false; loginMode('login'); };
+$('logout').onclick = async () => { closeSheet(); await sb.auth.signOut(); localStorage.removeItem(CACHE); localStorage.removeItem(CACHE + '-n'); S.n.items = null; S.items = []; S.loaded = false; loginMode('login'); };
 sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') loginMode('reset'); });
 
 /* ── 목록 ── */
@@ -355,6 +355,7 @@ function shown() {
   return { todo, todoDone: all.filter((r) => S.doneNow.has(r.id) && !todo.includes(r)), posted: all.filter((r) => r.status === 'posted'), review: all.filter((r) => r.status === 'review'), nopost: all.filter((r) => r.status === 'nopost'), all, arch };
 }
 function draw() {
+  if (S.n.items) try { localStorage.setItem(CACHE + '-n', JSON.stringify(S.n.items)); } catch {} // 네이버 구매평도 기억해 두고 다음에 열 때 바로 센다(2026-12-19)
   const g = shown();
   const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['arch', '보관함'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['gift', '링크 수동 생성']];
   const nPosted = (S.n.items || []).filter((x) => x.status === 'posted');
@@ -369,7 +370,7 @@ function draw() {
   const fin = S.tab === 'todo' ? g.todoDone : [];
   const real = S.items.filter((r) => !r.test);
   const head = S.tab === 'todo' ? `<h1>${g.todo.length ? `확인할 리뷰가 ${g.todo.length}개 있어요` : '지금은 할 일이 없어요'}</h1><p class="lead">${g.todo.length ? '리뷰마다 <b>① 적립금</b>과 <b>② 공홈</b> 두 가지를 정하면 할 일에서 빠져요.' : '새 리뷰가 오면 메일로 알려 드려요. 확인한 리뷰만 공홈에 올라가요.'}</p>
-    <div class="sum"><div><b>${real.length}</b><span>받은 리뷰</span></div><div><b>${real.filter((r) => r.status === 'posted').length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
+    <div class="sum"><div><b>${real.length}</b><span>받은 리뷰</span></div><div><b>${real.filter((r) => r.status === 'posted').length + nPosted.length}</b><span>공홈에 올림</span></div><div class="${g.todo.length ? 'hot' : ''}"><b>${g.todo.length}</b><span>할 일</span></div></div>` : '';
   const hiddenTest = S.test ? 0 : S.items.filter((r) => r.test).length;
   const waitPay = S.items.filter((r) => !r.test && !r.gift && ['wear', 'photo', 'none'].includes(r.kind) && !r.paid);
   const payNote = waitPay.length && ['todo', 'all'].includes(S.tab) ? `<p class="note${pcOn() ? '' : ' warn'}">${pcOn() ? `적립금 ${waitPay.length}건을 PC가 1~2분 안에 넣어요.` : `적립금 ${waitPay.length}건이 PC를 기다려요. 지금 PC 내부 시스템이 꺼져 있거나 잠겨 있어요 — 켜면 자동으로 넣어요.`}</p>` : '';
@@ -704,6 +705,7 @@ async function enter() {
   sb.auth.getSession().then(({ data }) => { $('me').textContent = data.session ? '로그인 계정: ' + data.session.user.email : ''; });
   // 지난번에 본 목록을 먼저 보여 주고, 새 목록으로 바꾼다
   let c = null; try { c = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch {}
+  try { const n = JSON.parse(localStorage.getItem(CACHE + '-n') || 'null'); if (Array.isArray(n)) S.n.items = n; } catch {}
   if (c && c.items) { S.items = c.items; S.noPost = c.noPost || []; S.loaded = true; draw(); }
   else $('list').innerHTML = SKEL.repeat(3);
   const slow = setTimeout(() => { if (!S.loaded) $('list').innerHTML = `<div class="fail"><b>불러오는 데 오래 걸려요</b>인터넷이 느리거나 서버가 깨어나는 중이에요.<br><button class="btn dark" id="retry">다시 불러오기</button></div>`; }, 25000);
