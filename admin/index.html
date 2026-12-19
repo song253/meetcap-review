@@ -187,6 +187,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .rp .rpb button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
 .rp .rpb button.dk{background:var(--ink);border-color:var(--ink);color:#fff}.rp .rpb button.del{color:var(--bad)}
 .rp .rpb button:disabled{opacity:.5}
+.rarch{display:flex;justify-content:flex-end;margin:10px 0 -4px}.rarch button{border:0;background:none;color:var(--sub);font:inherit;font-size:12.5px;padding:8px 2px;text-decoration:underline;text-underline-offset:3px}.rarch button:disabled{opacity:.5}
 .rnrow{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 .rnrow label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
 .rnrow div{display:flex;gap:6px}.rnrow input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
@@ -348,13 +349,14 @@ const payWhen = () => pcOn() ? '1~2분 안에 들어가요' : 'PC를 켜면 들�
 const needKind = (r) => !r.gift && !r.kind; // 적립금을 아직 안 정한 리뷰(2026-12-11: 적립금과 공홈 올리기는 따로)
 const isTodo = (r) => !r.test && (r.status === 'review' || needKind(r) || r.err && r.status !== 'posted');
 function shown() {
-  const all = S.items.filter((r) => S.test || !r.test);
+  const arch = S.items.filter((r) => r.archived && (S.test || !r.test));
+  const all = S.items.filter((r) => !r.archived && (S.test || !r.test)); // 보관한 리뷰는 '보관함' 탭에만(2026-12-19)
   const todo = all.filter((r) => S.keep.has(r.id) || isTodo(r) || (S.test && r.test && needKind(r))); // keep: 저장하는 동안은 제자리에
-  return { todo, todoDone: all.filter((r) => S.doneNow.has(r.id) && !todo.includes(r)), posted: all.filter((r) => r.status === 'posted'), review: all.filter((r) => r.status === 'review'), nopost: all.filter((r) => r.status === 'nopost'), all };
+  return { todo, todoDone: all.filter((r) => S.doneNow.has(r.id) && !todo.includes(r)), posted: all.filter((r) => r.status === 'posted'), review: all.filter((r) => r.status === 'review'), nopost: all.filter((r) => r.status === 'nopost'), all, arch };
 }
 function draw() {
   const g = shown();
-  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['gift', '링크 수동 생성']];
+  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['arch', '보관함'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['gift', '링크 수동 생성']];
   const nPosted = (S.n.items || []).filter((x) => x.status === 'posted');
   const cntOf = (k) => k === 'posted' ? g.posted.length + nPosted.length : g[k].length;
   $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new' && !x.archived_at) ? `<em>${S.n.items.filter((x) => x.status === 'new' && !x.archived_at).length}</em>` : '') : `<em>${cntOf(k)}</em>`}</button>`).join('');
@@ -373,7 +375,7 @@ function draw() {
   const payNote = waitPay.length && ['todo', 'all'].includes(S.tab) ? `<p class="note${pcOn() ? '' : ' warn'}">${pcOn() ? `적립금 ${waitPay.length}건을 PC가 1~2분 안에 넣어요.` : `적립금 ${waitPay.length}건이 PC를 기다려요. 지금 PC 내부 시스템이 꺼져 있거나 잠겨 있어요 — 켜면 자동으로 넣어요.`}</p>` : '';
   const note = hiddenTest && S.tab === 'todo' ? `<p class="note">시험용 리뷰 ${hiddenTest}개는 숨겨 뒀어요. 오른쪽 위 ⋯ 메뉴에서 볼 수 있어요.</p>` : '';
   const nList = S.tab === 'posted' ? nPosted : []; // 공홈에 올린 네이버 구매평도 여기서 함께 본다(2026-12-19)
-  $('list').innerHTML = head + payNote + note + (list.length ? list.map((r) => card(r)).join('') : (S.tab === 'todo' || nList.length ? '' : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'))
+  $('list').innerHTML = head + payNote + note + (list.length ? list.map((r) => card(r)).join('') : (S.tab === 'todo' || nList.length ? '' : S.tab === 'posted' && !S.n.items ? SKEL : '<div class="empty"><b>아직 없어요</b>여기에 해당하는 리뷰가 없어요.</div>'))
     + (nList.length ? `<div class="fin-sep" style="grid-column:1/-1">네이버 구매평 ${nList.length}개</div><div style="display:contents">` + nList.map(nCard).join('') + '</div>' : '')
     + (fin.length ? `<div class="fin-sep">방금 끝낸 리뷰 ${fin.length}개</div>` + fin.map((r) => card(r, true)).join('') : '');
   S.justDone = null;
@@ -404,6 +406,7 @@ function card(r, fin = false) {
     ${r.status !== 'test' ? `<div class="kindcap${r.status === 'review' ? ' need' : ' done'}">${r.gift ? '' : '② '}공홈 ${r.status === 'review' ? '<span>올릴지 정해 주세요</span>' : r.status === 'posted' ? '<span>올렸어요 ✓</span>' : '<span>안 올렸어요 ✓</span>'}</div>` : ''}
     ${act ? `<div class="acts">${act}</div>` : ''}
     ${r.test ? '' : replyBox(r.id, r.reply, r.status === 'posted')}
+    ${fin ? '' : `<div class="rarch"><button type="button" data-rarch="${r.id}" ${busy ? 'disabled' : ''}>${r.archived ? '보관 풀기' : '보관하기 · 목록에서 치우기'}</button></div>`}
   </article>`;
 }
 // ── 리뷰 요청(2026-12-12 v2): ALPS 배달완료 주문 중 리뷰 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
@@ -552,7 +555,7 @@ function nCard(x) { const N = S.n, day = nDay; const busy = N.busy.has(x.id); re
 async function loadNaver(sync) {
   const N = S.n; N.loading = true; if (S.tab === 'naver') drawNaver();
   try {
-    if (sync === 'auto') { try { const r = await api({ action: 'naverSync' }); if (r.added) toast(`새 네이버 구매평 ${r.added}개가 들어왔어요`); } catch (e) { reportErr('naverAuto', e); } } // 관리자 화면 열 때 조용히 가져옴(실패해도 목록은 보여 줌)
+    if (sync === 'auto') { try { const nj0 = await api({ action: 'naverList' }); N.items = nj0.items; if (nj0.replyName) S.rn = nj0.replyName; redraw(); } catch {} try { const r = await api({ action: 'naverSync' }); if (r.added) toast(`새 네이버 구매평 ${r.added}개가 들어왔어요`); } catch (e) { reportErr('naverAuto', e); } } // 관리자 화면 열 때 조용히 가져옴(실패해도 목록은 보여 줌)
     else if (sync) { const r = await api({ action: 'naverSync' }); toast(r.added ? `새 구매평 ${r.added}개를 가져왔어요` : `새 구매평이 없어요 (게시판 글 ${r.seen}개 확인)`); }
     const nj = await api({ action: 'naverList' }); N.items = nj.items; if (nj.replyName) S.rn = nj.replyName;
   } catch (e) { toast(e.message); if (!N.items) N.items = []; }
@@ -631,6 +634,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.rsave) replySave(t.dataset.rsave, ($('rt-' + t.dataset.rsave) || {}).value || '');
   else if (t.dataset.rdel) { if (confirm('이 댓글을 지울까요? 공홈에서도 바로 사라져요.')) replySave(t.dataset.rdel, ''); }
   else if (t.dataset.rname) { closeSheet(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); drawRn(); setTimeout(() => $('rnIn').focus(), 50); }
+  else if (t.dataset.rarch) archiveOur(t.dataset.rarch);
   else if (t.dataset.narch) naverAct(t.dataset.narch, 'naverArchive', '보관함으로 옮겼어요');
   else if (t.dataset.nunarch) naverAct(t.dataset.nunarch, 'naverUnarchive', '보관을 풀었어요');
   else if (t.id === 'gGo') giftGo();
@@ -646,6 +650,13 @@ function openSheet(id) { $('sheet').dataset.id = id; $('shList').innerHTML = S.n
 function closeSheet() { $('dim').classList.remove('on'); $('sheet').classList.remove('on'); $('menuSheet').classList.remove('on'); }
 $('menu').onclick = () => { drawRn(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); };
 // ── 사장님 댓글(2026-12-19): 리뷰마다 댓글 하나. 공홈엔 메뉴에서 정한 이름으로 보인다 ──
+async function archiveOur(id) { // 우리 리뷰 보관(2026-12-19): 목록에서만 치움. 공홈·적립금은 그대로
+  const r = S.items.find((x) => x.id === id); if (!r || S.busy.has(id)) return;
+  const on = !r.archived; S.busy.add(id); draw();
+  try { await api({ action: on ? 'archive' : 'unarchive', id }); r.archived = on ? new Date().toISOString() : null; toast(on ? '보관함으로 옮겼어요' : '보관을 풀었어요'); }
+  catch (e) { toast(e.message); }
+  finally { S.busy.delete(id); draw(); }
+}
 const redraw = () => { try { S.tab === 'naver' ? drawNaver() : draw(); } catch {} };
 function drawRn() { const i = $('rnIn'); if (i && document.activeElement !== i) i.value = S.rn; }
 function replyBox(id, rp, live) {
