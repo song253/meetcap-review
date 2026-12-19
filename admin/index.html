@@ -231,6 +231,17 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
   .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
   .login{max-width:420px;margin:64px auto 0;padding:0}
 }
+.sendbox{background:#fff;border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);display:grid;gap:10px}
+.sendbox h3{margin:0;font-size:15px}.sendbox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px}
+.sendbox select{height:36px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-size:14px;background:#fff}
+.sendbox small{color:var(--sub);font-size:12.5px;line-height:1.5}
+.qbtn{height:38px;border:0;border-radius:10px;padding:0 16px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.qbtn:disabled{opacity:.5}
+.qall{border:1.5px solid var(--line);background:#fff;border-radius:10px;height:38px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rq .ck{flex:none;width:24px;height:24px;border:2px solid #c9ccd1;border-radius:7px;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1}
+.rq .ck.on{background:var(--ink);border-color:var(--ink)}.rq .ck0{flex:none;width:24px}
+.selbar{position:sticky;bottom:12px;z-index:5;margin:12px 0 0;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.selbar span{flex:1;font-size:14px;line-height:1.4}.selbar button{border:0;border-radius:10px;height:38px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.selbar .x{background:transparent;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:0 6px}.selbar .go{background:#fff;color:var(--ink)}.selbar .go:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -285,7 +296,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const won = (n) => Number(n).toLocaleString('ko-KR') + '원';
 const FIT = { small: '작아요', bitsmall: '조금 작아요', fit: '딱 맞아요', bitbig: '조금 커요', big: '커요', roomy: '넉넉한 편' };
 const ST = { posted: '공홈에 올림', review: '확인 필요', nopost: '안 올림', test: '시험용' };
-const S = { doneNow: new Set(), keep: new Set(), justDone: null, items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, n: { items: null, loading: false, busy: new Set(), f: 'new' }, rn: 'MEETCAP', rOpen: new Set(), rBusy: new Set(), rDraft: {}, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false } };
+const S = { doneNow: new Set(), keep: new Set(), justDone: null, items: [], noPost: [], tab: 'todo', test: false, busy: new Set(), mode: 'login', g: { products: null, list: null, pick: null, q: '', name: '', opt: '', made: null, busy: false }, n: { items: null, loading: false, busy: new Set(), f: 'new' }, rn: 'MEETCAP', rOpen: new Set(), rBusy: new Set(), rDraft: {}, q: { items: null, updated: null, preset: 30, from: '', to: '', f: 'unsent', search: '', prod: '', sort: 'new', view: 'order', loading: false, sel: new Set(), st: null, busy: '' } };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function when(iso) {
@@ -297,19 +308,19 @@ function when(iso) {
 function reportErr(where, e) { try { console.error(where, e); const m = String(e && (e.stack || e.message) || e).slice(0, 300); localStorage.setItem('mc-rv-err', new Date().toISOString() + ' ' + where + ' ' + m); } catch {} }
 window.addEventListener('error', (e) => { reportErr('error', e.error || e.message); toast('오류: ' + String(e.message).slice(0, 80)); });
 window.addEventListener('unhandledrejection', (e) => { reportErr('promise', e.reason); toast('오류: ' + String(e.reason && e.reason.message || e.reason).slice(0, 80)); });
-async function api(body, fn) {
+async function api(body, fn, to) {
   const { data } = await sb.auth.getSession();
   if (!data.session) throw Object.assign(new Error('다시 로그인해 주세요'), { status: 401 });
   // 폰 통신에서 응답이 중간에 끊겨 빈 내용이 오는 일이 있어, 내용이 온전할 때까지 3번까지 다시 받는다
   let r, j, txt = '';
   for (let n = 0; n < 3; n++) {
     try {
-      r = await fetch(URL_ + '/functions/v1/' + (fn || 'review-admin'), { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+      r = await fetch(URL_ + '/functions/v1/' + (fn || 'review-admin'), { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(to || 20000) : undefined });
       txt = await r.text();
       j = JSON.parse(txt);
       if (r.ok && body.action === 'list' && !Array.isArray(j.items)) throw new Error('목록이 비어 왔어요');
       break;
-    } catch (e) { j = null; reportErr('api ' + body.action + ' ' + n + ' len=' + txt.length + ' st=' + (r && r.status), e); if (n < 2) await new Promise((x) => setTimeout(x, 800)); }
+    } catch (e) { j = null; reportErr('api ' + body.action + ' ' + n + ' len=' + txt.length + ' st=' + (r && r.status), e); if (body.action === 'pick') break; if (n < 2) await new Promise((x) => setTimeout(x, 800)); }
   }
   if (!j) { let d = ''; try { d = (localStorage.getItem('mc-rv-err') || '').slice(25, 140); } catch {} throw new Error('연결이 불안정해요. 다시 불러오기를 눌러 주세요' + (d ? ' (' + d + ')' : '')); }
   if (!r.ok) throw Object.assign(new Error(j.message || '잠시 후 다시 눌러 주세요'), { status: r.status });
@@ -451,14 +462,15 @@ function reqRow(x) {
   const ago = Math.max(0, Math.floor((Date.now() - new Date(x.at).getTime()) / 86400000));
   const md = (t) => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()}`; };
   const when = x.status === 'notyet' ? `ALPS ${({ moving: '이동 중', registered: '집하 전', cancelled: '집하취소', none: '운송장 못 찾음' })[x.alps] || '확인 필요'} · 카페24 배송 ${md(x.at)}` : `배달완료 ${md(x.at)} · ${ago ? ago + '일 지남' : '오늘'}`;
-  return `<div class="rq k-${k}">${img ? `<div class="im"><img src="${esc(img)}" alt="" loading="lazy">${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>` : `<div class="im"><i></i>${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>`}
+  const ck = x.status === 'unsent' ? `<button class="ck${S.q.sel.has(x.order) ? ' on' : ''}" data-rqck="${esc(x.order)}" aria-label="고르기">${S.q.sel.has(x.order) ? '✓' : ''}</button>` : '<span class="ck0"></span>';
+  return `<div class="rq k-${k}">${ck}${img ? `<div class="im"><img src="${esc(img)}" alt="" loading="lazy">${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>` : `<div class="im"><i></i>${it.length > 1 ? `<em>+${it.length - 1}</em>` : ''}</div>`}
     <div class="tx"><b>${esc(x.name || '고객')}<span class="ord">${esc(x.order)}</span>${x.buyer === 'naver' ? '<span class="tag">네이버페이</span>' : x.buyer === 'guest' ? '<span class="tag">비회원</span>' : ''}</b>
     <span class="pn">${esc(it.map((i) => i.name + (i.option ? ' · ' + sz(i.option) : '')).join('  /  ') || '상품')}</span>
     <small>${when}${x.sentAt ? ' · 요청 ' + md(x.sentAt) : ''}${x.ordered ? ' · 주문 ' + md(x.ordered) : ''}</small></div>
     <span class="pill">${RQ[x.status]}</span></div>`;
 }
 function drawReq() {
-  const Q = S.q; if (!Q.items && !Q.loading) loadReq(); if (!S.g.products && !S.g.loadingP) loadProducts();
+  const Q = S.q; if (!Q.items && !Q.loading) loadReq(); if (!Q.st && !Q.stLoading) { Q.stLoading = true; loadSt(); } if (!S.g.products && !S.g.loadingP) loadProducts();
   const D = reqData();
   const sentN = D.cnt('sent') + D.cnt('written'); const rate = sentN ? Math.round(D.cnt('written') / sentN * 100) : null;
   const kpis = RQF.map(([k, t, sub]) => `<button class="kpi k-${k}${Q.f === k ? ' on' : ''}" data-rqf="${k}"><span>${t}</span><b>${D.cnt(k)}</b><small>${k === 'written' ? (rate === null ? '보낸 것 중 비율' : `작성률 ${rate}%`) : sub || '&nbsp;'}</small></button>`).join('');
@@ -471,7 +483,8 @@ function drawReq() {
       <select id="rqProd"><option value="">상품 전체 (${plist.length}개)</option>${plist.map((p) => `<option value="${esc(p.name)}"${Q.prod === p.name ? ' selected' : ''}>${esc(p.name)} · ${p.n}</option>`).join('')}</select></div>
     <span class="lb">보기</span><div class="row"><span class="vt"><button data-rqv="order" class="${Q.view === 'order' ? 'on' : ''}">주문별</button><button data-rqv="prod" class="${Q.view === 'prod' ? 'on' : ''}">상품별</button></span>
       ${Q.view === 'order' ? `<select id="rqSort" style="flex:none;min-width:150px">${[['new', '배달일 최신순'], ['old', '배달일 오래된순'], ['ordered', '주문일 최신순'], ['prod', '상품 이름순']].map(([k, t]) => `<option value="${k}"${Q.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
-      <button class="csv" id="rqCsv">엑셀(CSV)로 받기</button></div></div>`;
+      <button class="csv" id="rqCsv">엑셀(CSV)로 받기</button></div>
+    <span class="lb">새로</span><div class="row"><button class="qbtn" id="rqRefresh"${Q.busy ? ' disabled' : ''}>${Q.busy === 'refresh' ? '카페24·택배 읽는 중…' : '조회'}</button>${Q.view === 'order' && D.list.some((x) => x.status === 'unsent') ? `<button class="qall" id="rqAll">미발송 모두 고르기 (${D.list.filter((x) => x.status === 'unsent').length})</button>` : ''}</div></div>`;
   let body = '';
   if (!Q.items) body = '<div class="empty">불러오는 중<span class="dots"></span></div>';
   else if (Q.view === 'prod') {
@@ -485,9 +498,50 @@ function drawReq() {
   } else body = `<div class="rqs">${D.list.map(reqRow).join('')}</div>`;
   const pf = Q.prod ? `<div class="pfil">${prodImg(Q.prod) ? `<img src="${esc(prodImg(Q.prod))}" alt="">` : ''}<b>${esc(Q.prod)}</b><button data-rqclear="1">상품 필터 해제 ✕</button></div>` : '';
   const ae = document.activeElement; const keep = ae && ae.id === 'rqQ' ? ae.selectionStart : null;
-  $('list').innerHTML = `<h1>리뷰 요청</h1><p class="lead">ALPS에서 배달완료된 주문에 리뷰 요청을 보냈는지 봐요.${Q.updated ? `<span class="upd">${when(Q.updated)} 기준 · PC 프로그램이 매일 카페24·ALPS에서 읽어 와요</span>` : ''}</p>
-    <div class="kpis">${kpis}</div>${tool}<div>${pf}${body}</div>`;
+  $('list').innerHTML = `<h1>리뷰 요청</h1><p class="lead">ALPS에서 배달완료된 주문에 리뷰 요청을 보냈는지 봐요.${Q.updated ? `<span class="upd">${when(Q.updated)} 기준 · 서버가 08~20시 2시간마다 카페24·롯데택배에서 읽어 와요. 지금 바로 새로 보려면 '조회'</span>` : ''}</p>
+    ${sendBox()}<div class="kpis">${kpis}</div>${tool}<div>${pf}${body}</div>${selBar()}`;
   if (keep !== null) { const el = $('rqQ'); el.focus(); el.setSelectionRange(keep, keep); }
+}
+const MODE = [['off', '꺼짐'], ['manual', '고른 것만 보내기'], ['auto', '자동 보내기']];
+function sendBox() {
+  const st = S.q.st; if (!st) return '<div class="sendbox"><h3>발송 설정</h3><small>불러오는 중…</small></div>';
+  const d = st.delay || 3, m = st.mode === 'owner' ? 'off' : st.mode;
+  return `<div class="sendbox"><h3>발송 설정</h3>
+    <div class="row">${MODE.map(([k, t]) => `<button class="chip${m === k ? ' on' : ''}" data-rqmode="${k}">${t}</button>`).join('')}</div>
+    <div class="row">자동은 배송완료 뒤 <select id="rqDelay">${Array.from({ length: 13 }, (_, i) => i + 1).map((n) => `<option value="${n}"${n === d ? ' selected' : ''}>${n}일째</option>`).join('')}</select> 부터 14일째까지 · 매일 19:35쯤</div>
+    <small>${m === 'off' ? '지금은 아무에게도 안 가요.' : m === 'manual' ? '아래에서 고른 주문에만 가요. 자동으로는 안 가요.' : `매일 정해진 시각에 조건 맞는 주문에 알아서 가요(한 번에 30건). 지금 자동 대상 ${(st.due || []).length}건.`} 고른 것 보내기는 '고른 것만'이나 '자동'일 때 돼요. 기간 상관없이 예전 주문도 보낼 수 있어요. 08:00~20:50에만 가요.</small></div>`;
+}
+function selBar() {
+  const n = S.q.sel.size; if (!n) return '';
+  return `<div class="selbar"><span><b>${n}건</b> 골랐어요 · 약 ${(n * 53).toLocaleString()}원</span><button class="x" id="rqClr">해제</button><button class="go" id="rqSend"${S.q.busy ? ' disabled' : ''}>${S.q.busy === 'send' ? '보내는 중…' : '보내기'}</button></div>`;
+}
+async function loadSt() { try { S.q.st = await api({ action: 'state' }, 'review-sync'); } catch (e) { S.q.st = { mode: '?', delay: 3 }; toast(e.message); } if (S.tab === 'req') drawReq(); }
+async function setSend(patch, msg) {
+  try { const j = await api({ action: 'settings', ...patch }, 'review-sync'); S.q.st.mode = j.mode; S.q.st.delay = j.delay; toast(msg); loadSt(); } catch (e) { toast(e.message); }
+  drawReq();
+}
+async function reqRefresh() {
+  const Q = S.q; Q.busy = 'refresh'; drawReq();
+  try { const j = await api({ action: 'refresh' }, 'review-sync', 140000); toast(`새로 읽었어요 · 주문 ${j.orders}건, 택배 조회 ${j.lookups}건${j.left ? ` (남은 ${j.left}건은 다음에)` : ''}`); } catch (e) { toast(e.message); }
+  Q.busy = ''; await loadReq(); loadSt();
+}
+async function reqSend() {
+  const Q = S.q, st = Q.st || {}, list = [...Q.sel];
+  if (!list.length || Q.busy) return;
+  if (st.mode !== 'manual' && st.mode !== 'auto') { toast("발송이 꺼져 있어요. 위 발송 설정에서 '고른 것만 보내기'를 눌러 주세요"); return; }
+  if (!confirm(`${list.length}건에 리뷰 요청을 보낼까요?\n\n카카오 브랜드 메시지 1건 53원 · 약 ${(list.length * 53).toLocaleString()}원\n(안 되면 알림톡이나 문자로 가요)\n\n이미 보냈거나 취소·반품된 주문은 알아서 빼요.`)) return;
+  Q.busy = 'send'; drawReq();
+  const res = [];
+  for (let i = 0; i < list.length; i += 5) {
+    toast(`보내는 중 ${Math.min(i + 5, list.length)}/${list.length}`);
+    try { res.push(...(await api({ action: 'pick', orders: list.slice(i, i + 5) }, 'review-sync', 90000)).items); }
+    catch (e) { res.push(...list.slice(i, i + 5).map((o) => ({ order: o, failed: e.message }))); if (/꺼져|08:00|열쇠/.test(e.message)) break; }
+  }
+  const ok = res.filter((r) => r.status && r.status !== 'failed').length, skip = res.filter((r) => r.skipped), fail = res.filter((r) => r.failed || r.status === 'failed');
+  for (const r of res) Q.sel.delete(r.order);
+  Q.busy = '';
+  alert(`보냈어요 ${ok}건${skip.length ? `\n건너뜀 ${skip.length}건: ${[...new Set(skip.map((r) => r.skipped))].join(', ')}` : ''}${fail.length ? `\n못 보냄 ${fail.length}건: ${[...new Set(fail.map((r) => r.failed || '실패'))].join(', ')}` : ''}`);
+  await loadReq(); loadSt();
 }
 function reqClick(t) {
   const Q = S.q, d = t.dataset;
@@ -497,6 +551,16 @@ function reqClick(t) {
   else if (d.rqpr) { Q.prod = d.rqpr; Q.view = 'order'; }
   else if (d.rqclear) Q.prod = '';
   else if (t.id === 'rqCsv') { reqCsv(); return true; }
+  else if (t.id === 'rqRefresh') { if (!Q.busy) reqRefresh(); return true; }
+  else if (t.id === 'rqSend') { reqSend(); return true; }
+  else if (t.id === 'rqClr') Q.sel.clear();
+  else if (t.id === 'rqAll') { for (const x of reqData().list) if (x.status === 'unsent') Q.sel.add(x.order); }
+  else if (d.rqck) { if (Q.sel.has(d.rqck)) Q.sel.delete(d.rqck); else Q.sel.add(d.rqck); }
+  else if (d.rqmode) {
+    const st = Q.st; if (!st || st.mode === d.rqmode) return true;
+    if (d.rqmode === 'auto' && !confirm(`자동 보내기를 켤까요?\n\n매일 정해진 시각에 배송완료 뒤 ${st.delay}~14일째 주문에 알아서 가요.\n지금 대상 ${(st.due || []).length}건 · 약 ${((st.due || []).length * 53).toLocaleString()}원 (한 번에 30건)`)) return true;
+    setSend({ mode: d.rqmode }, d.rqmode === 'off' ? '발송을 껐어요' : d.rqmode === 'manual' ? '이제 고른 주문만 보낼 수 있어요' : '자동 보내기를 켰어요'); return true;
+  }
   else return false;
   drawReq(); return true;
 }
@@ -506,6 +570,7 @@ function reqInput(el) {
   if (el.id === 'rqFrom' || el.id === 'rqTo') { const [f, t] = reqRange(); Q.from = el.id === 'rqFrom' ? el.value : (f === '2000-01-01' ? '' : f); Q.to = el.id === 'rqTo' ? el.value : t; Q.preset = null; drawReq(); return true; }
   if (el.id === 'rqProd') { Q.prod = el.value; drawReq(); return true; }
   if (el.id === 'rqSort') { Q.sort = el.value; drawReq(); return true; }
+  if (el.id === 'rqDelay') { setSend({ delay: Number(el.value) }, `이제 배송완료 뒤 ${el.value}일째부터 보내요`); return true; }
   return false;
 }
 function reqCsv() {
