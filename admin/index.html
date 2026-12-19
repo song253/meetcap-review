@@ -193,6 +193,8 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .rnrow div{display:flex;gap:6px}.rnrow input{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 .rnrow button{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;font-weight:600}
 .rnrow p{font-size:12.5px;color:var(--sub);margin:6px 0 0;line-height:1.5}
+#menuSheet{max-height:90vh;overflow-y:auto}
+.vtab{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:13px}.vtab th,.vtab td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.vtab th:first-child,.vtab td:first-child{text-align:left;color:var(--sub);font-weight:500}.vtab thead th{border-top:0;font-weight:700;color:var(--ink)}
 .giftnote{font-size:13px;color:#6a43c7;background:#f6f2ff;border-radius:10px;padding:8px 10px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -265,6 +267,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><h2 id="shT">올리지 않는 이유</h2><p>고르면 공홈 리뷰창에서 바로 내려가요.</p><div id="shList"></div><button class="btn ghost" id="shClose" style="width:100%;margin-top:4px">닫기</button></div>
 <div class="sheet" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="mnT"><h2 id="mnT">메뉴</h2><p id="me"></p>
   <div class="rnrow"><label for="rnIn">댓글에 보이는 내 이름</label><div><input id="rnIn" maxlength="20" autocomplete="off" placeholder="MEETCAP"><button id="rnSave" type="button">저장</button></div><p>리뷰에 댓글을 달면 공홈에 이 이름으로 보여요. 바꾸면 이미 단 댓글도 새 이름으로 바뀌어요.</p></div>
+  <div class="rnrow" id="vRow"><label for="vIn">리뷰 화면 나누기</label><div><input id="vIn" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="20"><button id="vSave" type="button">저장</button></div><p>적은 비율(%)만큼은 질문 없는 '리뷰 작성하기' 화면으로, 나머지는 '최근에 언제 입으셨나요?' 질문 화면으로 보내요. 바꾸면 다음에 보내는 링크부터 적용돼요.</p><div id="vStat"><p>불러오는 중…</p></div></div>
   <label class="opt" style="display:flex;align-items:center;justify-content:space-between">시험용 리뷰도 보기 <input type="checkbox" id="showTest" style="width:22px;height:22px;accent-color:var(--ink)"></label>
   <button class="opt" id="logout" style="color:var(--bad)">로그아웃</button>
   <button class="btn ghost" id="mnClose" style="width:100%;margin-top:4px">닫기</button></div>
@@ -294,14 +297,14 @@ function when(iso) {
 function reportErr(where, e) { try { console.error(where, e); const m = String(e && (e.stack || e.message) || e).slice(0, 300); localStorage.setItem('mc-rv-err', new Date().toISOString() + ' ' + where + ' ' + m); } catch {} }
 window.addEventListener('error', (e) => { reportErr('error', e.error || e.message); toast('오류: ' + String(e.message).slice(0, 80)); });
 window.addEventListener('unhandledrejection', (e) => { reportErr('promise', e.reason); toast('오류: ' + String(e.reason && e.reason.message || e.reason).slice(0, 80)); });
-async function api(body) {
+async function api(body, fn) {
   const { data } = await sb.auth.getSession();
   if (!data.session) throw Object.assign(new Error('다시 로그인해 주세요'), { status: 401 });
   // 폰 통신에서 응답이 중간에 끊겨 빈 내용이 오는 일이 있어, 내용이 온전할 때까지 3번까지 다시 받는다
   let r, j, txt = '';
   for (let n = 0; n < 3; n++) {
     try {
-      r = await fetch(URL_ + '/functions/v1/review-admin', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
+      r = await fetch(URL_ + '/functions/v1/' + (fn || 'review-admin'), { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
       txt = await r.text();
       j = JSON.parse(txt);
       if (r.ok && body.action === 'list' && !Array.isArray(j.items)) throw new Error('목록이 비어 왔어요');
@@ -649,7 +652,7 @@ document.addEventListener('click', (e) => {
 });
 function openSheet(id) { $('sheet').dataset.id = id; $('shList').innerHTML = S.noPost.map((w) => `<button class="opt" data-why="${esc(w)}">${esc(w)}</button>`).join(''); $('dim').classList.add('on'); $('sheet').classList.add('on'); }
 function closeSheet() { $('dim').classList.remove('on'); $('sheet').classList.remove('on'); $('menuSheet').classList.remove('on'); }
-$('menu').onclick = () => { drawRn(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); };
+$('menu').onclick = () => { drawRn(); loadVar(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); };
 // ── 사장님 댓글(2026-12-19): 리뷰마다 댓글 하나. 공홈엔 메뉴에서 정한 이름으로 보인다 ──
 async function archiveOur(id) { // 우리 리뷰 보관(2026-12-19): 목록에서만 치움. 공홈·적립금은 그대로
   const r = S.items.find((x) => x.id === id); if (!r || S.busy.has(id)) return;
@@ -692,6 +695,34 @@ $('rnSave').onclick = async () => {
   $('rnSave').disabled = true;
   try { const j = await api({ action: 'replyName', name: v }); S.rn = j.name; $('rnIn').value = j.name; toast(`이제 댓글이 '${j.name}' 이름으로 보여요`); redraw(); }
   catch (e) { toast(e.message); } finally { $('rnSave').disabled = false; }
+};
+// 리뷰 화면 나누기(2026-12-19): 비율과 두 화면 비교 숫자. 시험·선물 링크는 숫자에서 뺀다
+async function loadVar() {
+  try {
+    const j = await api({ action: 'state' }, 'review-sync');
+    if (document.activeElement !== $('vIn')) $('vIn').value = j.plainPct;
+    const v = Object.fromEntries((j.variants || []).map((x) => [x.variant, x]));
+    const col = (k, f) => { const x = v[k]; return x ? f(x) : '–'; };
+    const pc = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '–');
+    const rows = [
+      ['보낸 링크', (x) => x.sent + '건'],
+      ['리뷰 쓴 비율', (x) => `${pc(x.reviews, x.sent)} (${x.reviews})`],
+      ['평균 글자 수', (x) => (x.reviews ? Math.round(x.avg_len) + '자' : '–')],
+      ['사진 있는 비율', (x) => pc(x.with_photo, x.reviews)],
+      ['평균 별점', (x) => (x.reviews && x.avg_star != null ? Number(x.avg_star).toFixed(1) : '–')],
+    ];
+    const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    $('vStat').innerHTML = (j.variants || []).length
+      ? `<table class="vtab"><thead><tr><th></th><th>질문 화면</th><th>리뷰 작성하기</th></tr></thead><tbody>${rows.map(([t, f]) => `<tr><td>${t}</td><td>${esc(col('q', f))}</td><td>${esc(col('plain', f))}</td></tr>`).join('')}</tbody></table>`
+      : '<p>아직 나눠서 보낸 링크가 없어요. 고객에게 보내기 시작하면 여기에 두 화면 숫자가 쌓여요.</p>';
+  } catch (e) { $('vStat').innerHTML = '<p>숫자를 못 불러왔어요: ' + String(e.message).replace(/[&<>]/g, '') + '</p>'; }
+}
+$('vSave').onclick = async () => {
+  const n = Number($('vIn').value);
+  if ($('vIn').value === '' || !Number.isInteger(n) || n < 0 || n > 100) { toast('0~100 사이 숫자로 써 주세요'); return $('vIn').focus(); }
+  $('vSave').disabled = true;
+  try { const j = await api({ action: 'plain', pct: n }, 'review-sync'); $('vIn').value = j.plainPct; toast(`이제 ${j.plainPct}%는 '리뷰 작성하기' 화면으로 가요`); }
+  catch (e) { toast(e.message); } finally { $('vSave').disabled = false; }
 };
 $('mnClose').onclick = closeSheet;
 $('dim').onclick = closeSheet; $('shClose').onclick = closeSheet;
