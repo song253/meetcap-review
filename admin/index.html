@@ -337,7 +337,7 @@ function shown() {
 function draw() {
   const g = shown();
   const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['gift', '링크 수동 생성']];
-  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new') ? `<em>${S.n.items.filter((x) => x.status === 'new').length}</em>` : '') : `<em>${g[k].length}</em>`}</button>`).join('');
+  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new' && !x.archived_at) ? `<em>${S.n.items.filter((x) => x.status === 'new' && !x.archived_at).length}</em>` : '') : `<em>${g[k].length}</em>`}</button>`).join('');
   $('list').className = S.tab === 'gift' || S.tab === 'naver' ? 'gift' : S.tab === 'req' ? 'req' : '';
   if (S.tab === 'review') S.tab = 'todo';
   if (S.tab === 'gift') return drawGift();
@@ -507,17 +507,18 @@ function drawGift() {
 const NST = { new: '아직 안 정함', posted: '공홈에 올림', hidden: '안 올림' };
 function drawNaver() {
   const N = S.n, all = N.items || [];
-  const cnt = (f) => all.filter((x) => f === 'all' || x.status === f).length;
-  const list = all.filter((x) => N.f === 'all' || x.status === N.f);
+  const ok = (x, f) => f === 'arch' ? !!x.archived_at : !x.archived_at && (f === 'all' || x.status === f); // 보관한 건 '보관함'에만
+  const cnt = (f) => all.filter((x) => ok(x, f)).length;
+  const list = all.filter((x) => ok(x, N.f));
   const day = (t) => t ? new Date(new Date(t).getTime() + 324e5).toISOString().slice(0, 10) : '';
-  const chips = [['new', '아직 안 정함'], ['posted', '공홈에 올림'], ['hidden', '안 올림'], ['all', '전체']].map(([k, t]) => `<button class="gc${N.f === k ? '' : ' ghost'}" data-nf="${k}">${t} ${cnt(k)}</button>`).join(' ');
+  const chips = [['new', '아직 안 정함'], ['posted', '공홈에 올림'], ['hidden', '안 올림'], ['all', '전체'], ['arch', '보관함']].map(([k, t]) => `<button class="gc${N.f === k ? '' : ' ghost'}" data-nf="${k}">${t} ${cnt(k)}</button>`).join(' ');
   const rows = N.items ? (list.length ? list.map((x) => { const busy = N.busy.has(x.id); return `<div class="gbox" style="margin:0 0 12px">
       <div class="meta"><span class="st">${'★'.repeat(x.star || 0)}<i>${'★'.repeat(5 - (x.star || 0))}</i></span><span class="who">${esc(x.name_mask || '')} · 네이버 ${esc(day(x.naver_at || x.written_at))}</span></div>
       <p style="margin:6px 0 2px;font-size:13px;color:var(--sub)">${esc(x.product_name || (x.product_no ? '상품 ' + x.product_no + '번' : '상품 모름'))}</p>
       <p style="white-space:pre-wrap;margin:8px 0;font-size:15px;line-height:1.55">${esc(x.body || '')}</p>
       ${(x.photos || []).length ? `<div style="display:flex;gap:6px;margin:8px 0">${x.photos.map((u) => `<img data-view src="${esc(u.startsWith('//') ? 'https:' + u : u)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`).join('')}</div>` : ''}
-      <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><small style="flex:1;color:var(--sub)">${NST[x.status]}</small>
-        ${busy ? '<small>저장 중<span class="dots"></span></small>' : `${x.status !== 'posted' ? `<button class="gc" data-npost="${x.id}">공홈에 올리기</button>` : ''}${x.status !== 'hidden' ? `<button class="gc ghost" data-nhide="${x.id}">${x.status === 'posted' ? '공홈에서 내리기' : '안 올리기'}</button>` : ''}`}</div></div>`; }).join('') : '<p class="note" style="text-align:left">여기에 해당하는 구매평이 없어요.</p>') : SKEL;
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><small style="flex:1;color:var(--sub)">${NST[x.status]}${x.archived_at ? ' · 보관함' : ''}</small>
+        ${busy ? '<small>저장 중<span class="dots"></span></small>' : `${x.status !== 'posted' ? `<button class="gc" data-npost="${x.id}">공홈에 올리기</button>` : ''}${x.status !== 'hidden' ? `<button class="gc ghost" data-nhide="${x.id}">${x.status === 'posted' ? '공홈에서 내리기' : '안 올리기'}</button>` : ''}${x.archived_at ? `<button class="gc ghost" data-nunarch="${x.id}">보관 풀기</button>` : `<button class="gc ghost" data-narch="${x.id}" title="목록에서만 치워요. 공홈에 올린 건 그대로 보여요">보관</button>`}`}</div></div>`; }).join('') : '<p class="note" style="text-align:left">여기에 해당하는 구매평이 없어요.</p>') : SKEL;
   $('list').innerHTML = `<h1>네이버 구매평</h1><p class="lead">네이버페이로 산 손님이 남긴 구매평이에요. 카페24가 '상품 사용후기' 게시판에 넣어 준 것을 가져와요. <b>공홈에 올리기</b>를 누른 것만 공홈 리뷰창에 '네이버페이 구매평'으로 보여요.</p>
     <div class="gbox"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn dark" id="nSync" style="white-space:nowrap" ${N.loading ? 'disabled' : ''}>${N.loading ? '가져오는 중<span class="dots"></span>' : '새 구매평 가져오기'}</button><small style="color:var(--sub)">이미 가져온 건 다시 안 가져오고, 정한 것(올림/안 올림)도 그대로예요.</small></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px">${chips}</div>${rows}`;
@@ -599,6 +600,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.nf) { S.n.f = t.dataset.nf; drawNaver(); }
   else if (t.dataset.npost) naverAct(t.dataset.npost, 'naverPost', '공홈에 올렸어요');
   else if (t.dataset.nhide) naverAct(t.dataset.nhide, 'naverHide', '공홈에 안 보이게 했어요');
+  else if (t.dataset.narch) naverAct(t.dataset.narch, 'naverArchive', '보관함으로 옮겼어요');
+  else if (t.dataset.nunarch) naverAct(t.dataset.nunarch, 'naverUnarchive', '보관을 풀었어요');
   else if (t.id === 'gGo') giftGo();
   else if (t.id === 'gCopy') copyText(S.g.made.link);
   else if (t.dataset.gcopy) copyText(t.dataset.gcopy);
