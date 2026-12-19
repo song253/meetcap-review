@@ -371,7 +371,7 @@ function shown() {
 function draw() {
   if (S.n.items) try { localStorage.setItem(CACHE + '-n', JSON.stringify(S.n.items)); } catch {} // 네이버 구매평도 기억해 두고 다음에 열 때 바로 센다(2026-12-19)
   const g = shown();
-  const T = [['todo', '할 일'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['all', '전체'], ['arch', '보관함'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['gift', '링크 수동 생성']];
+  const T = [['todo', '할 일'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['all', '전체'], ['gift', '링크 수동 생성'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['arch', '보관함']]; // 많이 쓰는 순서(2026-12-19)
   const nPosted = (S.n.items || []).filter((x) => x.status === 'posted');
   const cntOf = (k) => k === 'posted' ? g.posted.length + nPosted.length : g[k].length;
   $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new' && !x.archived_at) ? `<em>${S.n.items.filter((x) => x.status === 'new' && !x.archived_at).length}</em>` : '') : `<em>${cntOf(k)}</em>`}</button>`).join('');
@@ -478,13 +478,12 @@ function drawReq() {
   const plist = Object.values(prods).sort((a, b) => b.n - a.n);
   const tool = `<div class="tool">
     <span class="lb">기간</span><div class="row">${RQP.map(([d, t]) => `<button class="chip${Q.preset === d ? ' on' : ''}" data-rqp="${d}">${t}</button>`).join('')}
-      <span class="dt"><input type="date" id="rqFrom" value="${D.from === '2000-01-01' ? '' : D.from}"> ~ <input type="date" id="rqTo" value="${D.to}"></span></div>
+      <span class="dt"><input type="date" id="rqFrom" value="${D.from === '2000-01-01' ? '' : D.from}"> ~ <input type="date" id="rqTo" value="${D.to}"></span><button class="qbtn" id="rqRefresh" style="margin-left:auto"${Q.busy ? ' disabled' : ''}>${Q.busy === 'refresh' ? '카페24·택배 읽는 중…' : '조회'}</button></div>
     <span class="lb">찾기</span><div class="row"><input class="q" id="rqQ" value="${esc(Q.search)}" placeholder="이름 · 주문번호 · 상품 이름" autocomplete="off">
       <select id="rqProd"><option value="">상품 전체 (${plist.length}개)</option>${plist.map((p) => `<option value="${esc(p.name)}"${Q.prod === p.name ? ' selected' : ''}>${esc(p.name)} · ${p.n}</option>`).join('')}</select></div>
     <span class="lb">보기</span><div class="row"><span class="vt"><button data-rqv="order" class="${Q.view === 'order' ? 'on' : ''}">주문별</button><button data-rqv="prod" class="${Q.view === 'prod' ? 'on' : ''}">상품별</button></span>
       ${Q.view === 'order' ? `<select id="rqSort" style="flex:none;min-width:150px">${[['new', '배달일 최신순'], ['old', '배달일 오래된순'], ['ordered', '주문일 최신순'], ['prod', '상품 이름순']].map(([k, t]) => `<option value="${k}"${Q.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}
-      <button class="csv" id="rqCsv">엑셀(CSV)로 받기</button></div>
-    <span class="lb">새로</span><div class="row"><button class="qbtn" id="rqRefresh"${Q.busy ? ' disabled' : ''}>${Q.busy === 'refresh' ? '카페24·택배 읽는 중…' : '조회'}</button>${Q.view === 'order' && D.list.some((x) => x.status === 'unsent') ? `<button class="qall" id="rqAll">미발송 모두 고르기 (${D.list.filter((x) => x.status === 'unsent').length})</button>` : ''}</div></div>`;
+      <button class="csv" id="rqCsv">엑셀(CSV)로 받기</button>${Q.view === 'order' && D.list.some((x) => x.status === 'unsent') ? `<button class="qall" id="rqAll">미발송 모두 고르기 (${D.list.filter((x) => x.status === 'unsent').length})</button>` : ''}</div></div>`;
   let body = '';
   if (!Q.items) body = '<div class="empty">불러오는 중<span class="dots"></span></div>';
   else if (Q.view === 'prod') {
