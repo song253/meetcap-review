@@ -170,7 +170,7 @@ body.gift .meter,body.gift #rule{display:none!important}
   <div class="sl" id="slw"><div class="slh"><span class="gl">몸무게</span><b class="v hint" id="wv">밀어서 맞춰 주세요</b></div><input type="range" id="rw" min="40" max="100" step="1" value="65" aria-label="몸무게(kg)"><div class="ends"><span>40kg</span><span>100kg</span></div></div>
   <div class="grp"><p class="gl">평소 입는 사이즈</p><div class="seg" id="su"></div></div></section>
  <section class="scr low" data-s="3"><h1 id="fitH">입어 보니 핏은 어땠나요?</h1><p class="lead" id="fitL">구매하신 사이즈 기준으로 골라 주세요.</p><div class="pick"><div class="fits" id="fit"></div></div></section>
- <section class="scr" data-s="4"><h1 id="bodyH">최근에 언제 입으셨나요?</h1><p class="lead tell" id="bodyL"><span id="bodyQ">그때 좋았던 점이나 아쉬웠던 점이 있다면 <span style="white-space:nowrap">자유롭게 남겨 주세요.</span></span><span class="also" id="bodyAlso">다른 이야기도 좋아요.</span></p>
+ <section class="scr" data-s="4"><h1 id="bodyH">최근에 언제 입으셨나요?</h1><p class="lead tell" id="bodyL"><span id="bodyQ">그때 좋았던 점이나 아쉬웠던 점이 있다면 <span style="white-space:nowrap">자유롭게 남겨 주세요.</span></span></p>
   <textarea id="body" maxlength="1000" placeholder="리뷰 작성하기" aria-label="리뷰 글"></textarea>
   <div class="cnt"><span id="cntMsg">예쁜 리뷰는 저를 춤추게 해요</span></div></section>
  <section class="scr" data-s="5"><h1>사진도 올려 볼까요?</h1><p class="lead">입은 사진(착용샷)이 적립금이 가장 많아요.<br>얼굴은 안 나와도 괜찮아요.</p>
@@ -215,7 +215,7 @@ function show(n,back){const cur=document.querySelector('.scr.on');const nx=docum
  $('sn').textContent=inFlow?`${flow().indexOf(n)+1} / ${flow().length}`:'';$('back').classList.toggle('off',!(n>=2&&n<=TOTAL));
  $('bar').hidden=n===7||n===9||n===1||n===3;$('skip').hidden=n!==5;if(n===3)fitText();if(n===4)bodyText();paint()}
 // 글 화면 제목: 최근에 쓴 순간을 떠올리게 묻는다. 모자=쓰셨나요, 가방=메셨나요 (2026-12-19)
-function bodyText(){const k=S.inv&&S.inv.kind,plain=S.inv&&S.inv.variant==='plain';/* 2026-12-19: 일부(관리 화면 비율)는 질문 없이 '리뷰 작성하기' 화면 */$('bodyH').textContent=plain?'리뷰 작성하기':'최근에 언제 '+(k==='hat'?'쓰셨나요?':k==='bag'?'메셨나요?':'입으셨나요?');if(plain){$('bodyQ').innerHTML='자세히 남겨 주실수록 구매를 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span>';$('bodyAlso').hidden=true}}
+function bodyText(){const k=S.inv&&S.inv.kind,plain=S.inv&&S.inv.variant==='plain';/* 2026-12-19: 일부(관리 화면 비율)는 질문 없이 '리뷰 작성하기' 화면 */$('bodyH').textContent=plain?'리뷰 작성하기':'최근에 언제 '+(k==='hat'?'쓰셨나요?':k==='bag'?'메셨나요?':'입으셨나요?');if(plain){$('bodyQ').innerHTML='자세히 남겨 주실수록 구매를 고민하는 분들께 <span style="white-space:nowrap">큰 도움이 돼요.</span>'}}
 // 게이지: 페이지를 넘길 때만 오른다. 처음 몇 단계에서 쭉쭉 차고 끝으로 갈수록 조금씩(덜 귀찮게, 2026-12-11)
 const P=[0,40,66,81,90,95,98,100];
 function bar(){const n=S.step;const f=flow(),i=f.indexOf(n);barTo(n>=7?100:n<1?0:i<0?P[n]:P[Math.max(1,Math.floor((i+1)*6/f.length))])}
@@ -259,9 +259,9 @@ drawFits();
 // 4. 글
 // 쓰는 동안 단계마다 응원 문구가 바뀐다(2026-12-11)
 // 글 칸 아래 문구는 몇 초마다 바뀐다. 글자 수·남은 글자·'이제 넘어가도 돼요' 같은 재촉은 절대 쓰지 않는다(2026-12-11 사장님)
-const TIPS=['예쁜 리뷰는 저를 춤추게 해요','리뷰는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
+const ALSO='다른 이야기도 좋아요';/* 2026-12-19: 질문 화면에서만 돌아가는 멘트 중 하나로 */const TIPS=['예쁜 리뷰는 저를 춤추게 해요',ALSO,'리뷰는 하나하나 다 읽고 있어요','미트캡은 항상 고객의 목소리를 듣고 있어요'];let tipI=0;
 // 천천히: 6초마다, 0.7초 동안 사라졌다가 0.7초 동안 나타난다
-setInterval(()=>{if(S.step!==4)return;const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{tipI=(tipI+1)%TIPS.length;m.textContent=TIPS[tipI];m.classList.remove('out')},750)},6000);
+setInterval(()=>{if(S.step!==4)return;const m=$('cntMsg');m.classList.add('out');setTimeout(()=>{const L=S.inv&&S.inv.variant==='plain'?TIPS.filter(t=>t!==ALSO):TIPS;tipI=(tipI+1)%L.length;m.textContent=L[tipI];m.classList.remove('out')},750)},6000);
 $('body').oninput=()=>{$('body').classList.remove('nudge');paint()};
 // 4. 사진과 적립금
 // 사진이 있으면 상품 사진 금액까지만 셈하고, 착용 사진 금액은 범위로 보여 준다(검토 후 정해짐, 2026-12-11)
