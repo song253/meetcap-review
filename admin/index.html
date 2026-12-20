@@ -614,7 +614,7 @@ function drawNaver() {
 }
 const nDay = (t) => t ? new Date(new Date(t).getTime() + 324e5).toISOString().slice(0, 10) : '';
 function nCard(x) { const N = S.n, day = nDay; const busy = N.busy.has(x.id); return `<div class="gbox" style="margin:0 0 12px">
-      <div class="meta"><span class="st">${'★'.repeat(x.star || 0)}<i>${'★'.repeat(5 - (x.star || 0))}</i></span><span class="who">${esc(x.name_mask || '')} · 네이버 ${esc(day(x.naver_at || x.written_at))}</span></div>
+      <div class="meta"><span class="st">${'★'.repeat(x.star || 0)}<i>${'★'.repeat(5 - (x.star || 0))}</i></span><span class="who">${esc(x.name_mask || '')} <button class="gc ghost" data-nname="${x.id}" title="네이버페이 센터에서 본 아이디로 바꿔요" style="padding:2px 8px;font-size:12px">아이디 넣기</button> · 네이버 ${esc(day(x.naver_at || x.written_at))}</span></div>
       <p style="margin:6px 0 2px;font-size:13px;color:var(--sub)">${esc(x.product_name || (x.product_no ? '상품 ' + x.product_no + '번' : '상품 모름'))}</p>
       <p style="white-space:pre-wrap;margin:8px 0;font-size:15px;line-height:1.55">${esc(x.body || '')}</p>
       ${(x.photos || []).length ? `<div style="display:flex;gap:6px;margin:8px 0">${x.photos.map((u) => `<img data-view src="${esc(u.startsWith('//') ? 'https:' + u : u)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`).join('')}</div>` : ''}
@@ -628,6 +628,13 @@ async function loadNaver(sync) {
     const nj = await api({ action: 'naverList' }); N.items = nj.items; if (nj.replyName) S.rn = nj.replyName;
   } catch (e) { toast(e.message); if (!N.items) N.items = []; }
   finally { N.loading = false; redraw(); }
+}
+async function naverName(id) { // 2026-12-20: 카페24가 네이버 구매평 작성자를 안 줘서, 네이버페이 센터에서 본 아이디를 손으로 넣는다
+  const x = (S.n.items || []).find((y) => y.id === id); if (!x) return;
+  const v = prompt('네이버페이 센터에 보이는 아이디를 그대로 넣어 주세요 (뒤가 *로 가려진 모양)', x.name_mask || '');
+  if (v == null || v.trim() === (x.name_mask || '')) return;
+  try { const j = await api({ action: 'naverName', id, name: v.trim() }); x.name_mask = j.name; toast(x.status === 'posted' ? '바꿨어요. 공홈에도 이 아이디로 보여요' : '바꿨어요'); redraw(); }
+  catch (e) { toast(e.message); }
 }
 async function naverAct(id, action, ok) {
   const N = S.n; N.busy.add(id); drawNaver();
@@ -703,6 +710,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.rdel) { if (confirm('이 댓글을 지울까요? 공홈에서도 바로 사라져요.')) replySave(t.dataset.rdel, ''); }
   else if (t.dataset.rname) { closeSheet(); $('dim').classList.add('on'); $('menuSheet').classList.add('on'); drawRn(); setTimeout(() => $('rnIn').focus(), 50); }
   else if (t.dataset.rarch) archiveOur(t.dataset.rarch);
+  else if (t.dataset.nname) naverName(t.dataset.nname);
   else if (t.dataset.narch) naverAct(t.dataset.narch, 'naverArchive', '보관함으로 옮겼어요');
   else if (t.dataset.nunarch) naverAct(t.dataset.nunarch, 'naverUnarchive', '보관을 풀었어요');
   else if (t.id === 'gGo') giftGo();
