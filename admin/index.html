@@ -242,6 +242,17 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .selbar{position:sticky;bottom:12px;z-index:5;margin:12px 0 0;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .selbar span{flex:1;font-size:14px;line-height:1.4}.selbar button{border:0;border-radius:10px;height:38px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .selbar .x{background:transparent;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:0 6px}.selbar .go{background:#fff;color:var(--ink)}.selbar .go:disabled{opacity:.6}
+/* 스냅사진(2026-12-21) */
+.sngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.sng{grid-column:1/-1;margin:0 0 20px}.sng h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:10px}.sng h2 img{width:36px;height:36px;border-radius:9px;object-fit:cover;background:var(--soft)}.sng h2 em{font-style:normal;color:var(--sub);font-weight:600}
+.snc{border:1px solid #e6e7ea;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.snc.off .sp{opacity:.4}
+.snc .sp{position:relative;aspect-ratio:3/4;background:var(--soft)}.snc .sp img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}.snc .sp span{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.snc .tx{padding:10px 12px 4px;flex:1}.snc b{display:block;font-size:14px;overflow-wrap:anywhere}.snc small{display:block;color:var(--sub);font-size:12.5px;line-height:1.5}
+.snc .ac{display:flex;flex-wrap:wrap;padding:0 6px 8px}.snc .ac button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:8px 7px;cursor:pointer}.snc .ac button.d{color:var(--bad)}.snc .ac button:disabled{opacity:.25}
+.snph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.snph>*{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--soft)}.snph img{width:100%;height:100%;object-fit:cover;display:block}
+.snph .rm{position:absolute;right:5px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:17px;line-height:1;cursor:pointer}.snph .fst{position:absolute;left:5px;bottom:5px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer}.snph .fst.on{background:var(--ink);color:#fff;cursor:default}
+.snph .add{border:1.5px dashed #c9ccd1;background:#fff;color:var(--sub);font-size:14px;font-weight:600;display:grid;place-items:center;text-align:center;cursor:pointer}.snph .add input{position:absolute;width:1px;height:1px;opacity:0}
+.sn3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sn3 .field{min-width:0}.snhint{margin:-6px 0 14px;font-size:13px;color:var(--sub)}
+@media (min-width:1000px){.sngrid{grid-template-columns:repeat(4,1fr)}.snph{grid-template-columns:repeat(5,1fr)}#list.snap{display:block}#list.snap h1{margin:0 0 10px}#list.snap .lead{margin:0 0 20px}}
 </style>
 </head>
 <body>
@@ -353,7 +364,7 @@ $('lgForm').onsubmit = async (e) => {
   } catch (err) { $('lgMsg').textContent = err.message; $('lgMsg').className = 'msg bad'; }
   finally { go.disabled = false; if (go.querySelector('.dots')) go.textContent = label; }
 };
-$('logout').onclick = async () => { closeSheet(); await sb.auth.signOut(); localStorage.removeItem(CACHE); localStorage.removeItem(CACHE + '-n'); S.n.items = null; S.items = []; S.loaded = false; loginMode('login'); };
+$('logout').onclick = async () => { closeSheet(); await sb.auth.signOut(); localStorage.removeItem(CACHE); localStorage.removeItem(CACHE + '-n'); S.n.items = null; snDrop(); SN.items = null; SN.err = ''; S.items = []; S.loaded = false; loginMode('login'); };
 sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') loginMode('reset'); });
 
 /* ── 목록 ── */
@@ -371,14 +382,15 @@ function shown() {
 function draw() {
   if (S.n.items) try { localStorage.setItem(CACHE + '-n', JSON.stringify(S.n.items)); } catch {} // 네이버 구매평도 기억해 두고 다음에 열 때 바로 센다(2026-12-19)
   const g = shown();
-  const T = [['todo', '할 일'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['all', '전체'], ['gift', '링크 수동 생성'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['arch', '보관함']]; // 많이 쓰는 순서(2026-12-19)
+  const T = [['todo', '할 일'], ['req', '리뷰 요청'], ['naver', '네이버 구매평'], ['all', '전체'], ['gift', '링크 수동 생성'], ['snap', '스냅사진'], ['posted', '공홈에 올림'], ['nopost', '안 올림'], ['arch', '보관함']]; // 많이 쓰는 순서(2026-12-19)
   const nPosted = (S.n.items || []).filter((x) => x.status === 'posted');
   const cntOf = (k) => k === 'posted' ? g.posted.length + nPosted.length : g[k].length;
-  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new' && !x.archived_at) ? `<em>${S.n.items.filter((x) => x.status === 'new' && !x.archived_at).length}</em>` : '') : `<em>${cntOf(k)}</em>`}</button>`).join('');
-  $('list').className = S.tab === 'gift' || S.tab === 'naver' ? 'gift' : S.tab === 'req' ? 'req' : '';
+  $('tabs').innerHTML = T.map(([k, t]) => `<button class="tab${S.tab === k ? ' on' : ''}${k === 'todo' && g.todo.length ? ' hot' : ''}" data-tab="${k}">${t}${k === 'gift' || k === 'req' || k === 'snap' ? '' : k === 'naver' ? (S.n.items && S.n.items.some((x) => x.status === 'new' && !x.archived_at) ? `<em>${S.n.items.filter((x) => x.status === 'new' && !x.archived_at).length}</em>` : '') : `<em>${cntOf(k)}</em>`}</button>`).join('');
+  $('list').className = S.tab === 'gift' || S.tab === 'naver' ? 'gift' : S.tab === 'req' ? 'req' : S.tab === 'snap' ? 'snap' : '';
   if (S.tab === 'review') S.tab = 'todo';
   if (S.tab === 'gift') return drawGift();
   if (S.tab === 'req') return drawReq();
+  if (S.tab === 'snap') return drawSnap(true);
   if (S.tab === 'naver') return drawNaver();
   const list = g[S.tab];
   const fin = S.tab === 'todo' ? g.todoDone : [];
@@ -642,12 +654,13 @@ async function naverAct(id, action, ok) {
   catch (e) { toast(e.message); }
   finally { N.busy.delete(id); redraw(); }
 }
-async function loadProducts() { S.g.loadingP = true; try { S.g.products = (await api({ action: 'products' })).items; try { localStorage.setItem('mc-rv-prod', JSON.stringify(S.g.products)); } catch {} } catch (e) { toast(e.message); S.g.products = []; } finally { S.g.loadingP = false; } if (S.tab === 'gift') drawGift(); if (S.tab === 'req') drawReq(); }
+async function loadProducts() { S.g.loadingP = true; try { S.g.products = (await api({ action: 'products' })).items; try { localStorage.setItem('mc-rv-prod', JSON.stringify(S.g.products)); } catch {} } catch (e) { toast(e.message); S.g.products = []; } finally { S.g.loadingP = false; } if (S.tab === 'gift') drawGift(); if (S.tab === 'req') drawReq(); if (S.tab === 'snap') drawSnap(); }
 async function loadGifts() { S.g.loadingL = true; try { S.g.list = (await api({ action: 'gifts' })).items; } catch (e) { toast(e.message); S.g.list = []; } finally { S.g.loadingL = false; } if (S.tab === 'gift') drawGift(); }
 try { const c = JSON.parse(localStorage.getItem('mc-rv-prod') || 'null'); if (Array.isArray(c) && c.length) { S.g.products = c; setTimeout(() => { if (!S.g.loadingP) { S.g.loadingP = true; api({ action: 'products' }).then((j) => { S.g.products = j.items; localStorage.setItem('mc-rv-prod', JSON.stringify(j.items)); if (S.tab === 'gift') drawGift(); }).catch(() => {}).finally(() => { S.g.loadingP = false; }); } }, 0); } } catch {}
 document.addEventListener('input', (e) => {
   const id = e.target.id;
   if (reqInput(e.target)) return;
+  if (snapInput(e.target)) return;
   if (id.startsWith('rt-')) { S.rDraft[id.slice(3)] = e.target.value; return; }
   if (id === 'gName') S.g.name = e.target.value; else if (id === 'gOpt') S.g.opt = e.target.value;
   else if (id === 'gQ') { S.g.q = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gList .gp').forEach((b) => { b.hidden = !!S.g.q && !b.dataset.n.includes(S.g.q); }); }
@@ -699,6 +712,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.no) openSheet(t.dataset.no);
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
   else if (reqClick(t)) {}
+  else if (S.tab === 'snap' && snapClick(t)) {}
   else if (t.dataset.gp) { S.g.pick = Number(t.dataset.gp); document.querySelectorAll('#gList .gp').forEach((b) => b.classList.toggle('on', b === t)); }
   else if (t.id === 'nSync') loadNaver(true);
   else if (t.dataset.nf) { S.n.f = t.dataset.nf; drawNaver(); }
@@ -732,6 +746,115 @@ async function archiveOur(id) { // 우리 리뷰 보관(2026-12-19): 목록에�
   try { await api({ action: on ? 'archive' : 'unarchive', id }); r.archived = on ? new Date().toISOString() : null; toast(on ? '보관함으로 옮겼어요' : '보관을 풀었어요'); }
   catch (e) { toast(e.message); }
   finally { S.busy.delete(id); draw(); }
+}
+/* ── 스냅사진(2026-12-21): 인플루언서 시딩 사진을 올리고 관리한다. 서버 review-snap. 리뷰·적립금과는 따로 ── */
+const SN = { items: null, loading: false, err: '', d: null, busy: '', q: '', act: false }; // d = 지금 쓰고 있는 스냅
+const snApi = (b, to) => api(b, 'review-snap', to);
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+// 가운데 가리기: 박서연 → 박*연, @hyunstyle → @hy******le
+function snMask(w) {
+  w = w.trim(); const at = w.startsWith('@') ? '@' : '', c = [...w.slice(at.length)], n = c.length;
+  if (n < 2) return at + (n ? '*' : '');
+  const k = !/[가-힣]/.test(w) && n >= 6 ? 2 : 1;
+  return n <= 2 ? at + c[0] + '*' : at + c.slice(0, k).join('') + '*'.repeat(n - k * 2) + c.slice(n - k).join('');
+}
+const snSpec = (x) => [x.hc ? x.hc + 'cm' : '', x.wk ? x.wk + 'kg' : '', x.size ? x.size + ' 착용' : ''].filter(Boolean).join(' · ');
+async function loadSnap() { SN.loading = true; SN.err = ''; try { SN.items = (await snApi({ action: 'list' })).items; } catch (e) { SN.err = e.message; } finally { SN.loading = false; } if (S.tab === 'snap') drawSnap(true); }
+function snDrop() { if (SN.d) SN.d.photos.forEach((p) => { if (p.data) URL.revokeObjectURL(p.url); }); SN.d = null; SN.q = ''; }
+function drawSnap(soft) {
+  if (soft && SN.d && document.activeElement && document.activeElement.closest('#snForm')) return; // 글 쓰는 중에는 다시 그리지 않는다
+  if (SN.d) return drawSnForm();
+  const L = SN.items;
+  if (!L && !SN.loading && !SN.err) loadSnap();
+  const by = new Map(); (L || []).forEach((x) => { if (!by.has(x.no)) by.set(x.no, []); by.get(x.no).push(x); });
+  const cardS = (x, i, a) => `<div class="snc${x.hidden ? ' off' : ''}"><div class="sp">${x.photos[0] ? `<img data-view src="${esc(x.photos[0].url)}" alt="${esc(x.who)} 스냅사진" loading="lazy">` : ''}${x.photos.length > 1 ? `<span>${x.photos.length}장</span>` : ''}</div>
+    <div class="tx"><b>${esc(x.who)}</b><small>${esc(snSpec(x) || '스펙 없음')}</small>${x.hidden ? '<small>숨김</small>' : ''}</div>
+    <div class="ac"><button data-snmv="${x.id}:-1" aria-label="앞으로" ${i && !SN.act ? '' : 'disabled'}>◀</button><button data-snmv="${x.id}:1" aria-label="뒤로" ${i < a.length - 1 && !SN.act ? '' : 'disabled'}>▶</button><button data-snedit="${x.id}">고치기</button><button data-snhide="${x.id}">${x.hidden ? '보이기' : '숨기기'}</button><button class="d" data-sndel="${x.id}">지우기</button></div></div>`;
+  const body = SN.err ? `<div class="fail"><b>불러오지 못했어요</b>${esc(SN.err)}<br><button class="btn dark" id="snRetry">다시 불러오기</button></div>` : !L ? SKEL
+    : L.length ? [...by.values()].map((a) => `<section class="sng"><h2>${a[0].image ? `<img src="${esc(a[0].image)}" alt="">` : ''}<span>${esc(a[0].product)} <em>${a.length}</em></span></h2><div class="sngrid">${a.map(cardS).join('')}</div></section>`).join('')
+    : '<div class="empty"><b>아직 올린 스냅이 없어요</b>위 버튼으로 첫 사진을 올려 보세요.</div>';
+  $('list').innerHTML = `<h1>스냅사진</h1><p class="lead">인플루언서 사진을 상품별로 모아 두는 곳이에요. 공홈 상품 화면과는 아직 연결 전이라, 여기 올려도 손님에게는 안 보여요.</p>
+    <button class="btn dark" id="snNew" style="width:100%;margin:0 0 22px">스냅 올리기</button>${body}`;
+}
+function drawSnForm() {
+  const D = SN.d, ps = S.g.products, cur = D.no ? { name: D.product, image: D.image } : null;
+  const prods = ps ? ps.map((p) => `<button class="gp${D.no === p.no ? ' on' : ''}" data-snp="${p.no}" data-n="${esc(p.name.toLowerCase())}"${SN.q && !p.name.toLowerCase().includes(SN.q) ? ' hidden' : ''}>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ''}<span>${esc(p.name)}</span></button>`).join('') : SKEL;
+  $('list').innerHTML = `<h1>${D.isNew ? '스냅 올리기' : '스냅 고치기'}</h1><div class="gbox" id="snForm">
+    <h2>사진 (${D.photos.length}/5)</h2>
+    <div class="snph">${D.photos.map((p, i) => `<div><img src="${esc(p.url)}" alt="고른 사진 ${i + 1}"><button class="rm" data-snrm="${p.pid}" aria-label="사진 빼기">×</button><button class="fst${i ? '' : ' on'}" ${i ? `data-snfst="${p.pid}"` : 'disabled'}>${i ? '대표로' : '대표'}</button></div>`).join('')}${D.photos.length < 5 ? '<label class="add"><span>+<br>사진 넣기</span><input type="file" id="snFile" accept="image/*" multiple></label>' : ''}</div>
+    <label class="field"><span>이름 또는 아이디</span><input id="snWho" maxlength="40" value="${esc(D.who)}" placeholder="예: 박서연 또는 @meetcap" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="snhint" id="snMk">${snMkText(D.who)}</p>
+    <div class="sn3"><label class="field"><span>키 (cm)</span><input id="snHc" type="number" inputmode="numeric" value="${esc(D.hc)}" placeholder="165"></label><label class="field"><span>몸무게 (kg)</span><input id="snWk" type="number" inputmode="numeric" value="${esc(D.wk)}" placeholder="50"></label><label class="field"><span>입은 사이즈</span><input id="snSize" maxlength="20" value="${esc(D.size)}" placeholder="M" autocomplete="off"></label></div>
+    <p class="snhint">키, 몸무게, 사이즈는 비워 둬도 돼요.</p>
+    ${cur ? `<div class="prod" style="margin:0 0 12px">${cur.image ? `<img src="${esc(cur.image)}" alt="">` : ''}<div><small>고른 상품</small><b>${esc(cur.name)}</b></div></div>` : ''}
+    <label class="field"><span>${cur ? '다른 상품으로 바꾸기' : '상품'}</span><input id="snQ" value="${esc(SN.q)}" placeholder="상품 이름으로 찾기" autocomplete="off"></label>
+    <div class="glist" id="snProds">${prods}</div>
+    <div class="grow"><button class="btn ghost" id="snCancel" ${SN.busy ? 'disabled' : ''}>취소</button><button class="btn dark" id="snSave" ${SN.busy ? 'disabled' : ''}>${esc(SN.busy || '저장')}</button></div></div>`;
+  if (!ps && !S.g.loadingP) loadProducts();
+}
+const snMkText = (w) => w.trim() ? `손님에게 보일 때는 <b>${esc(snMask(w))}</b> 처럼 가려요.` : '손님에게 보일 때는 가운데를 가려요. 예: 박*연, @hy******le';
+function snapInput(el) {
+  if (!SN.d || !el.closest('#snForm')) return false;
+  const k = { snWho: 'who', snHc: 'hc', snWk: 'wk', snSize: 'size' }[el.id];
+  if (k) { SN.d[k] = el.value; SN.d.dirty = true; if (k === 'who') $('snMk').innerHTML = snMkText(el.value); }
+  else if (el.id === 'snQ') { SN.q = el.value.trim().toLowerCase(); document.querySelectorAll('#snProds .gp').forEach((b) => { b.hidden = !!SN.q && !b.dataset.n.includes(SN.q); }); }
+  return true;
+}
+// 큰 사진은 폰에서 줄여서 보낸다(긴 쪽 1800, 위치 정보 같은 숨은 기록도 같이 빠진다)
+async function snShrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    for (const q of [.88, .75, .6]) { const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', q)); if (b && b.size < 2.8e6) return b; }
+    throw new Error();
+  } finally { URL.revokeObjectURL(url); }
+}
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'snFile' || !SN.d) return;
+  const D = SN.d, fs = [...e.target.files], room = 5 - D.photos.length; let fail = 0;
+  if (fs.length > room) toast('사진은 5장까지라 앞에서부터 넣었어요');
+  for (const f of fs.slice(0, room)) { try { const b = await snShrink(f); if (SN.d !== D) return; if (D.photos.length < 5) { D.photos.push({ pid: uuid(), url: URL.createObjectURL(b), data: b }); D.dirty = true; } } catch { fail++; } }
+  if (SN.d !== D) return;
+  if (fail) toast(`사진 ${fail}장은 열지 못했어요. JPG나 PNG로 넣어 주세요`);
+  if (S.tab === 'snap') drawSnForm();
+});
+const snB64 = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+async function snSave() {
+  const D = SN.d; if (SN.busy || !D) return;
+  if (!D.photos.length) return toast('사진을 넣어 주세요');
+  if (!D.who.trim()) { toast('이름이나 아이디를 써 주세요'); $('snWho').focus(); return; }
+  if (D.hc && !(D.hc >= 100 && D.hc <= 230)) { toast('키를 다시 확인해 주세요'); $('snHc').focus(); return; }
+  if (D.wk && !(D.wk >= 25 && D.wk <= 200)) { toast('몸무게를 다시 확인해 주세요'); $('snWk').focus(); return; }
+  if (!D.no) return toast('상품을 골라 주세요');
+  const say = (t) => { SN.busy = t; const b = $('snSave'); if (b) { b.disabled = true; b.textContent = t; $('snCancel').disabled = true; } };
+  try {
+    const ph = D.photos.slice(), up = ph.filter((p) => p.data && !p.sent);
+    for (let i = 0; i < up.length; i++) { say(`사진 올리는 중 ${i + 1}/${up.length}`); await snApi({ action: 'photo', id: D.id, pid: up[i].pid, data: await snB64(up[i].data) }, 60000); up[i].sent = true; }
+    say('저장하는 중');
+    await snApi({ action: 'save', id: D.id, who: D.who.trim(), hc: D.hc, wk: D.wk, size: D.size.trim(), no: D.no, product: D.product, image: D.image, photos: ph.map((p) => p.pid) });
+    SN.busy = ''; snDrop(); toast('스냅을 저장했어요'); await loadSnap(); window.scrollTo({ top: 0 });
+  } catch (e) { SN.busy = ''; toast(e.message); if (S.tab === 'snap') drawSnap(); }
+}
+async function snAct(fn, ok) { if (SN.act) return; SN.act = true; drawSnap(); try { await fn(); if (ok) toast(ok); } catch (e) { toast(e.message); } finally { SN.act = false; await loadSnap(); } }
+function snapClick(t) {
+  const D = SN.d, d = t.dataset, find = (id) => (SN.items || []).find((x) => x.id === id);
+  if (SN.busy && t.closest('#snForm')) return true;
+  if (t.id === 'snNew') { SN.d = { isNew: true, id: uuid(), photos: [], who: '', hc: '', wk: '', size: '', no: null, product: '', image: '' }; SN.q = ''; drawSnForm(); window.scrollTo({ top: 0 }); }
+  else if (t.id === 'snRetry') { SN.err = ''; drawSnap(); }
+  else if (t.id === 'snSave') snSave();
+  else if (t.id === 'snCancel') { if (!D.dirty || confirm('저장하지 않고 나갈까요?')) { snDrop(); drawSnap(); window.scrollTo({ top: 0 }); } }
+  else if (d.snrm) { const p = D.photos.find((x) => x.pid === d.snrm); D.photos = D.photos.filter((x) => x !== p); D.dirty = true; if (p && p.data) URL.revokeObjectURL(p.url); drawSnForm(); }
+  else if (d.snfst) { const p = D.photos.find((x) => x.pid === d.snfst); D.photos = [p, ...D.photos.filter((x) => x !== p)]; D.dirty = true; drawSnForm(); }
+  else if (d.snp) { const p = S.g.products.find((x) => x.no === Number(d.snp)); D.no = p.no; D.product = p.name; D.image = p.image || ''; D.dirty = true; const y = $('snProds').scrollTop; drawSnForm(); $('snProds').scrollTop = y; }
+  else if (d.snedit) { const x = find(d.snedit); SN.d = { isNew: false, id: x.id, photos: x.photos.map((p) => ({ ...p })), who: x.who, hc: x.hc ?? '', wk: x.wk ?? '', size: x.size ?? '', no: x.no, product: x.product, image: x.image || '' }; SN.q = ''; drawSnForm(); window.scrollTo({ top: 0 }); }
+  else if (d.snhide) { const x = find(d.snhide), h = !x.hidden; snAct(async () => { await snApi({ action: h ? 'hide' : 'show', id: x.id }); x.hidden = h; }, h ? '숨겼어요' : '다시 보이게 했어요'); }
+  else if (d.sndel) { const x = find(d.sndel); if (confirm(`${x.who} 스냅을 지울까요? 사진도 같이 지워지고 되돌릴 수 없어요.`)) snAct(() => snApi({ action: 'del', id: x.id }), '스냅을 지웠어요'); }
+  else if (d.snmv) { const [id, by] = d.snmv.split(':'), x = find(id), a = SN.items.filter((y) => y.no === x.no), i = a.indexOf(x), j = i + Number(by); if (a[j]) { [a[i], a[j]] = [a[j], a[i]]; snAct(() => snApi({ action: 'order', ids: a.map((y) => y.id) })); } }
+  else return false;
+  return true;
 }
 const redraw = () => { try { S.tab === 'naver' ? drawNaver() : draw(); } catch {} };
 function drawRn() { const i = $('rnIn'); if (i && document.activeElement !== i) i.value = S.rn; }
