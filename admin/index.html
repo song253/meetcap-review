@@ -67,6 +67,24 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .body{white-space:pre-wrap;font-size:15px;line-height:1.6;margin:0 0 12px}
 .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
 .ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--soft);display:block}
+.pt{min-width:0}.pt .pv{position:relative;display:block;width:100%;padding:0;border:0;background:none;border-radius:12px;overflow:hidden}
+.pt .pv span{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:7px}
+.pt.off .pv img{opacity:.28;filter:grayscale(1)}
+.pt .px{width:100%;min-height:40px;margin-top:5px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;font:inherit;font-size:13px;font-weight:600}
+.pt.off .px{border-color:var(--ink);background:var(--ink);color:#fff}.pt button:disabled{opacity:.45}
+.phn{font-size:12.5px;color:var(--sub);margin:-4px 0 12px}
+.ped{position:fixed;inset:0;z-index:32;background:#111;color:#fff;display:none;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ped.on{display:flex}.ped button{font:inherit;color:#fff;background:none;border:0}
+.ped .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.ped .hd button{min-height:44px;padding:0 14px;font-weight:700}.ped .hd b{font-size:15px}.ped #pedSave{background:var(--cta);border-radius:12px}.ped button:disabled{opacity:.35}
+.ped .cv{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:crosshair}
+.ped canvas{position:absolute;touch-action:none;transform-origin:0 0}
+.ped .cv p{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:14px;color:#bbb}
+.ped .ft{padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.ped .rw{display:grid;gap:6px;margin-bottom:8px}.ped .rw button{min-height:44px;border-radius:11px;background:#262626;font-size:12.5px;font-weight:600;padding:4px 2px;border:2px solid transparent}
+.ped .rw button.on{border-color:#fff;background:#3a3a3a}
+.ped .sty i{display:block;width:22px;height:22px;margin:3px auto 4px;border-radius:5px}
+.ped .hint{font-size:12px;color:#aaa;text-align:center;margin:0}
 .err{font-size:13px;color:var(--bad);background:var(--bad-t);border-radius:10px;padding:8px 10px;margin:0 0 10px}
 /* 사진 종류 */
 .kindcap{font-size:13px;font-weight:700;margin:10px 0 6px;display:flex;gap:8px;align-items:baseline}.kindcap span{font-weight:600;color:var(--sub)}.kindcap.need span{color:var(--cta)}.kindcap.done span{color:var(--ok)}
@@ -294,6 +312,12 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
   <button class="opt" id="logout" style="color:var(--bad)">로그아웃</button>
   <button class="btn ghost" id="mnClose" style="width:100%;margin-top:4px">닫기</button></div>
 <div class="view" id="view"><img id="viewImg" alt="리뷰 사진 크게 보기"></div>
+<div class="ped" id="ped" role="dialog" aria-label="사진 모자이크">
+  <div class="hd"><button id="pedX">닫기</button><b>문질러서 가리기</b><button id="pedSave" disabled>저장</button></div>
+  <div class="cv" id="pedBox"><canvas id="pedC"></canvas><p id="pedMsg">사진 여는 중…</p></div>
+  <div class="ft"><div class="rw sty" id="pedSty" style="grid-template-columns:repeat(6,1fr)"></div><div class="rw" id="pedSz" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="rw" style="grid-template-columns:repeat(3,1fr)"><button id="pedUndo">한 번 되돌리기</button><button id="pedClear">방금 한 것 지우기</button><button id="pedOrig">원본으로</button></div>
+    <p class="hint" id="pedHint"></p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
@@ -414,6 +438,14 @@ function finText(r) {
   const post = r.status === 'posted' ? '공홈에 올렸어요' : r.status === 'nopost' ? '공홈에 안 올렸어요' : r.status === 'test' ? '시험용이라 공홈에는 안 올라가요' : '';
   return `<div class="finbar"><i>✓</i><div>처리 끝 · 할 일에서 빠졌어요<small>${esc([pay, post].filter(Boolean).join(' · '))}</small></div></div>`;
 }
+// 사진 빼기·모자이크(2026-12-21): 뺀 사진도 자리에 남겨 언제든 되돌린다. 손님 원본은 서버에 그대로 있다
+function photoRow(r, busy) {
+  if (!r.photos.length) return '';
+  if (!r.pics) return `<div class="ph">${r.photos.map((u) => `<img src="${esc(u)}" alt="리뷰 사진" loading="lazy" data-view>`).join('')}</div>`;
+  const off = r.pics.filter((p) => p.hidden).length, n = r.pics.length;
+  return `<div class="ph">${r.pics.map((p) => `<div class="pt${p.hidden ? ' off' : ''}"><button class="pv" data-ped="${r.id}:${p.pid}" aria-label="사진 크게 보기, 모자이크" ${busy ? 'disabled' : ''}><img src="${esc(p.url)}" alt="리뷰 사진" loading="lazy">${p.hidden ? '<span>안 올림</span>' : p.edited ? '<span>모자이크함</span>' : ''}</button><button class="px" data-phide="${r.id}:${p.pid}:${p.hidden ? 0 : 1}" ${busy ? 'disabled' : ''}>${p.hidden ? '되돌리기' : '빼기'}</button></div>`).join('')}</div>
+    <p class="phn">${off === n ? '사진은 모두 빼고 글만 공홈에 올라가요' : off ? `${n}장 중 ${n - off}장만 공홈에 올라가요` : '사진을 누르면 모자이크할 수 있어요'}</p>`;
+}
 function card(r, fin = false) {
   const busy = S.busy.has(r.id);
   const kinds = r.photos.length ? [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', 1000], ['none', '관계없음', 300], ['nopay', '안 줌', 0]] : [['none', '글 리뷰', 300], ['nopay', '안 줌', 0]];
@@ -426,7 +458,7 @@ function card(r, fin = false) {
     <div class="meta"><span class="st">${'★'.repeat(r.star)}<i>${'★'.repeat(5 - r.star)}</i></span><span class="who">${esc(r.name || '')} · ${when(r.at)}</span></div>
     ${spec ? `<div class="spec">${esc(spec)}</div>` : ''}
     <div class="body">${esc(r.body)}</div>
-    ${r.photos.length ? `<div class="ph">${r.photos.map((u) => `<img src="${esc(u)}" alt="리뷰 사진" loading="lazy" data-view>`).join('')}</div>` : ''}
+    ${photoRow(r, busy)}
     ${r.err && r.status !== 'posted' ? `<div class="err">${esc(r.err)}</div>` : ''}
     ${r.gift ? `<div class="giftnote">수동 링크 · 적립금 없음${r.memo ? ' · ' + esc(r.memo) : ''}</div>` : ''}
     ${r.gift ? '' : `<div class="kindcap${r.kind ? ' done' : ' need'}">① 적립금 ${r.paid ? '<span>넣었어요 ✓</span>' : r.kind === 'nopay' ? '<span>안 줘요 ✓</span>' : r.kind && r.test ? '<span>시험용이라 실제로는 안 들어가요 ✓</span>' : r.kind ? `<span>${payWhen()} ✓</span>` : '<span>골라 주세요</span>'}</div><div class="kinds" style="grid-template-columns:repeat(${kinds.length},1fr)">${kinds.map(([k, t, w]) => `<button class="kind${r.kind === k ? ' on' : ''}" data-kind="${r.id}:${k}" ${busy || r.paid ? 'disabled' : ''}>${t}<small>${w ? won(w) : '0원'}</small></button>`).join('')}</div>${r.photos.length && !r.kind ? '<p class="khint">착용 사진: 사람이 입은 모습 · 상품 사진: 옷만 찍음 · 관계없음: 상품과 무관한 사진</p>' : ''}`}
@@ -536,6 +568,18 @@ function selBar() {
   return `<div class="selbar"><span><b>${n}건</b> 골랐어요 · 약 ${(n * 53).toLocaleString()}원</span><button class="x" id="rqClr">해제</button><button class="go" id="rqSend"${S.q.busy ? ' disabled' : ''}>${S.q.busy === 'send' ? '보내는 중…' : '보내기'}</button></div>`;
 }
 async function loadSt() { try { S.q.st = await api({ action: 'state' }, 'review-sync'); } catch (e) { S.q.st = { mode: '?', delay: 3 }; toast(e.message); } if (S.tab === 'req') drawReq(); }
+// 발송 결과 다시 읽기(2026-12-21): 새로고침해도 '확인 중'으로 남던 문제. 리뷰 요청 탭을 보는 동안 결과를 기다리는 건이 있으면 스스로 다시 읽는다
+async function stQuiet() {
+  if (S.q.stLoading2 || !S.q.st) return; S.q.stLoading2 = true;
+  try { const old = JSON.stringify(S.q.st.sends), st = await api({ action: 'state' }, 'review-sync'); S.q.st = st; const a = document.activeElement; if (S.tab === 'req' && old !== JSON.stringify(st.sends) && !(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) drawReq(); } catch {} finally { S.q.stLoading2 = false; }
+}
+let stTick = 0;
+setInterval(() => {
+  if (S.tab !== 'req' || document.hidden || $('main').hidden || S.q.busy || !S.q.st) return;
+  const v = Object.values(S.q.st.sends || {}).map((x) => x.status); stTick++;
+  if (v.includes('pending') || (stTick % 4 === 0 && v.some((x) => x === 'sms' || x === 'sms_pc'))) stQuiet();
+}, 15000);
+const reqAgain = () => { if (S.tab === 'req' && !S.q.busy) { loadReq(); stQuiet(); } };
 async function setSend(patch, msg) {
   try { const j = await api({ action: 'settings', ...patch }, 'review-sync'); S.q.st.mode = j.mode; S.q.st.delay = j.delay; toast(msg); loadSt(); } catch (e) { toast(e.message); }
   drawReq();
@@ -544,6 +588,19 @@ async function reqRefresh() {
   const Q = S.q; Q.busy = 'refresh'; drawReq();
   try { const j = await api({ action: 'refresh' }, 'review-sync', 140000); toast(`새로 읽었어요 · 주문 ${j.orders}건, 택배 조회 ${j.lookups}건${j.left ? ` (남은 ${j.left}건은 다음에)` : ''}`); } catch (e) { toast(e.message); }
   Q.busy = ''; await loadReq(); loadSt();
+}
+// 보낸 직후 결과 확인(2026-12-21): 4초마다, 길어야 1분. 실패한 건은 서버가 바로 다음 방법으로 보낸다. 남은 건 5분 예약이 잇는다
+async function reqWatch(orders) {
+  const last = {}, end = Date.now() + 60000; let left = orders;
+  while (left.length && Date.now() < end) {
+    toast(`도착 확인 중 · ${orders.length - left.length}/${orders.length}`);
+    await new Promise((r) => setTimeout(r, 4000));
+    for (let i = 0; i < left.length && Date.now() < end; i += 10) {
+      try { for (const x of (await api({ action: 'watch', orders: left.slice(i, i + 10) }, 'review-sync', 90000)).items) last[x.order] = x; } catch { /* 다음 번에 다시 */ }
+    }
+    left = left.filter((o) => !last[o] || last[o].status === 'pending');
+  }
+  return orders.map((o) => last[o] || { order: o, status: 'pending' });
 }
 async function reqSend() {
   const Q = S.q, st = Q.st || {}, list = [...Q.sel];
@@ -559,8 +616,11 @@ async function reqSend() {
   }
   const ok = res.filter((r) => r.status && r.status !== 'failed').length, skip = res.filter((r) => r.skipped), fail = res.filter((r) => r.failed || r.status === 'failed');
   for (const r of res) Q.sel.delete(r.order);
+  const w = await reqWatch(res.filter((r) => r.status === 'pending').map((r) => r.order)), n = (f) => w.filter(f).length;
+  const sms = n((x) => /^sms/.test(x.status)) + res.filter((r) => r.status === 'sms').length;
+  const how = [['카톡 도착', n((x) => x.status === 'sent' && x.step === 'brand')], ['알림톡 도착', n((x) => x.status === 'sent' && x.step === 'alimtalk')], ['문자로 넘어감', sms], ['아직 확인 중(5분마다 알아서 확인)', n((x) => x.status === 'pending')], ['실패', n((x) => x.status === 'failed')], ['결과 모름', n((x) => x.status === 'unknown') + res.filter((r) => r.status === 'unknown').length]].filter((x) => x[1]).map((x) => `\n· ${x[0]} ${x[1]}건`).join('');
   Q.busy = '';
-  alert(`보냈어요 ${ok}건${skip.length ? `\n건너뜀 ${skip.length}건: ${[...new Set(skip.map((r) => r.skipped))].join(', ')}` : ''}${fail.length ? `\n못 보냄 ${fail.length}건: ${[...new Set(fail.map((r) => r.failed || '실패'))].join(', ')}` : ''}`);
+  alert(`보냈어요 ${ok}건${how}${skip.length ? `\n건너뜀 ${skip.length}건: ${[...new Set(skip.map((r) => r.skipped))].join(', ')}` : ''}${fail.length ? `\n못 보냄 ${fail.length}건: ${[...new Set(fail.map((r) => r.failed || '실패'))].join(', ')}` : ''}`);
   await loadReq(); loadSt();
 }
 function reqClick(t) {
@@ -713,12 +773,105 @@ async function act(id, body, ok, was) {
   catch (e) { toast(e.message); }
   finally { S.keep.delete(id); S.busy.delete(id); draw(); }
 }
+async function photoAct(id, body, ok) {
+  if (S.busy.has(id)) return false;
+  S.busy.add(id); draw();
+  try { await api({ ...body, id }, undefined, 60000); await load(true); toast(ok); return true; }
+  catch (e) { toast(e.message); return false; }
+  finally { S.busy.delete(id); draw(); }
+}
+/* ── 손가락 모자이크 ── */
+const PST = [['sq', '네모', 'repeating-conic-gradient(#ddd 0 25%,#777 0 50%) 0 0/11px 11px'], ['big', '큰 네모', 'repeating-conic-gradient(#ddd 0 25%,#777 0 50%) 0 0/22px 22px'], ['dot', '동그라미', 'radial-gradient(#ddd 48%,#555 54%) 0 0/7.4px 7.4px'], ['blur', '뿌옇게', 'linear-gradient(135deg,#eee,#666)'], ['black', '검정', '#000;box-shadow:0 0 0 1px #777'], ['white', '흰색', '#fff']];
+const PSZ = [['얇게', 20], ['보통', 40], ['굵게', 72]];
+const P = { on: false, sty: 'sq', sz: 1, strokes: [], fx: {}, base: null, z: 1, x: 0, y: 0, fit: 1, ptr: new Map(), cur: null, pinch: null, saving: false };
+const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+// 원래 모습을 짐작하지 못하게, 먼저 아주 작게 줄여(칸마다 평균 색) 다시 키운다
+function pedTiny(cell) {
+  let c = P.base; const w = Math.max(1, Math.round(c.width / cell)), h = Math.max(1, Math.round(c.height / cell));
+  while (c.width > w || c.height > h) { const n = mkc(Math.max(w, Math.ceil(c.width / 2)), Math.max(h, Math.ceil(c.height / 2))); const g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, n.width, n.height); c = n; }
+  return c;
+}
+function pedFx(sty) {
+  if (P.fx[sty]) return P.fx[sty];
+  const W = P.base.width, H = P.base.height, u = Math.min(W, H), o = mkc(W, H), g = o.getContext('2d');
+  if (sty === 'black' || sty === 'white') { g.fillStyle = sty === 'black' ? '#111' : '#fff'; g.fillRect(0, 0, W, H); }
+  else if (sty === 'blur') { let c = pedTiny(u / 26); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; while (c.width * 2 < W) { const n = mkc(c.width * 2, c.height * 2), k = n.getContext('2d'); k.imageSmoothingEnabled = true; k.drawImage(c, 0, 0, n.width, n.height); c = n; } g.drawImage(c, 0, 0, W, H); }
+  else {
+    const t = pedTiny(u / (sty === 'big' ? 18 : 34)); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, W, H);
+    if (sty === 'dot') { const d = t.getContext('2d').getImageData(0, 0, t.width, t.height).data, cw = W / t.width, ch = H / t.height; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, W, H); for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) { const i = (y * t.width + x) * 4; g.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; g.beginPath(); g.arc((x + .5) * cw, (y + .5) * ch, Math.min(cw, ch) * .48, 0, 7); g.fill(); } }
+  }
+  return P.fx[sty] = o;
+}
+function pedSeg(s, a, b) { const g = $('pedC').getContext('2d'); g.strokeStyle = g.createPattern(pedFx(s.sty), 'no-repeat'); g.lineWidth = s.w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0] + .01, b[1]); g.stroke(); }
+function pedRedraw() { const g = $('pedC').getContext('2d'); g.drawImage(P.base, 0, 0); for (const s of P.strokes) s.pts.forEach((p, i) => pedSeg(s, s.pts[Math.max(0, i - 1)], p)); }
+function pedPlace() { $('pedC').style.transform = `translate(${P.x}px,${P.y}px) scale(${P.fit * P.z})`; }
+function pedFit() {
+  const b = $('pedBox').getBoundingClientRect(); if (!P.base || !b.width) return;
+  P.fit = Math.min(b.width / P.base.width, b.height / P.base.height); P.z = 1;
+  P.x = (b.width - P.base.width * P.fit) / 2; P.y = (b.height - P.base.height * P.fit) / 2; pedPlace();
+}
+function pedUi() {
+  $('pedSty').innerHTML = PST.map(([k, t, bg]) => `<button data-psty="${k}" class="${P.sty === k ? 'on' : ''}" aria-pressed="${P.sty === k}"><i style="background:${bg}"></i>${t}</button>`).join('');
+  $('pedSz').innerHTML = PSZ.map(([t], i) => `<button data-psz="${i}" class="${P.sz === i ? 'on' : ''}" aria-pressed="${P.sz === i}">${t}</button>`).join('');
+  const n = P.strokes.length; $('pedSave').disabled = !n || P.saving; $('pedSave').textContent = P.saving ? '저장 중…' : '저장'; $('pedX').disabled = P.saving;
+  $('pedUndo').disabled = $('pedClear').disabled = !n || P.saving; $('pedOrig').disabled = !P.edited || P.saving;
+  $('pedHint').textContent = P.posted ? '저장하면 공홈 사진도 바로 바뀌어요 · 두 손가락으로 확대' : '두 손가락으로 확대할 수 있어요 · 원본은 따로 남아요';
+}
+async function pedOpen(id, pid) {
+  const r = S.items.find((x) => x.id === id), p = r && (r.pics || []).find((x) => x.pid === pid); if (!p) return;
+  const my = P.tk = uuid(); Object.assign(P, { on: true, id, pid, edited: p.edited, posted: r.status === 'posted', strokes: [], fx: {}, base: null, cur: null, pinch: null, saving: false }); P.ptr.clear();
+  $('pedMsg').hidden = false; $('pedMsg').textContent = '사진 여는 중…'; $('pedC').hidden = true; $('ped').classList.add('on'); document.body.style.overflow = 'hidden'; pedUi();
+  let u;
+  try {
+    const q = await fetch(p.url); if (!q.ok) throw new Error(); u = URL.createObjectURL(await q.blob());
+    const im = new Image(); im.src = u; await im.decode(); if (P.tk !== my) return;
+    const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), c = mkc(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    P.base = c; $('pedC').width = c.width; $('pedC').height = c.height; $('pedMsg').hidden = true; $('pedC').hidden = false; pedRedraw(); pedFit();
+  } catch { if (P.tk === my) $('pedMsg').textContent = '사진을 열지 못했어요. 닫고 새로고침한 뒤 다시 눌러 주세요'; }
+  finally { if (u) URL.revokeObjectURL(u); }
+}
+function pedClose() { P.on = false; P.tk = null; P.base = null; P.fx = {}; P.strokes = []; $('pedC').width = $('pedC').height = 1; $('ped').classList.remove('on'); document.body.style.overflow = ''; }
+const pedAt = (e) => { const b = $('pedBox').getBoundingClientRect(), k = P.fit * P.z; return [(e.clientX - b.left - P.x) / k, (e.clientY - b.top - P.y) / k]; };
+$('pedBox').addEventListener('pointerdown', (e) => {
+  if (!P.base || P.saving || P.ptr.size > 1) return; e.preventDefault(); try { $('pedBox').setPointerCapture(e.pointerId); } catch {}
+  P.ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (P.ptr.size === 1) { P.cur = { sty: P.sty, w: PSZ[P.sz][1] / (P.fit * P.z), pts: [pedAt(e)] }; P.strokes.push(P.cur); pedSeg(P.cur, P.cur.pts[0], P.cur.pts[0]); }
+  else { if (P.cur) { P.strokes.pop(); P.cur = null; pedRedraw(); } const [a, b] = [...P.ptr.values()]; P.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2, z: P.z, x: P.x, y: P.y }; } // 두 손가락이면 그리던 것은 취소하고 확대·이동
+});
+$('pedBox').addEventListener('pointermove', (e) => {
+  if (!P.ptr.has(e.pointerId) || !P.base) return; P.ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (P.pinch && P.ptr.size === 2) {
+    const [a, b] = [...P.ptr.values()], q = P.pinch, box = $('pedBox').getBoundingClientRect(), z = Math.min(6, Math.max(1, q.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / q.d)), k = z / q.z;
+    const mx = (a[0] + b[0]) / 2 - box.left, my = (a[1] + b[1]) / 2 - box.top;
+    P.x = mx - (q.mx - box.left - q.x) * k; P.y = my - (q.my - box.top - q.y) * k; P.z = z; if (z === 1) pedFit(); else pedPlace();
+  } else if (P.cur) for (const m of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const p = pedAt(m), l = P.cur.pts[P.cur.pts.length - 1]; P.cur.pts.push(p); pedSeg(P.cur, l, p); }
+});
+const pedUp = (e) => { if (!P.ptr.delete(e.pointerId)) return; P.cur = null; if (!P.ptr.size) P.pinch = null; pedUi(); };
+$('pedBox').addEventListener('pointerup', pedUp); $('pedBox').addEventListener('pointercancel', pedUp);
+window.addEventListener('resize', () => { if (P.on) pedFit(); });
+$('ped').addEventListener('click', async (e) => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return; e.stopPropagation();
+  if (t.dataset.psty) P.sty = t.dataset.psty; else if (t.dataset.psz) P.sz = Number(t.dataset.psz);
+  else if (t.id === 'pedUndo') { P.strokes.pop(); pedRedraw(); } else if (t.id === 'pedClear') { P.strokes = []; pedRedraw(); }
+  else if (t.id === 'pedX') { if (!P.strokes.length || confirm('저장하지 않은 모자이크가 있어요. 그냥 닫을까요?')) pedClose(); return; }
+  else if (t.id === 'pedOrig') { if (!confirm(P.posted ? '모자이크를 모두 없애고 원본으로 되돌릴까요? 공홈 사진도 원본으로 바뀌어요.' : '모자이크를 모두 없애고 원본으로 되돌릴까요?')) return; P.saving = true; pedUi(); if (await photoAct(P.id, { action: 'photoReset', pid: P.pid }, '원본으로 되돌렸어요')) return pedClose(); P.saving = false; }
+  else if (t.id === 'pedSave') {
+    P.saving = true; pedUi(); let b = null;
+    try { for (const q of [.9, .8, .65]) { b = await new Promise((ok) => $('pedC').toBlob(ok, 'image/jpeg', q)); if (b && b.size < 2.8e6) break; b = null; } } catch {}
+    if (!b) toast('사진을 저장할 수 없었어요. 다시 해 주세요');
+    else if (await photoAct(P.id, { action: 'photoEdit', pid: P.pid, eid: uuid(), data: await snB64(b) }, P.posted ? '모자이크했어요 · 공홈도 바꿨어요' : '모자이크했어요')) return pedClose();
+    P.saving = false;
+  }
+  pedUi();
+});
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,img[data-view]'); if (!t) return;
   if (t.dataset.tab) { S.tab = t.dataset.tab; draw(); window.scrollTo({ top: 0 }); }
   else if (t.dataset.kind) { const [id, kind] = t.dataset.kind.split(':'); const r = S.items.find((x) => x.id === id); if (r && r.kind !== kind) { const was = shown().todo.includes(r); r.kind = kind; act(id, { action: 'kind', kind }, kind === 'nopay' ? '적립금은 안 줘요' : r.test ? '적립금을 정했어요 · 시험용이라 실제로는 안 들어가요' : pcOn() ? '적립금을 정했어요 · 1~2분 안에 들어가요' : '적립금을 정했어요 · 지금 PC가 꺼져 있어서, PC를 켜면 그때 넣어요', was); } }
   else if (t.dataset.post) act(t.dataset.post, { action: 'post' }, '공홈에 올렸어요');
   else if (t.dataset.no) openSheet(t.dataset.no);
+  else if (t.dataset.phide) { const [id, pid, h] = t.dataset.phide.split(':'), on = (S.items.find((x) => x.id === id) || {}).status === 'posted'; photoAct(id, { action: 'photoHide', pid, hide: h === '1' }, h === '1' ? (on ? '공홈에서도 이 사진을 뺐어요' : '이 사진은 안 올려요') : on ? '공홈에 다시 넣었어요' : '사진을 되돌렸어요'); }
+  else if (t.dataset.ped) { const [id, pid] = t.dataset.ped.split(':'); pedOpen(id, pid); }
   else if (t.dataset.why) { const id = $('sheet').dataset.id; closeSheet(); act(id, { action: 'nopost', why: t.dataset.why }, '올리지 않기로 했어요'); }
   else if (reqClick(t)) {}
   else if (S.tab === 'snap' && snapClick(t)) {}
@@ -931,9 +1084,9 @@ $('vSave').onclick = async () => {
 $('mnClose').onclick = closeSheet;
 $('dim').onclick = closeSheet; $('shClose').onclick = closeSheet;
 $('view').onclick = () => $('view').classList.remove('on');
-$('reload').onclick = () => load();
+$('reload').onclick = () => { load(); reqAgain(); };
 $('showTest').onchange = (e) => { S.test = e.target.checked; closeSheet(); draw(); if (S.test) load(true); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('main').hidden) load(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('main').hidden) { load(true); reqAgain(); } });
 
 async function enter() {
   $('login').hidden = true; $('main').hidden = false; $('tabs').hidden = false; $('reload').hidden = false; $('menu').hidden = false;
