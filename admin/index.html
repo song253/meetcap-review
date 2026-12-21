@@ -438,6 +438,15 @@ function card(r, fin = false) {
 }
 // ── 리뷰 요청(2026-12-12 v2): ALPS 배달완료 주문 중 리뷰 요청을 보냈는지. 기간 직접 고르기·상품 사진·상품별 보기·정렬·검색·CSV ──
 const RQ = { unsent: '미발송', sent: '발송 · 안 열어 봄', opened: '발송 · 열어 봄', written: '리뷰 씀', claim: '취소·반품·교환', notyet: 'ALPS 배달 전' };
+// 발송 결과(2026-12-21): 접수만 된 것·도착·실패를 나눠 보여 준다. 결과는 review-sync state의 sends
+const RQV = { brand: '카톡', alimtalk: '알림톡', sms: '문자' };
+function rqLabel(x) {
+  const s = (S.q.st && S.q.st.sends || {})[x.order]; if (!s) return RQ[x.status];
+  if (x.status === 'unsent') return s.status === 'failed' ? '발송 실패' : RQ.unsent;
+  if (x.status !== 'sent') return RQ[x.status];
+  const how = RQV[s.step] || '';
+  return { pending: `${how} 결과 확인 중`.trim(), sent: `${how} 도착 · 안 열어 봄`.trim(), sms: '문자 보내기 대기', sms_pc: '문자 보내는 중', failed: '발송 실패', unknown: '결과 모름' }[s.status] || RQ[x.status];
+}
 const RQK = (st) => st === 'opened' ? 'sent' : st;
 const RQF = [['unsent', '미발송', '보낼 대상'], ['sent', '발송함', '아직 안 씀'], ['written', '리뷰 씀', ''], ['notyet', '배달 전', 'ALPS 기준'], ['claim', '취소·반품', '보내지 않음'], ['all', '전체', '']];
 const RQP = [[0, '오늘'], [7, '7일'], [30, '1개월'], [90, '3개월'], [180, '6개월'], [365, '1년'], [-1, '전체']];
@@ -479,7 +488,7 @@ function reqRow(x) {
     <div class="tx"><b>${esc(x.name || '고객')}<span class="ord">${esc(x.order)}</span>${x.buyer === 'naver' ? '<span class="tag">네이버페이</span>' : x.buyer === 'guest' ? '<span class="tag">비회원</span>' : ''}</b>
     <span class="pn">${esc(it.map((i) => i.name + (i.option ? ' · ' + sz(i.option) : '')).join('  /  ') || '상품')}</span>
     <small>${when}${x.sentAt ? ' · 요청 ' + md(x.sentAt) : ''}${x.ordered ? ' · 주문 ' + md(x.ordered) : ''}</small></div>
-    <span class="pill">${RQ[x.status]}</span></div>`;
+    <span class="pill">${esc(rqLabel(x))}</span></div>`;
 }
 function drawReq() {
   const Q = S.q; if (!Q.items && !Q.loading) loadReq(); if (!Q.st && !Q.stLoading) { Q.stLoading = true; loadSt(); } if (!S.g.products && !S.g.loadingP) loadProducts();
@@ -586,7 +595,7 @@ function reqInput(el) {
 }
 function reqCsv() {
   const D = reqData(); const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [['주문번호', '이름', '상태', '배달완료일', '주문일', '요청일', '상품', '구매'].map(c).join(',')].concat(D.list.map((x) => [x.order, x.name, RQ[x.status], ymdK(x.at), x.ordered ? ymdK(x.ordered) : '', x.sentAt ? ymdK(x.sentAt) : '', (x.items || []).map((i) => i.name + (i.option ? ' ' + sz(i.option) : '')).join(' / '), x.buyer === 'naver' ? '네이버페이' : x.buyer === 'guest' ? '비회원' : '회원'].map(c).join(',')));
+  const lines = [['주문번호', '이름', '상태', '배달완료일', '주문일', '요청일', '상품', '구매'].map(c).join(',')].concat(D.list.map((x) => [x.order, x.name, rqLabel(x), ymdK(x.at), x.ordered ? ymdK(x.ordered) : '', x.sentAt ? ymdK(x.sentAt) : '', (x.items || []).map((i) => i.name + (i.option ? ' ' + sz(i.option) : '')).join(' / '), x.buyer === 'naver' ? '네이버페이' : x.buyer === 'guest' ? '비회원' : '회원'].map(c).join(',')));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' })); a.download = `리뷰요청_${D.from === '2000-01-01' ? '전체' : D.from}_${D.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 async function loadReq() { S.q.loading = true; try { const j = await api({ action: 'targets' }); S.q.items = j.items; S.q.updated = j.updated; } catch (e) { toast(e.message); S.q.items = []; } finally { S.q.loading = false; } if (S.tab === 'req') drawReq(); }
