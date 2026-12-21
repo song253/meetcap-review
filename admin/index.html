@@ -257,6 +257,14 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .qall{border:1.5px solid var(--line);background:#fff;border-radius:10px;height:38px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .rq .ck{flex:none;width:24px;height:24px;border:2px solid #c9ccd1;border-radius:7px;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1}
 .rq .ck.on{background:var(--ink);border-color:var(--ink)}.rq .ck0{flex:none;width:24px}
+.snd{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.snd[hidden],.snd [hidden]{display:none!important}
+.snd>div{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:26px 24px 22px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.snd h2{font-size:19px;margin:0 0 4px}.snd p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
+.snd .tk{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:18px 0 9px}.snd .tk i{display:block;height:100%;width:0;border-radius:9px;background:var(--cta);transition:width .5s var(--ease)}
+.snd .tm{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}.snd .tm b{font-weight:700}.snd .tm span{color:var(--sub)}
+.snd ul{list-style:none;margin:16px 0 0;padding:12px 14px;background:var(--soft);border-radius:14px;font-size:14px}.snd li{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.snd li b{font-variant-numeric:tabular-nums;white-space:nowrap}.snd li.bad{color:var(--bad)}
+.snd .nt{margin-top:14px;font-size:13px}.snd button{width:100%;height:48px;margin-top:18px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .selbar{position:sticky;bottom:12px;z-index:5;margin:12px 0 0;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .selbar span{flex:1;font-size:14px;line-height:1.4}.selbar button{border:0;border-radius:10px;height:38px;padding:0 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .selbar .x{background:transparent;color:#fff;text-decoration:underline;text-underline-offset:3px;padding:0 6px}.selbar .go{background:#fff;color:var(--ink)}.selbar .go:disabled{opacity:.6}
@@ -589,38 +597,88 @@ async function reqRefresh() {
   try { const j = await api({ action: 'refresh' }, 'review-sync', 140000); toast(`새로 읽었어요 · 주문 ${j.orders}건, 택배 조회 ${j.lookups}건${j.left ? ` (남은 ${j.left}건은 다음에)` : ''}`); } catch (e) { toast(e.message); }
   Q.busy = ''; await loadReq(); loadSt();
 }
+// 보내기 진행 창(2026-12-21): 막대는 실제로 끝난 건수만큼 움직인다. 예상 시간은 실제 20건 발송 기록(접수 건당 1.4초, 결과 확인 약 60초)으로 잡는다
+const SND = { on: false, t: null };
+const sndSec = (n) => (n >= 60 ? `${Math.floor(n / 60)}분${n % 60 ? ` ${n % 60}초` : ''}` : `${n}초`);
+const sndWait = (n) => (n ? Math.min(62, 6 + n * 2.8) : 0); // 결과 확인에 걸리는 시간(초)
+const sndGuess = (n) => Math.max(5, Math.round((n * 1.4 + sndWait(n)) / 5) * 5);
+function sndRows(x) { // [이름, 건수, 문제인지]
+  return [['카톡 도착', x.brand], ['알림톡 도착', x.ata], ['문자로 넘어감 (PC가 보내요)', x.sms], ['확인 중', x.wait], ['건너뜀', x.skip], ['못 보냄', x.fail, 1], ['결과 모름', x.unk, 1], ['아직 안 보냄', x.rest, 1]].filter((r) => r[1])
+    .map((r) => `<li${r[2] ? ' class="bad"' : ''}><span>${r[0]}</span><b>${r[1]}건</b></li>`).join('');
+}
+function sndCount() {
+  const x = { brand: 0, ata: 0, sms: 0, wait: 0, skip: 0, fail: 0, unk: 0, rest: 0 };
+  for (const r of SND.res) {
+    const w = SND.last[r.order] || r, st = w.status;
+    if (r.skipped) x.skip++;
+    else if (r.failed || st === 'failed') x.fail++;
+    else if (/^sms/.test(st)) x.sms++;
+    else if (st === 'sent') x[w.step === 'alimtalk' ? 'ata' : 'brand']++;
+    else if (st === 'unknown') x.unk++;
+    else x.wait++;
+  }
+  return x;
+}
+function sndDraw() {
+  if (!SND.on) return;
+  const x = sndCount(), n = SND.total, got = SND.res.length, fin = got - x.wait, sec = (Date.now() - SND.t0) / 1000;
+  const remain = SND.stage === 'send' ? (n - got) * 1.4 + sndWait(n) - Math.min(6, (Date.now() - SND.tb) / 1000) : sndWait(SND.watchN) - (Date.now() - SND.t1) / 1000;
+  const left = Math.ceil(remain);
+  $('sndH').textContent = SND.stage === 'send' ? '보내는 중이에요' : '도착했는지 확인 중이에요';
+  $('sndP').textContent = SND.stage === 'send' ? `${n}건 중 ${got}건 보냄` : `${n}건 중 ${fin}건 확인 끝`;
+  const pc = Math.round((got / n) * 40 + (SND.stage === 'send' ? 0 : (fin / n) * 60)); // 보내기 40, 확인 60
+  $('sndI').style.width = Math.max(3, pc) + '%'; $('sndT').setAttribute('aria-valuenow', pc);
+  $('sndL').textContent = left > 3 ? `약 ${sndSec(left)} 남음` : '거의 다 됐어요'; $('sndE').textContent = `${sndSec(Math.floor(sec))} 지남`;
+  const u = sndRows(x); $('sndU').innerHTML = u; $('sndU').hidden = !u;
+  $('sndN').textContent = SND.stage === 'send' ? '다 보낼 때까지 이 창을 닫지 마세요.' : '카톡이 안 되는 분은 알림톡으로 바로 다시 보내고 있어요. 이제 창을 닫아도 확인은 알아서 이어져요.';
+}
+function sndOpen(n) {
+  Object.assign(SND, { on: true, stage: 'send', total: n, res: [], last: {}, t0: Date.now(), tb: Date.now(), t1: 0, watchN: 0 });
+  let el = $('snd'); if (!el) { el = document.createElement('div'); el.id = 'snd'; el.className = 'snd'; document.body.appendChild(el); }
+  el.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="sndH" tabindex="-1"><h2 id="sndH"></h2><p id="sndP"></p><div class="tk" id="sndT" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="sndI"></i></div><div class="tm" id="sndM"><b id="sndL"></b><span id="sndE"></span></div><ul id="sndU"></ul><p class="nt" id="sndN"></p></div>`;
+  el.hidden = false; el.firstChild.focus(); clearInterval(SND.t); SND.t = setInterval(sndDraw, 1000); sndDraw();
+}
+function sndEnd() {
+  clearInterval(SND.t); SND.on = false;
+  const x = sndCount(), why = (k) => [...new Set(SND.res.map((r) => r[k]).filter(Boolean))].join(', '); x.rest = SND.total - SND.res.length;
+  const ok = x.brand + x.ata + x.sms + x.wait + x.unk;
+  $('sndH').textContent = ok ? `${ok}건 보냈어요` : '보낸 게 없어요'; $('sndP').textContent = `${sndSec(Math.max(1, Math.round((Date.now() - SND.t0) / 1000)))} 걸렸어요`;
+  $('sndI').style.width = '100%'; $('sndT').hidden = $('sndM').hidden = true;
+  $('sndU').innerHTML = sndRows(x); $('sndU').hidden = !$('sndU').innerHTML;
+  const nt = [x.wait && '확인 중인 건 5분마다 알아서 확인해요.', x.skip && '건너뛴 이유: ' + why('skipped'), x.fail && '못 보낸 이유: ' + (why('failed') || '발송 실패')].filter(Boolean);
+  $('sndN').innerHTML = nt.map(esc).join('<br>');
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '확인'; b.onclick = () => { $('snd').hidden = true; }; $('snd').firstChild.appendChild(b); b.focus();
+}
+window.addEventListener('beforeunload', (e) => { if (SND.on && SND.stage === 'send') { e.preventDefault(); e.returnValue = ''; } }); // 보내는 도중 닫으면 남은 건이 안 나간다
 // 보낸 직후 결과 확인(2026-12-21): 4초마다, 길어야 1분. 실패한 건은 서버가 바로 다음 방법으로 보낸다. 남은 건 5분 예약이 잇는다
 async function reqWatch(orders) {
-  const last = {}, end = Date.now() + 60000; let left = orders;
+  const last = SND.last, end = Date.now() + 60000; let left = orders;
+  SND.stage = 'watch'; SND.t1 = Date.now(); SND.watchN = orders.length; sndDraw();
   while (left.length && Date.now() < end) {
-    toast(`도착 확인 중 · ${orders.length - left.length}/${orders.length}`);
     await new Promise((r) => setTimeout(r, 4000));
     for (let i = 0; i < left.length && Date.now() < end; i += 10) {
       try { for (const x of (await api({ action: 'watch', orders: left.slice(i, i + 10) }, 'review-sync', 90000)).items) last[x.order] = x; } catch { /* 다음 번에 다시 */ }
+      sndDraw();
     }
     left = left.filter((o) => !last[o] || last[o].status === 'pending');
   }
-  return orders.map((o) => last[o] || { order: o, status: 'pending' });
 }
 async function reqSend() {
   const Q = S.q, st = Q.st || {}, list = [...Q.sel];
   if (!list.length || Q.busy) return;
   if (st.mode !== 'manual' && st.mode !== 'auto') { toast("발송이 꺼져 있어요. 위 발송 설정에서 '고른 것만 보내기'를 눌러 주세요"); return; }
-  if (!confirm(`${list.length}건에 리뷰 요청을 보낼까요?\n\n카카오 브랜드 메시지 1건 53원 · 약 ${(list.length * 53).toLocaleString()}원\n(안 되면 알림톡이나 문자로 가요)\n\n이미 보냈거나 취소·반품된 주문은 알아서 빼요.`)) return;
-  Q.busy = 'send'; drawReq();
-  const res = [];
+  if (!confirm(`${list.length}건에 리뷰 요청을 보낼까요?\n\n카카오 브랜드 메시지 1건 53원 · 약 ${(list.length * 53).toLocaleString()}원\n(안 되면 알림톡이나 문자로 가요)\n예상 시간 약 ${sndSec(sndGuess(list.length))}\n\n이미 보냈거나 취소·반품된 주문은 알아서 빼요.`)) return;
+  Q.busy = 'send'; drawReq(); sndOpen(list.length);
+  const res = SND.res;
   for (let i = 0; i < list.length; i += 5) {
-    toast(`보내는 중 ${Math.min(i + 5, list.length)}/${list.length}`);
+    SND.tb = Date.now();
     try { res.push(...(await api({ action: 'pick', orders: list.slice(i, i + 5) }, 'review-sync', 90000)).items); }
     catch (e) { res.push(...list.slice(i, i + 5).map((o) => ({ order: o, failed: e.message }))); if (/꺼져|08:00|열쇠/.test(e.message)) break; }
+    SND.tb = Date.now(); sndDraw();
   }
-  const ok = res.filter((r) => r.status && r.status !== 'failed').length, skip = res.filter((r) => r.skipped), fail = res.filter((r) => r.failed || r.status === 'failed');
   for (const r of res) Q.sel.delete(r.order);
-  const w = await reqWatch(res.filter((r) => r.status === 'pending').map((r) => r.order)), n = (f) => w.filter(f).length;
-  const sms = n((x) => /^sms/.test(x.status)) + res.filter((r) => r.status === 'sms').length;
-  const how = [['카톡 도착', n((x) => x.status === 'sent' && x.step === 'brand')], ['알림톡 도착', n((x) => x.status === 'sent' && x.step === 'alimtalk')], ['문자로 넘어감', sms], ['아직 확인 중(5분마다 알아서 확인)', n((x) => x.status === 'pending')], ['실패', n((x) => x.status === 'failed')], ['결과 모름', n((x) => x.status === 'unknown') + res.filter((r) => r.status === 'unknown').length]].filter((x) => x[1]).map((x) => `\n· ${x[0]} ${x[1]}건`).join('');
-  Q.busy = '';
-  alert(`보냈어요 ${ok}건${how}${skip.length ? `\n건너뜀 ${skip.length}건: ${[...new Set(skip.map((r) => r.skipped))].join(', ')}` : ''}${fail.length ? `\n못 보냄 ${fail.length}건: ${[...new Set(fail.map((r) => r.failed || '실패'))].join(', ')}` : ''}`);
+  await reqWatch(res.filter((r) => r.status === 'pending').map((r) => r.order));
+  Q.busy = ''; sndEnd();
   await loadReq(); loadSt();
 }
 function reqClick(t) {
