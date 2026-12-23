@@ -441,7 +441,7 @@ function draw() {
 }
 // 끝낸 리뷰 위에 붙는 한 줄 요약: 적립금이 어떻게 되는지 + 공홈
 function finText(r) {
-  const amt = { wear: r.reward?.wear ?? 2000, photo: r.reward?.photo ?? 1000, none: r.reward?.text ?? 300 }[r.kind];
+  const amt = { wear: r.reward?.wear ?? 2000, photo: r.reward?.photo ?? 1500, none: r.reward?.text ?? 1000 }[r.kind];
   const pay = r.gift ? '수동 링크라 적립금 없음' : r.kind === 'nopay' ? '적립금 안 줌' : r.test ? `적립금 ${won(amt)}으로 정함 · 시험용이라 실제로는 안 들어가요` : r.paid ? `적립금 ${won(amt)} 넣었어요` : (pcOn() ? `적립금 ${won(amt)} · 1~2분 안에 자동으로 들어가요` : `적립금 ${won(amt)} · PC 내부 시스템을 켜면 그때 들어가요`);
   const post = r.status === 'posted' ? '공홈에 올렸어요' : r.status === 'nopost' ? '공홈에 안 올렸어요' : r.status === 'test' ? '시험용이라 공홈에는 안 올라가요' : '';
   return `<div class="finbar"><i>✓</i><div>처리 끝 · 할 일에서 빠졌어요<small>${esc([pay, post].filter(Boolean).join(' · '))}</small></div></div>`;
@@ -456,7 +456,7 @@ function photoRow(r, busy) {
 }
 function card(r, fin = false) {
   const busy = S.busy.has(r.id);
-  const kinds = r.photos.length ? [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', 1000], ['none', '관계없음', 300], ['nopay', '안 줌', 0]] : [['none', '글 리뷰', 300], ['nopay', '안 줌', 0]];
+  const kinds = r.photos.length ? [['wear', '착용 사진', r.reward?.wear ?? 2000], ['photo', '상품 사진', r.reward?.photo ?? 1500], ['none', '관계없음', r.reward?.text ?? 1000], ['nopay', '안 줌', 0]] : [['none', '글 리뷰', r.reward?.text ?? 1000], ['nopay', '안 줌', 0]];
   const spec = [r.spec.hc && r.spec.hc + 'cm', r.spec.wk && r.spec.wk + 'kg', r.spec.u && '평소 ' + r.spec.u, r.spec.s && '산 ' + r.spec.s, FIT[r.fit]].filter(Boolean).join(' · ');
   const act = r.status === 'review' ? `<button class="btn dark" data-post="${r.id}" ${busy ? 'disabled' : ''}>공홈에 올리기</button><button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>올리지 않기</button>`
     : r.status === 'posted' ? `<button class="btn ghost" data-no="${r.id}" ${busy ? 'disabled' : ''}>공홈에서 내리기</button>`
