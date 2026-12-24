@@ -100,9 +100,10 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .go{position:relative;width:100%;height:56px;border:0;border-radius:16px;background:var(--cta);color:#fff;box-shadow:0 6px 18px rgba(212,87,42,.32);font-weight:700;font-size:17px;line-height:1;font-family:inherit;transition:transform .15s var(--ease),background .25s,opacity .25s;overflow:hidden}
 .go:active:not(:disabled){transform:scale(.97);background:var(--cta-d)}.go:disabled{background:#d5d7da;color:#fff;box-shadow:none}
 .go .ar{display:inline-block;margin-left:6px;transition:transform .2s}.go.start .ar{animation:nudge 1.4s ease-in-out infinite}
-.go.start{animation:breathe 2.2s ease-in-out infinite}
+/* 숨쉬는 그림자는 투명도만 바꾼다: 그림자 크기를 계속 다시 그리면 폰에서 무겁다(2026-12-24) */
+.bar>div{position:relative;z-index:0}.bar>div:has(.go.start)::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:56px;border-radius:16px;box-shadow:0 8px 28px rgba(212,87,42,.55);opacity:0;will-change:opacity;animation:breathe 2.2s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
-@keyframes breathe{0%,100%{box-shadow:0 6px 18px rgba(212,87,42,.32)}50%{box-shadow:0 8px 28px rgba(212,87,42,.55)}}
+@keyframes breathe{0%,100%{opacity:0}50%{opacity:.75}}
 .go.ghost{background:none;box-shadow:none;color:var(--sub);height:42px;font-weight:600;margin-top:2px}
 .go .spin{display:none;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rot .7s linear infinite;margin:auto}
 .go.busy .t{display:none}.go.busy .spin{display:block}
@@ -149,7 +150,7 @@ details{font-size:13px;color:var(--sub);padding:0 16px 12px 52px;margin-top:-8px
 .tell .also{display:block;margin-top:6px}.tell .also[hidden]{display:none}
 .lead.tell{font-size:15px;padding-left:1px;letter-spacing:-.01em;word-break:keep-all;text-wrap:wrap}/* 윗줄을 단어 단위로 최대한 채우고, '큰 도움이 돼요.'는 한 덩어리로 내린다(돼요만 남지 않게) *//* ㅈ이 ㅇ보다 바깥으로 보여서 1px 안으로 */
 .scr.still{overflow-y:hidden;overscroll-behavior:none;touch-action:pan-x}
-@media (prefers-reduced-motion:reduce){.scr{transform:none!important}.go.start,.go.start .ar,.prog i::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.scr{transform:none!important}.bar>div::before,.go.start .ar,.prog i::after{animation:none!important}}
 body.gift .meter,body.gift #rule{display:none!important}
 .perk{word-break:keep-all;margin:22px 0 0;padding:18px 18px 8px;border:1px solid #e6e6e3;border-radius:16px;text-align:left}.perk .ph{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink)}.perk ul{list-style:none;margin:0;padding:0}.perk li{position:relative;padding:10px 0 10px 14px;border-top:1px solid #f0f0ee;font-size:14px;color:#444}.perk li::before{content:'·';position:absolute;left:2px;color:var(--ink);font-weight:700}.perk li b{color:var(--ink);font-weight:700}.join{display:block;margin:22px auto 0;max-width:280px;padding:15px 0;border-radius:14px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;text-decoration:none;text-align:center}.done .join{max-width:none;margin-top:18px}.joinsub{font-size:12.5px;color:var(--sub);margin:10px 0 0;text-align:center}
 /* 네이버페이 비회원 끝 화면: 혜택 상자까지 한 화면에 들어가게 위쪽을 줄인다 */
@@ -166,7 +167,6 @@ body.gift .meter,body.gift #rule{display:none!important}
 .king h2{font-size:14px;margin:16px 0 4px}.king ul{list-style:none;margin:0;padding:0;color:#4c5056;font-size:13.5px}.king li{position:relative;padding:2px 0 2px 12px}.king li::before{content:'·';position:absolute;left:2px;font-weight:700}
 .kingdone{margin:22px 0 0;padding:13px 16px;border-radius:16px;background:var(--tint);font-size:13.5px;color:#4c5056;line-height:1.55}.kingdone b{display:block;color:var(--ink);font-size:15px}
 .scr.on .done>.kingdone{animation:rise .5s 1.25s var(--ease) both}.done.ng .kingdone{margin-top:12px;padding:9px 14px;font-size:12.5px}.done.ng .kingdone b{font-size:14px}
-body.gift .king,body.gift .kingdone{display:none}
 </style></head><body><div class="app">
 <header><div class="top"><button class="back off" id="back" aria-label="이전"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><img class="logo" src="logo.png" alt="MEETCAP"><span class="step-n" id="sn"></span></div><div class="prog" aria-hidden="true"><i id="pg"></i></div></header>
 <div class="stage">
@@ -242,9 +242,10 @@ function bar(){const n=S.step;const f=flow(),i=f.indexOf(n);barTo(n>=7?100:n<1?0
 // 게이지는 CSS가 아니라 직접 그린다: 폰의 '애니메이션 줄이기'가 켜져 있어도, 지이잉 하고 천천히 차오르게(2026-12-09)
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
 // 내용이 버튼 위에 다 들어오면 화면을 아예 고정한다: 슬라이더를 밀다가 화면이 위아래로 흔들리지 않게(2026-12-11)
+let stRaf=0;const still2=()=>{cancelAnimationFrame(stRaf);stRaf=requestAnimationFrame(still)};
 function still(){const sec=document.querySelector('.scr.on');document.querySelectorAll('.scr.still').forEach(x=>x!==sec&&x.classList.remove('still'));if(!sec)return;const top=$('go').getBoundingClientRect().top-6;let b=0;for(const e of sec.children)b=Math.max(b,e.getBoundingClientRect().bottom+sec.scrollTop);const fits=b<=top;if(fits)sec.scrollTop=0;sec.classList.toggle('still',fits)}
-addEventListener('resize',()=>requestAnimationFrame(still));$('king').addEventListener('toggle',()=>requestAnimationFrame(still));
-function paint(){bar();requestAnimationFrame(still);const g=$('go');const n=S.step;
+addEventListener('resize',still2);$('king').addEventListener('toggle',still2);
+function paint(){bar();still2();const g=$('go');const n=S.step;
  const label={0:S.inv&&S.inv.gift?'리뷰 쓰기':'리뷰 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'리뷰 등록하기'}[n]||'다음';
  $('goT').textContent=label;
  g.disabled=(n===1&&!S.star)||(n===2&&!(S.h&&S.w&&S.u))||(n===3&&!S.fit)||(n===6&&!($('c1').checked&&$('c2').checked));
@@ -331,7 +332,7 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
   $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
   // 수동 링크 리뷰(2026-12-11): 적립금 안내만 뺀다. 공홈 표시는 일반 리뷰와 같음
-  if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'자유롭게 남겨 주세요.'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('리뷰와 적립금은 똑같아요','리뷰는 똑같아요').replace('리뷰 게시, 적립금 지급','리뷰 게시').replace('주문 정보, ','받은 상품, ')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`리뷰는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
+  if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'자유롭게 남겨 주세요.'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('리뷰와 적립금은 똑같아요','리뷰는 똑같아요').replace('리뷰 게시, 적립금 지급','리뷰 게시').replace('주문 정보, ','받은 상품, ').replace('<li>리뷰 적립금과 별도로 드려요</li>','')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`리뷰는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
   $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'리뷰를 남기면 이렇게 적립돼요'}),...[['글 리뷰',rw.text],['상품 사진 리뷰',rw.photo],['착용 사진 리뷰',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 지급돼요'}));ruleText();
   $('nm').textContent=`리뷰는 ${j.name||'**'} 이름으로 올라가요.`;drawMeter(false);paint()}
  catch{msg('연결이 잠시 끊겼어요','인터넷 연결을 확인하고 새로고침해 주세요.')}})();
