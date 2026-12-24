@@ -159,7 +159,10 @@ body.gift .meter,body.gift #rule{display:none!important}
 .king summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;list-style:none;line-height:1.5}.king summary::-webkit-details-marker{display:none}
 .king summary b{display:block;font-size:15px}.king summary em{font-style:normal;font-size:13px;font-weight:600;color:var(--cta-d);white-space:nowrap}.king summary em::after{content:"자세히 보기"}.king[open] summary em::after{content:"접기"}
 .king .in{margin:0 16px;padding:4px 0 16px;border-top:1px solid var(--tint-l)}
-.king .pz{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--tint-l)}
+.king .pz{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--tint-l)}
+/* 상금은 1등이 가장 크게, 금액에 색(2026-12-24 사장님) */
+.king .pz b{font-size:16px;font-weight:800;color:var(--cta-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.king .pz i{font-style:normal;font-size:13px;font-weight:500;color:#4c5056;letter-spacing:0;margin-right:6px}
+.king .pz.p1{padding:12px 0}.king .pz.p1>span{font-size:17px;font-weight:800}.king .pz.p1 b{font-size:28px;line-height:1.2}.king .pz.p1 i{font-size:15px;font-weight:700;color:var(--cta-d)}.king .pz.p2 b{font-size:20px}
 .king h2{font-size:14px;margin:16px 0 4px}.king ul{list-style:none;margin:0;padding:0;color:#4c5056;font-size:13.5px}.king li{position:relative;padding:2px 0 2px 12px}.king li::before{content:'·';position:absolute;left:2px;font-weight:700}
 .kingdone{margin:22px 0 0;padding:13px 16px;border-radius:16px;background:var(--tint);font-size:13.5px;color:#4c5056;line-height:1.55}.kingdone b{display:block;color:var(--ink);font-size:15px}
 .scr.on .done>.kingdone{animation:rise .5s 1.25s var(--ease) both}.done.ng .kingdone{margin-top:12px;padding:9px 14px;font-size:12.5px}.done.ng .kingdone b{font-size:14px}
@@ -174,7 +177,7 @@ body.gift .king,body.gift .kingdone{display:none}
   <p class="note" id="wait" hidden>상품 정보를 불러오고 있어요<span class="dots"><i>.</i><i>.</i><i>.</i></span> 먼저 시작하셔도 돼요</p>
   <div class="chips" id="chips" aria-label="적립금 안내"><span class="sk"></span><span class="sk"></span></div>
   <details class="king" id="king"><summary><span><b>👑 매달 리뷰왕 현금 5만원</b>2~5등도 적립금 최대 3만원</span><em></em></summary><div class="in">
-   <div class="pz"><span>1등</span><b>현금 50,000원</b></div><div class="pz"><span>2등</span><b>적립금 30,000원</b></div><div class="pz"><span>3등</span><b>적립금 10,000원</b></div><div class="pz"><span>4등</span><b>적립금 5,000원</b></div><div class="pz"><span>5등</span><b>적립금 3,000원</b></div>
+   <div class="pz p1"><span>1등</span><b><i>현금</i>50,000원</b></div><div class="pz p2"><span>2등</span><b><i>적립금</i>30,000원</b></div><div class="pz"><span>3등</span><b><i>적립금</i>10,000원</b></div><div class="pz"><span>4등</span><b><i>적립금</i>5,000원</b></div><div class="pz"><span>5등</span><b><i>적립금</i>3,000원</b></div>
    <h2>참여 방법</h2><ul><li>리뷰를 쓰시면 자동으로 응모돼요</li><li>리뷰 적립금과 별도로 드려요</li></ul>
    <h2>뽑는 기준</h2><ul><li>정성스럽게 적어 주신 리뷰</li><li>사진과 내용이 다른 분께 도움이 되는 리뷰</li></ul>
    <h2>발표</h2><ul><li>매월 1일에 발표하고, 당첨되신 분께 연락드려요</li></ul>
