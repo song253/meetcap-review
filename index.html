@@ -154,6 +154,16 @@ body.gift .meter,body.gift #rule{display:none!important}
 .perk{word-break:keep-all;margin:22px 0 0;padding:18px 18px 8px;border:1px solid #e6e6e3;border-radius:16px;text-align:left}.perk .ph{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink)}.perk ul{list-style:none;margin:0;padding:0}.perk li{position:relative;padding:10px 0 10px 14px;border-top:1px solid #f0f0ee;font-size:14px;color:#444}.perk li::before{content:'·';position:absolute;left:2px;color:var(--ink);font-weight:700}.perk li b{color:var(--ink);font-weight:700}.join{display:block;margin:22px auto 0;max-width:280px;padding:15px 0;border-radius:14px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;text-decoration:none;text-align:center}.done .join{max-width:none;margin-top:18px}.joinsub{font-size:12.5px;color:var(--sub);margin:10px 0 0;text-align:center}
 /* 네이버페이 비회원 끝 화면: 혜택 상자까지 한 화면에 들어가게 위쪽을 줄인다 */
 .scr[data-s="7"]:has(.done.ng){padding-bottom:24px}.done.ng{padding-top:4px}.done.ng .badge{width:60px;height:60px;margin-bottom:12px}.done.ng>h1{font-size:21px;margin-bottom:4px}.done.ng .lead{margin:0;font-size:14px;line-height:1.5}.done.ng .perk{margin-top:16px;padding:12px 16px 2px}.done.ng .perk .ph{font-size:15px;margin-bottom:4px}.done.ng .perk li{padding:8px 0 8px 14px;font-size:13.5px}.done.ng .join{margin-top:14px;padding:14px 0}.done.ng .joinsub{margin-top:8px}.done.ng .closehint{margin-top:12px;font-size:13px}
+/* 리뷰왕 안내(2026-12-24 사장님): 첫 화면은 한 줄, 누르면 펼쳐진다. 쓰는 중간에는 넣지 않는다 */
+.king{margin:18px 0 0;padding:0;border:1px solid var(--tint-l);border-radius:16px;background:var(--tint);color:var(--ink);font-size:14px}
+.king summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;list-style:none;line-height:1.5}.king summary::-webkit-details-marker{display:none}
+.king summary b{display:block;font-size:15px}.king summary em{font-style:normal;font-size:13px;font-weight:600;color:var(--cta-d);white-space:nowrap}.king summary em::after{content:"자세히 보기"}.king[open] summary em::after{content:"접기"}
+.king .in{margin:0 16px;padding:4px 0 16px;border-top:1px solid var(--tint-l)}
+.king .pz{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--tint-l)}
+.king h2{font-size:14px;margin:16px 0 4px}.king ul{list-style:none;margin:0;padding:0;color:#4c5056;font-size:13.5px}.king li{position:relative;padding:2px 0 2px 12px}.king li::before{content:'·';position:absolute;left:2px;font-weight:700}
+.kingdone{margin:22px 0 0;padding:13px 16px;border-radius:16px;background:var(--tint);font-size:13.5px;color:#4c5056;line-height:1.55}.kingdone b{display:block;color:var(--ink);font-size:15px}
+.scr.on .done>.kingdone{animation:rise .5s 1.25s var(--ease) both}.done.ng .kingdone{margin-top:12px;padding:9px 14px;font-size:12.5px}.done.ng .kingdone b{font-size:14px}
+body.gift .king,body.gift .kingdone{display:none}
 </style></head><body><div class="app">
 <header><div class="top"><button class="back off" id="back" aria-label="이전"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><img class="logo" src="logo.png" alt="MEETCAP"><span class="step-n" id="sn"></span></div><div class="prog" aria-hidden="true"><i id="pg"></i></div></header>
 <div class="stage">
@@ -163,6 +173,13 @@ body.gift .meter,body.gift #rule{display:none!important}
   <div class="card"><img id="img" alt="" class="sk"><div style="flex:1;min-width:0"><b id="pn" class="sk">상품 이름을 불러오는 중</b><span id="po" class="sk">옵션</span></div></div>
   <p class="note" id="wait" hidden>상품 정보를 불러오고 있어요<span class="dots"><i>.</i><i>.</i><i>.</i></span> 먼저 시작하셔도 돼요</p>
   <div class="chips" id="chips" aria-label="적립금 안내"><span class="sk"></span><span class="sk"></span></div>
+  <details class="king" id="king"><summary><span><b>매달 리뷰왕을 뽑아요</b>1등 현금 5만원</span><em></em></summary><div class="in">
+   <div class="pz"><span>1등</span><b>현금 50,000원</b></div><div class="pz"><span>2등</span><b>적립금 30,000원</b></div><div class="pz"><span>3등</span><b>적립금 10,000원</b></div><div class="pz"><span>4등</span><b>적립금 5,000원</b></div><div class="pz"><span>5등</span><b>적립금 3,000원</b></div>
+   <h2>참여 방법</h2><ul><li>리뷰를 쓰시면 자동으로 응모돼요</li><li>리뷰 적립금과 별도로 드려요</li></ul>
+   <h2>뽑는 기준</h2><ul><li>정성스럽게 적어 주신 리뷰</li><li>사진과 내용이 다른 분께 도움이 되는 리뷰</li><li>별점은 상관없어요. 아쉬웠던 점도 좋아요</li></ul>
+   <h2>발표</h2><ul><li>매달 1일부터 말일까지 쓴 리뷰 중 등수별 1명</li><li>다음 달 5일까지 뽑히신 분께 따로 연락드려요</li></ul>
+   <h2>꼭 확인해 주세요</h2><ul><li>다른 사람의 사진을 쓰거나 주문을 취소·반품하시면 제외돼요</li></ul>
+  </div></details>
  </section>
  <section class="scr low" data-s="1"><h1>상품은 어떠셨나요?</h1><p class="lead">별을 눌러 주세요.</p><div class="pick"><p class="say" id="say" aria-live="polite"></p><div class="stars" id="stars" role="radiogroup" aria-label="별점"></div></div></section>
  <section class="scr" data-s="2"><h1>키와 몸무게를 알려 주세요</h1><p class="lead">대략 맞춰 주셔도 괜찮아요.</p>
@@ -190,7 +207,7 @@ body.gift .meter,body.gift #rule{display:none!important}
 적립금을 넣어 드릴게요.
 
 정성스럽게 리뷰 남겨 주셔서
-진심으로 감사해요.</p><p class="closehint">이제 이 창을 닫으셔도 돼요.</p></div></section>
+진심으로 감사해요.</p><p class="kingdone"><b>이번 달 리뷰왕에 자동 응모됐어요</b>뽑히시면 다음 달 5일까지 연락드릴게요.</p><p class="closehint">이제 이 창을 닫으셔도 돼요.</p></div></section>
  <section class="scr" data-s="9"><div class="center"><h1 id="mh"></h1><p class="lead" id="mp"></p></div></section>
 </div>
 <div class="bar" id="bar"><div><p id="err" role="alert"></p><button class="go" id="go"><span class="t"><span id="goT">리뷰 쓰고 적립금 받기</span><span class="ar" id="goAr">→</span></span><span class="spin"></span></button><button class="go ghost" id="skip" hidden>사진 없이 넘어가기</button></div></div>
@@ -223,7 +240,7 @@ function bar(){const n=S.step;const f=flow(),i=f.indexOf(n);barTo(n>=7?100:n<1?0
 let pgNow=0,pgRaf=0;function barTo(w){cancelAnimationFrame(pgRaf);const from=pgNow,d=w-from;if(Math.abs(d)<.05){pgNow=w;$('pg').style.width=w+'%';return}const ms=Math.min(1300,600+Math.abs(d)*25),t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;pgNow=from+d*e;$('pg').style.width=pgNow+'%';if(k<1)pgRaf=requestAnimationFrame(tick)};pgRaf=requestAnimationFrame(tick)}
 // 내용이 버튼 위에 다 들어오면 화면을 아예 고정한다: 슬라이더를 밀다가 화면이 위아래로 흔들리지 않게(2026-12-11)
 function still(){const sec=document.querySelector('.scr.on');document.querySelectorAll('.scr.still').forEach(x=>x!==sec&&x.classList.remove('still'));if(!sec)return;const top=$('go').getBoundingClientRect().top-6;let b=0;for(const e of sec.children)b=Math.max(b,e.getBoundingClientRect().bottom+sec.scrollTop);const fits=b<=top;if(fits)sec.scrollTop=0;sec.classList.toggle('still',fits)}
-addEventListener('resize',()=>requestAnimationFrame(still));
+addEventListener('resize',()=>requestAnimationFrame(still));$('king').addEventListener('toggle',()=>requestAnimationFrame(still));
 function paint(){bar();requestAnimationFrame(still);const g=$('go');const n=S.step;
  const label={0:S.inv&&S.inv.gift?'리뷰 쓰기':'리뷰 쓰고 적립금 받기',1:'다음',2:'다음',3:'다음',4:'다음',5:S.photos.length?'다음':'사진 고르기',6:'리뷰 등록하기'}[n]||'다음';
  $('goT').textContent=label;
