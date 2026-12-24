@@ -257,6 +257,7 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .qbtn{height:38px;border:0;border-radius:10px;padding:0 16px;background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.qbtn:disabled{opacity:.5}
 .qall{border:1.5px solid var(--line);background:#fff;border-radius:10px;height:38px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .rq .ck{flex:none;width:24px;height:24px;border:2px solid #c9ccd1;border-radius:7px;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1}
+.dayh{align-items:center}.dpk{display:flex;align-items:center;gap:12px;min-height:40px;border:0;background:none;padding:0 8px 0 12px;margin:0 0 0 -4px;font:inherit;color:var(--ink);cursor:pointer}.dpk i{flex:none;width:24px;height:24px;border:2px solid #c9ccd1;border-radius:7px;background:#fff;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px;line-height:1;box-sizing:border-box}.dpk i.on{background:var(--ink);border-color:var(--ink)}.dpk em{font-style:normal;font-weight:600;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
 .rq .ck.on{background:var(--ink);border-color:var(--ink)}.rq .ck0{flex:none;width:24px}
 .snd{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .snd[hidden],.snd [hidden]{display:none!important}
@@ -538,6 +539,13 @@ function reqData() {
 }
 const sz = (o) => String(o || '').replace(/^Size\s*:\s*/i, '');
 const dayLabel = (d) => { const t = new Date(d + 'T00:00:00+09:00'); return `${t.getMonth() + 1}월 ${t.getDate()}일 (${'일월화수목금토'[t.getDay()]})`; };
+// 날짜 묶음 한 번에 고르기(2026-12-24): 보낼 수 있는(미발송) 주문만. 다 골랐으면 그 날짜만 푼다
+function dayPick(G) {
+  const c = G.xs.filter((x) => x.status === 'unsent'), n = c.filter((x) => S.q.sel.has(x.order)).length;
+  if (!c.length) return `<span>${dayLabel(G.d)}</span>`;
+  const all = n === c.length;
+  return `<button class="dpk" data-rqday="${G.d}" aria-pressed="${all ? 'true' : n ? 'mixed' : 'false'}"><i class="${n ? 'on' : ''}">${all ? '✓' : n ? '–' : ''}</i>${dayLabel(G.d)}<em>${all ? '선택 해제' : '전체 선택'} (${n && !all ? n + '/' : ''}${c.length})</em></button>`;
+}
 function reqRow(x) {
   const it = x.items || []; const img = prodImg(it[0]?.name); const k = RQK(x.status);
   const ago = agoOf(x.at);
@@ -575,7 +583,7 @@ function drawReq() {
   } else if (!D.list.length) body = '<div class="empty"><b>아직 없어요</b>조건에 맞는 주문이 없어요.</div>';
   else if (Q.sort === 'new' || Q.sort === 'old') {
     const g = []; for (const x of D.list) { const d = ymdK(x.at); if (!g.length || g[g.length - 1].d !== d) g.push({ d, xs: [] }); g[g.length - 1].xs.push(x); }
-    body = g.map((G) => `<div class="dayh"><span>${dayLabel(G.d)}</span><span>${G.xs.length}건</span></div><div class="rqs">${G.xs.map(reqRow).join('')}</div>`).join('');
+    body = g.map((G) => `<div class="dayh">${dayPick(G)}<span>${G.xs.length}건</span></div><div class="rqs">${G.xs.map(reqRow).join('')}</div>`).join('');
   } else body = `<div class="rqs">${D.list.map(reqRow).join('')}</div>`;
   const pf = Q.prod ? `<div class="pfil">${prodImg(Q.prod) ? `<img src="${esc(prodImg(Q.prod))}" alt="">` : ''}<b>${esc(Q.prod)}</b><button data-rqclear="1">상품 필터 해제 ✕</button></div>` : '';
   const ae = document.activeElement; const kid = ae && ['rqQ', 'rqAgoA', 'rqAgoB'].includes(ae.id) ? ae.id : null, keep = kid ? ae.selectionStart : null;
@@ -716,6 +724,7 @@ function reqClick(t) {
   else if (t.id === 'rqAgo') Q.preset = 'ago';
   else if (t.id === 'rqClr') Q.sel.clear();
   else if (t.id === 'rqAll') { for (const x of reqData().list) if (x.status === 'unsent') Q.sel.add(x.order); }
+  else if (d.rqday) { const c = reqData().list.filter((x) => x.status === 'unsent' && ymdK(x.at) === d.rqday), all = c.every((x) => Q.sel.has(x.order)); for (const x of c) all ? Q.sel.delete(x.order) : Q.sel.add(x.order); }
   else if (d.rqck) { if (Q.sel.has(d.rqck)) Q.sel.delete(d.rqck); else Q.sel.add(d.rqck); }
   else if (d.rqmode) {
     const st = Q.st; if (!st || st.mode === d.rqmode) return true;
