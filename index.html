@@ -167,6 +167,12 @@ body.gift .meter,body.gift #rule{display:none!important}
 .king h2{font-size:14px;margin:16px 0 4px}.king ul{list-style:none;margin:0;padding:0;color:#4c5056;font-size:13.5px}.king li{position:relative;padding:2px 0 2px 12px}.king li::before{content:'·';position:absolute;left:2px;font-weight:700}
 .kingdone{margin:22px 0 0;padding:13px 16px;border-radius:16px;background:var(--tint);font-size:13.5px;color:#4c5056;line-height:1.55}.kingdone b{display:block;color:var(--ink);font-size:15px}
 .scr.on .done>.kingdone{animation:rise .5s 1.25s var(--ease) both}.done.ng .kingdone{margin-top:12px;padding:9px 14px;font-size:12.5px}.done.ng .kingdone b{font-size:14px}
+/* 첫 화면(2026-12-24 사장님): 리뷰왕 안내가 스크롤 없이 버튼 위에 다 보이게 위쪽을 줄인다 */
+.scr[data-s="0"]{padding-top:16px}.scr[data-s="0"] h1{font-size:19px;line-height:1.35;margin-bottom:4px}.scr[data-s="0"] .lead{font-size:14px;margin-bottom:12px}
+.scr[data-s="0"] .card{padding:10px 12px;gap:12px;margin-bottom:12px;border-radius:14px}.scr[data-s="0"] .card img{width:48px;height:48px;border-radius:10px}.scr[data-s="0"] .card b{font-size:14px}.scr[data-s="0"] .card span{font-size:13px;margin-top:0}
+.scr[data-s="0"] .chips .cap{margin-bottom:2px}.scr[data-s="0"] .chip{padding:5px 0;font-size:14.5px}.scr[data-s="0"] .chips .after{margin-top:5px}
+.scr[data-s="0"] .king{margin-top:12px}.scr[data-s="0"] .king summary{padding:11px 14px}.bar:has(.go.start) #err:empty{min-height:0;margin:0}
+@media (min-height:620px){.scr[data-s="0"] h1{font-size:21px}.scr[data-s="0"] .lead{margin-bottom:16px}.scr[data-s="0"] .card{margin-bottom:16px}.scr[data-s="0"] .chip{padding:6px 0}.scr[data-s="0"] .king{margin-top:16px}}
 </style></head><body><div class="app">
 <header><div class="top"><button class="back off" id="back" aria-label="이전"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><img class="logo" src="logo.png" alt="MEETCAP"><span class="step-n" id="sn"></span></div><div class="prog" aria-hidden="true"><i id="pg"></i></div></header>
 <div class="stage">
@@ -328,9 +334,9 @@ show(0);paint();drawPhotos();const waitT=setTimeout(()=>{if(!S.inv)$('wait').hid
   if(j.code==='done')return msg('이미 리뷰를 남겨 주셨어요','고마워요!');if(j.code==='expired')return msg('기간이 지난 링크예요','리뷰는 링크를 받은 뒤 30일 동안 쓸 수 있어요.');if(!r.ok)return msg('링크를 확인해 주세요','받으신 메시지의 버튼을 다시 눌러 주세요.');
   S.inv=j;drawFits();clearTimeout(waitT);$('wait').hidden=true;const rw=j.reward||{};
   for(const id of['pn','po','img'])$(id).classList.remove('sk');
-  $('pn').textContent=j.product||'주문하신 상품';$('po').textContent=j.option||'';$('po').hidden=!j.option;
+  $('pn').textContent=String(j.product||'주문하신 상품').replace(/-/g,'-\u2060');$('po').textContent=j.option||'';$('po').hidden=!j.option;
   if(/^https:\/\//.test(j.image||''))$('img').src=j.image;else $('img').hidden=true;
-  $('hi').replaceChildren(document.createTextNode(`${j.product||'주문하신 상품'},`),document.createElement('br'),document.createTextNode('어떠셨나요?'));
+  $('hi').replaceChildren(document.createTextNode(`${String(j.product||'주문하신 상품').replace(/-/g,'-\u2060')}, 어떠셨나요?`/* ZIP-UP이 줄 끝에서 끊기지 않게 */));
   // 수동 링크 리뷰(2026-12-11): 적립금 안내만 뺀다. 공홈 표시는 일반 리뷰와 같음
   if(j.gift){document.body.classList.add('gift');$('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'자유롭게 남겨 주세요.'}));document.querySelectorAll('details').forEach(d=>{d.innerHTML=d.innerHTML.replace('리뷰와 적립금은 똑같아요','리뷰는 똑같아요').replace('리뷰 게시, 적립금 지급','리뷰 게시').replace('주문 정보, ','받은 상품, ').replace('<li>리뷰 적립금과 별도로 드려요</li>','')});const l5=document.querySelector('section[data-s="5"] .lead');if(l5)l5.innerHTML='입은 사진이 있으면 큰 도움이 돼요.<br>얼굴은 안 나와도 괜찮아요.';$('nm').textContent=`리뷰는 ${j.name||'**'} 이름으로 올라가요.`;paint();return}
   $('chips').replaceChildren(Object.assign(document.createElement('p'),{className:'cap',textContent:'리뷰를 남기면 이렇게 적립돼요'}),...[['글 리뷰',rw.text],['상품 사진 리뷰',rw.photo],['착용 사진 리뷰',rw.wear]].map(([t,v])=>{const s=document.createElement('div');s.className='chip in';const e=document.createElement('em');e.textContent=won(v);s.append(t,e);return s}),Object.assign(document.createElement('p'),{className:'after',textContent:'적립금은 검토 후 1~2일 안에 지급돼요'}));ruleText();
