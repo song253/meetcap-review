@@ -280,17 +280,20 @@ h1{font-size:24px;line-height:1.38;margin:0 0 8px;letter-spacing:-.02em}
 .snph .add{border:1.5px dashed #c9ccd1;background:#fff;color:var(--sub);font-size:14px;font-weight:600;display:grid;place-items:center;text-align:center;cursor:pointer}.snph .add input{position:absolute;width:1px;height:1px;opacity:0}
 .sn3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sn3 .field{min-width:0}.snhint{margin:-6px 0 14px;font-size:13px;color:var(--sub)}
 @media (min-width:1000px){.sngrid{grid-template-columns:repeat(4,1fr)}.snph{grid-template-columns:repeat(5,1fr)}#list.snap{display:block}#list.snap h1{margin:0 0 10px}#list.snap .lead{margin:0 0 20px}}
-/* 데이터 탭(2026-12-24) */
-#list.stat h1{margin:4px 2px 6px;line-height:1.3}#list.stat .lead{margin:0 2px 14px;line-height:1.5}
-#list.stat .dsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.dsum div{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.dsum span{display:block;font-size:13px;font-weight:600;color:var(--sub)}.dsum b{display:block;font-size:26px;line-height:1.25;letter-spacing:-.02em}.dsum small{display:block;font-size:12px;color:var(--sub)}
-.dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.dfil select{height:42px;min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:14px;color:var(--ink);background:#fff}.dfil select.on{border-color:var(--ink)}
-.dopt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.dleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:0 2px 12px}.dleg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
-.dgrid{display:grid;gap:12px}.dcard{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:0}.dcard h2{font-size:16px;margin:0}.dcard>p{font-size:12px;color:var(--sub);margin:2px 0 0;line-height:1.5}
-.drow{padding:10px 0 0;margin-top:10px;border-top:1px solid #f0f1f2}.drow .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}.drow .h span{font-weight:600;min-width:0;overflow-wrap:anywhere}.drow .h b{flex:none;font-variant-numeric:tabular-nums}.drow small{display:block;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
-.dbar{position:relative;height:8px;margin:5px 0 4px;background:#f0f1f3;border-radius:0 4px 4px 0;overflow:hidden}.dbar i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}.dbar .o{background:#6cc290}.dbar .w{background:#1f8a4c;box-shadow:2px 0 0 #fff}
-#list.stat h2.dh{font-size:17px;margin:26px 2px 10px}.dman{display:grid;gap:8px}.dman .dcard{padding:14px 16px}.dman b{font-size:14px}.dman small{display:block;font-size:13px;color:var(--sub);line-height:1.6}.dman .t{float:right;font-size:12px;font-weight:700;color:var(--ok);margin-left:8px}.dman .t.no{color:var(--sub)}
-@media (min-width:1000px){#list.stat{display:block}#list.stat .dsum{max-width:760px}.dsum b{font-size:30px}.dfil{grid-template-columns:repeat(4,minmax(0,190px))}.dfil select{cursor:pointer}.dgrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px}.dman{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 데이터 탭(2026-12-24, 쉽게 다시 만듦): 결론 한 줄 → 어디서 멈췄나 → 질문 하나씩 비교 */
+#list.stat{display:block}#list.stat h1{margin:4px 2px 4px;font-size:25px;line-height:1.35;letter-spacing:-.02em}#list.stat h1 em{font-style:normal;color:var(--ok)}#list.stat .lead{margin:0 2px 16px;line-height:1.5}
+.dcard{background:#fff;border-radius:18px;padding:18px 16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.dcard h2{font-size:18px;margin:0 0 12px}
+.dstep{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;align-items:center;text-align:center}.dstep span{display:block;font-size:14px;font-weight:600;color:var(--sub)}.dstep b{display:block;font-size:30px;line-height:1.25;letter-spacing:-.02em}.dstep b small{font-size:16px;font-weight:600;margin-left:1px}.dstep i{font-style:normal;color:#a5a9ae;font-size:20px}.dstep .w b{color:var(--ok)}
+.dsay{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.5}
+.dask{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dans{margin:0 0 4px;font-size:17px;font-weight:700;line-height:1.45}.dans small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:2px}
+.drow{padding:14px 0 0}.drow .h{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:15px}.drow .h span{font-weight:600;min-width:0;overflow-wrap:anywhere}.drow .h b{flex:none;font-weight:500;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}.drow .h b strong{color:var(--ink);font-size:16px}
+.dbar{height:14px;margin:6px 0 0}.dbar i{display:block;height:100%;background:#1f8a4c;border-radius:0 4px 4px 0}
+.dnote{margin:14px 0 0;font-size:13px;color:var(--sub);line-height:1.5}
+.dman{padding:12px 0;border-top:1px solid #f0f1f2}.dman:first-of-type{border-top:0;padding-top:0}.dman:last-child{padding-bottom:0}.dman b{display:block;font-size:15px}.dman small{display:block;font-size:14px;color:var(--sub);line-height:1.5}
+details.dcard>summary{font-size:16px;font-weight:700;cursor:pointer}details.dcard[open]>summary{margin-bottom:14px}
+.dfil{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.dfil select{height:44px;min-width:0;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:14px;color:var(--ink);background:#fff;cursor:pointer}.dfil select.on{border-color:var(--ink)}
+.dopt{display:flex;flex-wrap:wrap;gap:8px}
+@media (min-width:1000px){#list.stat h1{font-size:30px}.dcard{padding:22px 24px}.dstep b{font-size:36px}.dtwo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}}
 </style>
 </head>
 <body>
@@ -825,15 +828,13 @@ async function giftGo() {
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('링크를 복사했어요'); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); toast('링크를 복사했어요'); } }
 const CACHE = 'mc-rv-admin';
 /* ── 데이터(2026-12-24) ── 실제로 보낸 요청만 센다(시험·수동 링크 제외). 비율은 모두 '보낸 사람 중' */
-const DS = { items: null, err: '', loading: false, day: 'all', rw: 'all', via: 'all', v: 'all', old: false };
+const DS = { items: null, err: '', loading: false, day: 'all', rw: 'all', via: 'all', v: 'all', old: false, ask: 'day', more: false, open: {} };
 const DS_V = { q: "'최근에 언제 입으셨나요?'", plain: "'리뷰 작성하기'" }, DS_VIA = { brand: '브랜드메시지', alimtalk: '알림톡', sms: '문자' }, DS_B = { member: '회원', naver: '네이버페이', guest: '비회원' };
 const DS_FEW = 10; // 이보다 적게 보낸 줄은 비율과 막대를 안 그린다(1명 중 1명 = 100%로 보이지 않게)
 const kd = (t) => new Date(new Date(t).getTime() + 9 * 3600000); // 한국 시각(getUTC…로 읽는다)
 const kday = (t) => Math.floor((new Date(t).getTime() + 9 * 3600000) / 86400000);
 const dsDays = (x) => x.dl ? Math.max(0, kday(x.at) - kday(x.dl)) : null;
 const dsGap = (a, b) => { const m = Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)); return m < 1 ? '1분 안' : m < 60 ? m + '분' : m < 1440 ? Math.round(m / 60) + '시간' : Math.round(m / 1440) + '일'; };
-const dsMid = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
-const dsPc = (a, b) => { const n = a / b * 100; return (n && n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.round(n)) + '%'; };
 async function loadStat() {
   if (DS.loading) return; DS.loading = true; DS.err = '';
   try { DS.items = (await api({ action: 'stats' })).items.map((x) => ({ ...x, opened: x.opened || x.wrote })); }
@@ -848,45 +849,54 @@ function drawStat() {
     return;
   }
   const all = dsRows(), R = all.filter((x) => x.ok), bad = all.length - R.length;
-  const n = R.length, op = R.filter((x) => x.opened), wr = R.filter((x) => x.wrote);
+  const n = R.length, op = R.filter((x) => x.opened), wr = R.filter((x) => x.wrote), only = op.filter((x) => !x.wrote);
   const sel = (k, name, o) => `<select data-ds="${k}" aria-label="${name}" class="${DS[k] === 'all' ? '' : 'on'}">${o.map(([v, t]) => `<option value="${esc(v)}"${DS[k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
   const rws = [...new Set(DS.items.map((x) => x.rw).filter((x) => x != null))].sort((a, b) => b - a);
   // 묶음: [이름, 거르는 함수] 목록 → 보낸 사람이 있는 것만
-  const grp = (L) => L.map(([t, f]) => { const a = R.filter(f); return { t, n: a.length, o: a.filter((x) => x.opened).length, w: a.filter((x) => x.wrote).length }; }).filter((g) => g.n);
+  const grp = (L) => L.map(([t, f]) => { const a = R.filter(f); return { t, n: a.length, w: a.filter((x) => x.wrote).length }; }).filter((g) => g.n);
   const by = (m, get) => Object.entries(m).map(([k, t]) => [t, (x) => get(x) === k]);
   const prods = [...R.reduce((m, x) => m.set(x.product, (m.get(x.product) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).map((x) => x[0]);
   const top = prods.length > 7 ? prods.slice(0, 6) : prods, rest = new Set(prods.slice(top.length));
-  const days = [...new Set(R.map((x) => kday(x.at)))].sort((a, b) => b - a), dLab = (d) => { const t = new Date(d * 86400000); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 (${'일월화수목금토'[t.getUTCDay()]})`; };
   const rng = (a, b) => (x) => { const d = dsDays(x); return d != null && d >= a && d <= b; }, hr = (a, b) => (x) => { const h = kd(x.at).getUTCHours(); return h >= a && h < b; };
-  const cards = [
-    ['리뷰 쓰는 화면', '링크를 열면 처음 보이는 문장. 무작위로 나눠 보내요', grp([...by(DS_V, (x) => x.v), ['구분 없음', (x) => !DS_V[x.v]]])],
-    ['보낸 방법', '브랜드메시지는 채널 친구에게만 가서, 받는 사람부터 달라요', grp(by(DS_VIA, (x) => x.via))],
-    ['배송완료 뒤 며칠째', '배송완료된 날부터 연락 보낸 날까지', grp([['0~3일째', rng(0, 3)], ['4~7일째', rng(4, 7)], ['8~14일째', rng(8, 14)], ['15~30일째', rng(15, 30)], ['31일째부터', rng(31, 1e9)], ['모름', (x) => !x.dl]])],
-    ['적립금', '글 리뷰 금액 기준. 금액을 바꿀 때 문구도 같이 바뀌었어요', grp(rws.map((r) => [won(r), (x) => x.rw === r]))],
-    ['산 곳', '', grp([...by(DS_B, (x) => x.buyer), ['모름', (x) => !DS_B[x.buyer]]])],
-    ['보낸 시간', '', grp([['아침 (6~11시)', hr(6, 12)], ['낮 (12~16시)', hr(12, 17)], ['저녁 (17~20시)', hr(17, 21)], ['밤 (21~5시)', (x) => { const h = kd(x.at).getUTCHours(); return h >= 21 || h < 6; }]])],
-    ['보낸 요일', '', grp([1, 2, 3, 4, 5, 6, 0].map((d) => ['일월화수목금토'[d] + '요일', (x) => kd(x.at).getUTCDay() === d]))],
-    ['상품', '', grp([...top.map((p) => [p || '이름 없음', (x) => x.product === p]), [`그 밖의 상품 ${rest.size}개`, (x) => rest.has(x.product)]])],
-    ['보낸 날', days.length > 10 ? '최근 10번' : '', grp(days.slice(0, 10).map((d) => [dLab(d), (x) => kday(x.at) === d]))],
+  // 질문: [키, 버튼 이름, 묶음, 덧붙일 말]
+  const Q = [
+    ['day', '언제 보낼까', () => grp([['배송완료 0~3일 뒤', rng(0, 3)], ['4~7일 뒤', rng(4, 7)], ['8~14일 뒤', rng(8, 14)], ['15~30일 뒤', rng(15, 30)], ['31일 넘어서', rng(31, 1e9)], ['배송완료일 모름', (x) => !x.dl]]), ''],
+    ['v', '어떤 첫 문장', () => grp([...by(DS_V, (x) => x.v), ['구분 없음', (x) => !DS_V[x.v]]]), '링크를 열면 처음 보이는 문장이에요.'],
+    ['via', '무엇으로 보낼까', () => grp([...by(DS_VIA, (x) => x.via), ['모름', (x) => !DS_VIA[x.via]]]), '브랜드메시지는 채널 친구에게만 가요. 그래서 방법이 아니라 사람 차이일 수도 있어요.'],
+    ['rw', '적립금 얼마', () => grp(rws.map((r) => ['글 리뷰 ' + won(r), (x) => x.rw === r])), '금액을 바꿀 때 문구도 같이 바뀌었어요.'],
+    ['buyer', '산 곳', () => grp([...by(DS_B, (x) => x.buyer), ['모름', (x) => !DS_B[x.buyer]]]), ''],
+    ['hour', '시간', () => grp([['아침 (6~11시)', hr(6, 12)], ['낮 (12~16시)', hr(12, 17)], ['저녁 (17~20시)', hr(17, 21)], ['밤 (21~5시)', (x) => { const h = kd(x.at).getUTCHours(); return h >= 21 || h < 6; }]]), ''],
+    ['wd', '요일', () => grp([1, 2, 3, 4, 5, 6, 0].map((d) => ['일월화수목금토'[d] + '요일', (x) => kd(x.at).getUTCDay() === d])), ''],
+    ['prod', '상품', () => grp([...top.map((p) => [p || '이름 없음', (x) => x.product === p]), [`그 밖의 상품 ${rest.size}개`, (x) => rest.has(x.product)]]), ''],
   ];
-  // 모든 막대는 같은 눈금: 가장 높은 '열어봄' 비율에 맞춰 10% 단위로 올린다
-  const hi = Math.max(0, ...cards.flatMap((c) => c[2]).filter((g) => g.n >= DS_FEW).map((g) => g.o / g.n * 100)), max = Math.min(100, Math.max(10, Math.ceil(hi / 10) * 10));
-  const row = (g) => { const few = g.n < DS_FEW, tip = `${g.t}: 보냄 ${g.n} · 열어봄 ${g.o} · 리뷰 씀 ${g.w}`;
-    return `<div class="drow" title="${esc(tip)}"><div class="h"><span>${esc(g.t)}</span><b>${few ? '–' : dsPc(g.w, g.n)}</b></div>${few ? '' : `<div class="dbar"><i class="o" style="width:${g.o / g.n * 100 / max * 100}%"></i>${g.w ? `<i class="w" style="width:${g.w / g.n * 100 / max * 100}%"></i>` : ''}</div>`}<small>${g.n}명 중 ${g.o}명 열어봄 · ${g.w}명 씀${few ? ' · 아직 적어요' : ''}</small></div>`; };
-  const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-  const man = [...op].sort((a, b) => (b.wrote || b.opened).localeCompare(a.wrote || a.opened));
-  const KIND = { wear: '착용 사진', photo: '상품 사진' };
-  const manCard = (x) => { const d = dsDays(x); return `<div class="dcard"><span class="t${x.wrote ? '' : ' no'}">${x.wrote ? '리뷰 씀' : '열어만 봄'}</span><b>${esc(x.name || '이름 없음')} · ${esc(x.product)}</b><small>${esc([DS_VIA[x.via], DS_V[x.v], d == null ? '' : `배송완료 ${d}일째`, DS_B[x.buyer], x.rw != null ? '글 ' + won(x.rw) : ''].filter(Boolean).join(' · '))}</small><small>${dsGap(x.at, x.opened)} 뒤 열어봄${x.wrote ? ` · 연 뒤 ${dsGap(x.opened, x.wrote)} 만에 씀` : ''}</small>${x.wrote ? `<small>별 ${x.star}개 · ${x.len}자 · ${x.photos ? `${KIND[x.kind] || '사진'} ${x.photos}장` : '사진 없음'}</small>` : ''}</div>`; };
-  $('list').innerHTML = `<h1>리뷰 요청 데이터</h1><p class="lead">어떻게 보냈을 때 리뷰를 더 써 주는지 모아 봐요. 시험으로 보낸 것과 수동 링크는 뺐어요.</p>
-    <div class="dfil">${sel('day', '기간', [['all', '전체 기간'], ['7', '최근 7일'], ['30', '최근 30일'], ['90', '최근 90일']])}${sel('rw', '적립금', [['all', '모든 적립금'], ...rws.map((r) => [String(r), `글 ${won(r)}일 때`])])}${sel('via', '보낸 방법', [['all', '모든 방법'], ...Object.entries(DS_VIA)])}${sel('v', '화면', [['all', '모든 화면'], ...Object.entries(DS_V)])}</div>
-    <div class="dopt"><button class="chip${DS.old ? ' on' : ''}" data-dsold aria-pressed="${DS.old}">보낸 지 3일 지난 것만</button><button class="chip" data-dscsv>엑셀로 받기</button></div>
-    <div class="dsum"><div><span>보냄</span><b>${n}</b><small>${bad ? `결과 모름·실패 ${bad}건은 뺐어요` : '명'}</small></div><div><span>열어봄</span><b>${op.length}</b><small>${n ? dsPc(op.length, n) : '–'}</small></div><div><span>리뷰 씀</span><b>${wr.length}</b><small>${n ? dsPc(wr.length, n) : '–'}</small></div></div>
-    ${!n ? '<div class="empty"><b>보낸 게 없어요</b>위에서 고른 조건을 바꿔 보세요.</div>' : `${wr.length < 30 ? `<p class="note">리뷰가 아직 ${wr.length}개라 지금 차이는 우연일 수 있어요. 비교하는 쪽마다 리뷰가 30개쯤 모이면 그때 판단해 주세요.</p>` : ''}
-    <div class="dleg"><span><i style="background:#1f8a4c"></i>리뷰 씀</span><span><i style="background:#6cc290"></i>열어봄</span><span>막대 끝까지 차면 ${max}% · 오른쪽 숫자는 리뷰 쓴 비율</span></div>
-    <div class="dgrid">${cards.filter((c) => c[2].length).map(([t, s, g]) => `<section class="dcard"><h2>${t}</h2>${s ? `<p>${s}</p>` : ''}${g.map(row).join('')}</section>`).join('')}
-    ${wr.length ? `<section class="dcard"><h2>들어온 리뷰</h2><p>리뷰 ${wr.length}개 기준</p>${[['평균 별점', avg(wr.map((x) => x.star)).toFixed(1) + '점'], ['평균 글자 수', Math.round(avg(wr.map((x) => x.len))) + '자'], ['사진 있는 리뷰', `${wr.filter((x) => x.photos).length}개`], ['보내고 여는 데', '보통 ' + dsGap(0, dsMid(op.map((x) => new Date(x.opened) - new Date(x.at))))], ['열고 다 쓰는 데', '보통 ' + dsGap(0, dsMid(wr.map((x) => new Date(x.wrote) - new Date(x.opened))))]].map(([a, b]) => `<div class="drow"><div class="h"><span>${a}</span><b>${b}</b></div></div>`).join('')}</section>` : ''}</div>
-    ${man.length ? `<h2 class="dh">답변 온 사람 ${wr.length}명 · 열어만 본 사람 ${op.length - wr.length}명</h2><div class="dman">${man.slice(0, 60).map(manCard).join('')}</div>${man.length > 60 ? '<p class="note">최근 60명만 보여요. 전체는 엑셀로 받아 보세요.</p>' : ''}` : ''}`}`;
+  const q = Q.find((x) => x[0] === DS.ask) || Q[0], G = q[2]();
+  // 답: 1등과 2등의 차이가 우연으로 보기 어려울 때만 '더 많이 써요'라고 말한다
+  const big = G.filter((g) => g.n >= DS_FEW).sort((a, b) => b.w / b.n - a.w / a.n), [A, B] = big;
+  const sure = (() => { if (!B || A.w + B.w < 30) return false; const pp = (A.w + B.w) / (A.n + B.n), se = Math.sqrt(pp * (1 - pp) * (1 / A.n + 1 / B.n)); return se > 0 && (A.w / A.n - B.w / B.n) / se >= 2.4; })();
+  const ans = G.length < 2 ? ['아직 비교할 게 없어요', `지금까지는 모두 '${G[0] ? G[0].t : ''}'이에요.`]
+    : !B ? ['아직 몰라요', '보낸 사람이 너무 적어요.']
+    : !A.w ? ['아직 몰라요', '아직 리뷰를 쓴 사람이 없어요.']
+    : sure ? [`${A.t.replace(/^'|'$/g, '')} 쪽이 가장 많이 써요`, '우연으로 보기 어려운 차이예요.']
+    : ['아직 몰라요', wr.length < 30 ? `리뷰가 ${wr.length}개뿐이라 한두 명만 더 써도 순서가 바뀌어요.` : '차이가 작아서 우연일 수 있어요.'];
+  const max = Math.max(0.0001, ...big.map((g) => g.w / g.n));
+  const row = (g) => `<div class="drow"><div class="h"><span>${esc(g.t)}</span><b>${g.n}명 중 <strong>${g.w}명</strong></b></div>${g.n < DS_FEW ? '' : `<div class="dbar"><i style="width:${g.w / g.n / max * 100}%"></i></div>`}</div>`;
+  const KIND = { wear: '착용 사진', photo: '상품 사진' }, avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const man = (x) => `<div class="dman"><b>${esc(x.name || '이름 없음')} · ${esc(x.product)}</b><small>${x.wrote ? `별 ${x.star}개 · 글 ${x.len}자 · ${x.photos ? `${KIND[x.kind] || '사진'} ${x.photos}장` : '사진 없음'} · ${dsGap(x.at, x.wrote)} 뒤 씀` : `연락받고 ${dsGap(x.at, x.opened)} 뒤 열어 봄`}</small></div>`;
+  const late = (k) => (a, b) => b[k].localeCompare(a[k]), box = (k, t, html) => `<details class="dcard" data-dsbox="${k}"${DS.open[k] ? ' open' : ''}><summary>${t}</summary>${html}</details>`;
+  const list = (a) => a.slice(0, 60).map(man).join('') + (a.length > 60 ? '<p class="dnote">최근 60명만 보여요. 전체는 엑셀로 받아 보세요.</p>' : '');
+  const no = n - op.length, narrowed = DS.day !== 'all' || DS.rw !== 'all' || DS.via !== 'all' || DS.v !== 'all' || DS.old;
+  const say = !op.length ? '아직 링크를 연 사람이 없어요.' : no >= only.length ? `<b>${no}명은 아직 링크를 안 열었어요.</b><br>열어 본 ${op.length}명 중에서는 ${wr.length}명이 썼어요.` : `<b>열어 보고 안 쓴 사람이 ${only.length}명이에요.</b><br>링크를 안 연 사람은 ${no}명이에요.`;
+  const fil = box('fil', '조건 고르기 · 엑셀로 받기', `<div class="dfil">${sel('day', '기간', [['all', '전체 기간'], ['7', '최근 7일'], ['30', '최근 30일'], ['90', '최근 90일']])}${sel('rw', '적립금', [['all', '모든 적립금'], ...rws.map((r) => [String(r), `글 ${won(r)}일 때`])])}${sel('via', '보낸 방법', [['all', '모든 방법'], ...Object.entries(DS_VIA)])}${sel('v', '화면', [['all', '모든 첫 문장'], ...Object.entries(DS_V)])}</div>
+    <div class="dopt"><button class="chip${DS.old ? ' on' : ''}" data-dsold aria-pressed="${DS.old}">보낸 지 3일 지난 것만</button><button class="chip" data-dscsv>엑셀로 받기</button></div><p class="dnote">시험으로 보낸 것과 수동 링크는 뺐어요.${bad ? ` 결과를 모르거나 실패한 ${bad}건도 뺐어요.` : ''}</p>`);
+  $('list').innerHTML = `${n ? `<h1>${n}명에게 보내서<br><em>${wr.length}명</em>이 리뷰를 썼어요</h1><p class="lead">${wr.length ? `${Math.round(n / wr.length)}명에게 보내면 1명꼴이에요.` : '아직 기다리는 중이에요.'}${narrowed ? ' 고른 조건만 센 숫자예요.' : ''}</p>
+    <div class="dtwo"><div><section class="dcard"><div class="dstep"><div><span>보냄</span><b>${n}<small>명</small></b></div><i aria-hidden="true">→</i><div><span>열어 봄</span><b>${op.length}<small>명</small></b></div><i aria-hidden="true">→</i><div class="w"><span>리뷰 씀</span><b>${wr.length}<small>명</small></b></div></div><p class="dsay">${say}</p></section>
+    <section class="dcard"><h2>어떻게 보내야 더 많이 쓸까?</h2><div class="dask">${(DS.more ? Q : Q.slice(0, 4)).map(([k, t]) => `<button class="chip${k === q[0] ? ' on' : ''}" data-dsask="${k}" aria-pressed="${k === q[0]}">${t}</button>`).join('')}<button class="chip" data-dsmore>${DS.more ? '접기' : '더 보기'}</button></div>
+      <p class="dans">${esc(ans[0])}<small>${esc(ans[1])}</small></p>${G.map(row).join('')}
+      <p class="dnote">막대가 길수록 리뷰를 쓴 비율이 높아요.${G.some((g) => g.n < DS_FEW) ? ` ${DS_FEW}명도 안 되는 줄은 막대를 안 그렸어요.` : ''}${q[3] ? '<br>' + q[3] : ''}</p></section></div><div>
+    ${wr.length ? `<section class="dcard"><h2>리뷰 쓴 사람 ${wr.length}명</h2>${list([...wr].sort(late('wrote')))}${wr.length > 1 ? `<p class="dnote">평균 별 ${avg(wr.map((x) => x.star)).toFixed(1)}개 · 글 ${Math.round(avg(wr.map((x) => x.len)))}자 · 사진 있는 리뷰 ${wr.filter((x) => x.photos).length}개</p>` : ''}</section>` : ''}
+    ${only.length ? box('only', `열어만 보고 안 쓴 사람 ${only.length}명`, list([...only].sort(late('opened')))) : ''}${fil}</div></div>` : '<h1>보낸 게 없어요</h1><p class="lead">아래에서 고른 조건을 바꿔 보세요.</p>' + fil}`;
 }
+document.addEventListener('toggle', (e) => { const k = e.target.dataset && e.target.dataset.dsbox; if (k) DS.open[k] = e.target.open; }, true); // 다시 그려도 펼친 칸은 그대로
 function statCsv() {
   const t = (x) => x ? kd(x).toISOString().slice(0, 16).replace('T', ' ') : '';
   const q = (v) => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
@@ -899,6 +909,8 @@ function statClick(t) {
   if (t.dataset.dsre !== undefined) { DS.err = ''; drawStat(); }
   else if (t.dataset.dsold !== undefined) { DS.old = !DS.old; drawStat(); }
   else if (t.dataset.dscsv !== undefined) statCsv();
+  else if (t.dataset.dsask) { DS.ask = t.dataset.dsask; drawStat(); }
+  else if (t.dataset.dsmore !== undefined) { DS.more = !DS.more; if (!DS.more && !['day', 'v', 'via', 'rw'].includes(DS.ask)) DS.ask = 'day'; drawStat(); }
   else return false;
   return true;
 }
