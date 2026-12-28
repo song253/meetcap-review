@@ -693,11 +693,24 @@ async function reqWatch(orders) {
     left = left.filter((o) => !last[o] || last[o].status === 'pending');
   }
 }
+// 보내기·자동 켜기 확인창(2026-12-28): 브라우저 기본 창 대신 화면 안 창. '확인'을 눌러야만 true, 닫거나 Esc면 false
+function askBox(msg, ok) {
+  return new Promise((done) => {
+    const d = document.createElement('dialog'); d.id = 'askBox';
+    d.style.cssText = 'border:0;border-radius:16px;padding:22px;width:min(380px,88vw);color:#161616;box-shadow:0 20px 60px rgba(0,0,0,.3)';
+    const p = document.createElement('div'); p.style.cssText = 'white-space:pre-line;font-size:15px;line-height:1.6'; p.textContent = msg;
+    const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:8px;margin-top:18px';
+    const mk = (t, css, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'flex:1;height:46px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;' + css; b.onclick = (e) => { e.stopPropagation(); d.close(v); }; w.append(b); };
+    mk('취소', 'background:#f3f4f5;color:#161616', ''); mk(ok, 'background:#d4572a;color:#fff', 'ok');
+    d.onclose = () => { d.remove(); done(d.returnValue === 'ok'); };
+    d.append(p, w); document.body.append(d); d.showModal();
+  });
+}
 async function reqSend() {
   const Q = S.q, st = Q.st || {}, list = [...Q.sel];
   if (!list.length || Q.busy) return;
   if (st.mode !== 'manual' && st.mode !== 'auto') { toast("발송이 꺼져 있어요. 위 발송 설정에서 '고른 것만 보내기'를 눌러 주세요"); return; }
-  if (!confirm(`${list.length}건에 리뷰 요청을 보낼까요?\n\n카카오 브랜드 메시지 1건 53원 · 약 ${(list.length * 53).toLocaleString()}원\n(안 되면 알림톡이나 문자로 가요)\n예상 시간 약 ${sndSec(sndGuess(list.length))}\n\n이미 보냈거나 취소·반품된 주문은 알아서 빼요.`)) return;
+  if (!await askBox(`${list.length}건에 리뷰 요청을 보낼까요?\n\n카카오 브랜드 메시지 1건 53원 · 약 ${(list.length * 53).toLocaleString()}원\n(안 되면 알림톡이나 문자로 가요)\n예상 시간 약 ${sndSec(sndGuess(list.length))}\n\n이미 보냈거나 취소·반품된 주문은 알아서 빼요.`, '보내기') || Q.busy) return;
   Q.busy = 'send'; drawReq(); sndOpen(list.length);
   const res = SND.res;
   for (let i = 0; i < list.length; i += 5) {
@@ -728,8 +741,9 @@ function reqClick(t) {
   else if (d.rqck) { if (Q.sel.has(d.rqck)) Q.sel.delete(d.rqck); else Q.sel.add(d.rqck); }
   else if (d.rqmode) {
     const st = Q.st; if (!st || st.mode === d.rqmode) return true;
-    if (d.rqmode === 'auto' && !confirm(`자동 보내기를 켤까요?\n\n매일 정해진 시각에 배송완료 뒤 ${st.delay}~14일째 주문에 알아서 가요.\n지금 대상 ${(st.due || []).length}건 · 약 ${((st.due || []).length * 53).toLocaleString()}원 (한 번에 30건)`)) return true;
-    setSend({ mode: d.rqmode }, d.rqmode === 'off' ? '발송을 껐어요' : d.rqmode === 'manual' ? '이제 고른 주문만 보낼 수 있어요' : '자동 보내기를 켰어요'); return true;
+    const go = () => setSend({ mode: d.rqmode }, d.rqmode === 'off' ? '발송을 껐어요' : d.rqmode === 'manual' ? '이제 고른 주문만 보낼 수 있어요' : '자동 보내기를 켰어요');
+    if (d.rqmode === 'auto') askBox(`자동 보내기를 켤까요?\n\n매일 정해진 시각에 배송완료 뒤 ${st.delay}~14일째 주문에 알아서 가요.\n지금 대상 ${(st.due || []).length}건 · 약 ${((st.due || []).length * 53).toLocaleString()}원 (한 번에 30건)`, '켜기').then((y) => { if (y) go(); }); else go();
+    return true;
   }
   else return false;
   drawReq(); return true;
