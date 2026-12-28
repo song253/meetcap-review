@@ -374,7 +374,7 @@ async function api(body, fn, to) {
   let r, j, txt = '';
   for (let n = 0; n < 3; n++) {
     try {
-      r = await fetch(URL_ + '/functions/v1/' + (fn || 'review-admin'), { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(to || 20000) : undefined });
+      r = await fetch(URL_ + '/functions/v1/' + (fn || 'review-admin') + (fn === 'review-sync' ? '?forceFunctionRegion=ap-northeast-2' : ''), { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + data.session.access_token, apikey: KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(to || 20000) : undefined });
       txt = await r.text();
       j = JSON.parse(txt);
       if (r.ok && body.action === 'list' && !Array.isArray(j.items)) throw new Error('목록이 비어 왔어요');
